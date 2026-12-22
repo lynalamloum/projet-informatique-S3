@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair" data-taille="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les listes chaînées</title>
+<style>
+/* ===== MOTEUR : ne pas modifier. Le style propre à la notion va dans le bloc suivant, style-cours. ===== */
+:root{--fond:#f6f7f9;--carte:#fff;--texte:#1b2230;--doux:#4d586b;--trait:#d3d9e3;--champ:#7c879b;--accent:#1f55c4;--sur-accent:#fff;--accent-clair:#e6eefc;--oui:#17633a;--oui-fond:#e5f5eb;--non:#9c2f1c;--non-fond:#fdece8;--code-fond:#f0f3f8;--code-actif:#ffefb8;--mot:#8b2a7a;--chaine:#1c6a3a;--r:14px;--police:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+[data-theme=sombre]{--fond:#14181f;--carte:#1d232d;--texte:#edf0f5;--doux:#b3bccb;--trait:#364051;--champ:#8894a9;--accent:#9dbdff;--sur-accent:#10203f;--accent-clair:#26344f;--oui:#8fe0b0;--oui-fond:#1b3527;--non:#ffb4a4;--non-fond:#40241f;--code-fond:#161b23;--code-actif:#4b4220;--mot:#eab0dd;--chaine:#a5dcb5}
+*{box-sizing:border-box}
+html{font-size:18px;scroll-padding:5rem 0 6rem;-webkit-text-size-adjust:100%}
+html[data-taille=g]{font-size:21px}html[data-taille=t]{font-size:24px}
+body{margin:0;background:var(--fond);color:var(--texte);font:1rem/1.6 var(--police);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.1rem)}h2{font-size:clamp(1.35rem,3.6vw,1.75rem)}h3{font-size:1.08rem}
+p{margin:0}button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+h2:focus{outline:none}[hidden]{display:none!important}
+code{font-family:var(--mono);font-size:.92em;background:var(--code-fond);padding:.08em .34em;border-radius:5px;overflow-wrap:anywhere}
+.haut{position:sticky;top:0;z-index:20;background:var(--carte);border-bottom:1px solid var(--trait)}
+.haut>div:first-child{display:flex;align-items:center;gap:.6rem;max-width:1180px;margin:auto;padding:.45rem 1rem}
+.ou{flex:1;min-width:0;text-align:center;line-height:1.25}.ou b{display:block;font-size:.95rem}.ou span{font-size:.84rem;color:var(--doux)}
+.outil{background:none;border:0;border-radius:10px;padding:.4rem .7rem;min-height:44px;font-size:.92rem;font-weight:600;color:var(--accent)}.outil:hover{background:var(--accent-clair)}
+.avance{display:flex;gap:4px;max-width:1180px;margin:auto;padding:0 1rem .5rem}.avance i{flex:1;height:5px;border-radius:5px;background:var(--trait);overflow:hidden}.avance i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--accent);border-radius:5px}
+main{flex:1;width:100%;max-width:1180px;margin:auto;padding:1.4rem 1rem 2rem;display:flex;flex-direction:column}
+.scene{display:flex;flex-direction:column;gap:1rem;width:100%;max-width:820px;margin:0 auto}
+.scene.large{max-width:1120px}
+.genre{font-size:.86rem;font-weight:700;color:var(--doux)}
+.agir .genre{color:var(--accent)}
+.tete{display:flex;flex-direction:column;gap:.15rem}
+.parole{font-size:1.12rem;line-height:1.62;max-width:64ch;min-height:3.3em}.parole p+p{margin-top:.6em}
+.consigne{font-size:1.12rem;font-weight:600;max-width:60ch}
+.scene.demo .parole{border-left:4px solid var(--accent);padding-left:.9rem}
+.tous{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}.tous button{text-align:left;width:100%;background:none;border:0;border-left:4px solid var(--trait);padding:.45rem .9rem;min-height:44px}.tous button[aria-current]{border-color:var(--accent);background:var(--accent-clair)}
+.espace{display:grid;gap:1rem;align-items:start}
+.plateau{position:relative;background:var(--carte);border:1px solid var(--trait);border-radius:var(--r);padding:1.1rem;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0}
+.plateau .dessin{width:100%;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.agir .plateau{border:2px solid var(--accent)}
+.plateau svg.fleches{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--texte)}
+[data-geste]{cursor:pointer;touch-action:manipulation}
+.plateau [data-geste]{outline:2px dashed var(--accent);outline-offset:4px;border-radius:8px}.plateau [data-geste]:hover{outline-style:solid}.plateau [data-geste]:focus-visible{outline:4px solid var(--accent)}
+.memoire{display:flex;flex-wrap:wrap;gap:1.6rem 2.2rem;justify-content:center}
+.case{border:2px solid var(--champ);border-radius:9px;background:var(--fond);min-width:4.2rem;text-align:center;overflow:hidden;font-family:var(--mono);font-size:.95rem}.case small{display:block;font:600 .8rem/1.5 var(--police);color:var(--doux);background:var(--carte);border-bottom:1px solid var(--trait);padding:.05rem .5rem}.case span{display:block;padding:.2rem .6rem;font-weight:700}.case em{display:block;font:normal .8rem/1.4 var(--police);color:var(--doux);padding:0 .4rem .2rem}
+.case.actif{border-color:var(--accent);background:var(--code-actif)}.case.vide{border-style:dashed}.case.erreur{border-color:var(--non);background:var(--non-fond)}
+.code{background:var(--code-fond);border:1px solid var(--trait);border-radius:var(--r);padding:.5rem 0;min-width:0;font-size:.94rem}
+.code .l{padding:.16rem .9rem;border-left:5px solid transparent}.code pre{margin:0;font-family:var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding-left:calc(var(--n,0)*1ch + 2ch);text-indent:-2ch}
+.code .l p{font-size:.92rem;line-height:1.5;color:var(--doux);padding:.05rem 0 .45rem calc(var(--n,0)*1ch + 2ch);max-width:70ch}
+.code .l.actif{background:var(--code-actif);border-color:var(--accent)}.code .l.neuf{animation:arrive .5s}
+.code .mot{color:var(--mot);font-weight:600}.code .lie,.lignes .lie{white-space:nowrap}.code .ch{color:var(--chaine)}
+.code button.l{display:block;width:100%;text-align:left;background:none;border-width:0 0 0 5px}
+.code select{background:var(--carte);border:2px solid var(--accent);border-radius:7px;padding:.2rem .3rem;max-width:100%;min-height:40px;font-family:var(--mono)}
+@keyframes arrive{from{opacity:0;transform:translateY(-6px)}}
+.commandes{display:flex;flex-wrap:wrap;gap:.2rem;align-items:center;margin-left:-.7rem}
+.choix{display:grid;gap:.6rem}.choix>button,.lignes button{display:flex;gap:.7rem;align-items:flex-start;text-align:left;background:var(--carte);border:2px solid var(--champ);border-radius:11px;padding:.65rem .9rem;min-height:50px;width:100%}
+.choix>button:not(:disabled):hover,.lignes button:hover{border-color:var(--accent);background:var(--accent-clair)}.choix>button>span:last-child,.lignes button>span:last-child{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.choix .oui{border-color:var(--oui);background:var(--oui-fond)}.choix .non{border-color:var(--non);background:var(--non-fond)}.choix .pris{border-color:var(--accent);background:var(--accent-clair)}
+.signe{font-weight:800;min-width:1.1em}
+.retour{border-radius:11px;padding:.8rem 1rem;background:var(--accent-clair);max-width:70ch}.retour.oui{background:var(--oui-fond)}.retour.non{background:var(--non-fond)}.retour b.t{display:block}.retour.oui b.t{color:var(--oui)}.retour.non b.t{color:var(--non)}
+.aide{border-left:4px solid var(--champ);padding:.2rem 0 .2rem .9rem;max-width:66ch}.aide b{display:block;font-size:.88rem;color:var(--doux)}
+.deux,.duo{display:grid;gap:1rem;align-items:start}.duo .espace{grid-template-columns:minmax(0,1fr)!important}.cote{display:grid;gap:.8rem;min-width:0}.lignes{display:grid;gap:.5rem;align-content:start}.lignes.ma{border:2px dashed var(--champ);border-radius:var(--r);padding:.7rem;min-height:120px}
+.lignes button.k{font-family:var(--mono);font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--trait);vertical-align:top;overflow-wrap:anywhere}th{font-size:.86rem;color:var(--doux)}
+textarea{width:100%;min-height:7em;border:2px solid var(--champ);border-radius:11px;background:var(--carte);padding:.7rem .9rem}
+.ecran{background:#10151d;color:#eef3fa;border-radius:11px;padding:.7rem .95rem;font:.92rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:.3rem 0}
+.bas{position:sticky;bottom:0;z-index:15;background:var(--carte);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom)}
+.bas>div{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;max-width:1180px;margin:auto;padding:.6rem 1rem}
+.bas .pos{font-size:clamp(13px,.86rem,17px);color:var(--doux);text-align:center;white-space:nowrap}.bas .btn,.haut .outil,.ou b{font-size:clamp(15px,1rem,19px)}.ou span{white-space:nowrap}
+.btn{border:2px solid var(--champ);background:var(--carte);border-radius:12px;padding:.5rem 1.1rem;min-height:48px;font-weight:650}.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--sur-accent)}.btn:disabled{opacity:.45}
+.bas .btn:first-child{justify-self:start}.bas .btn:last-child{justify-self:end;min-width:9.4rem}
+dialog{border:1px solid var(--trait);border-radius:18px;background:var(--carte);color:var(--texte);padding:1.2rem;width:min(560px,calc(100vw - 1.5rem));max-height:86vh;overflow:auto}dialog::backdrop{background:#0009}dialog.xl{width:min(940px,calc(100vw - 1.5rem))}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.7rem}
+.plan h3{margin:1rem 0 .3rem;color:var(--doux);font-size:.92rem}.plan button.s{display:flex;gap:.6rem;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:.5rem .6rem;min-height:44px}.plan button.s:hover{background:var(--accent-clair)}.plan button.s[aria-current]{background:var(--accent-clair);font-weight:700}.plan .signe{color:var(--oui)}
+.reglage{border:0;padding:0;margin:0 0 1.1rem}.reglage legend{font-weight:700;padding:0;margin-bottom:.35rem}.reglage div{display:flex;flex-wrap:wrap;gap:.45rem}.reglage button,.langues button{border:2px solid var(--champ);background:var(--carte);border-radius:10px;padding:.35rem .85rem;min-height:44px}.reglage button[aria-pressed=true],.langues button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--sur-accent);font-weight:700}
+.accueil{gap:1.3rem}.accueil .q{font-size:clamp(1.2rem,3.4vw,1.5rem);line-height:1.4;max-width:34ch;font-weight:600}.accueil .mode{color:var(--doux);max-width:56ch}.langues{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.accueil .btn{font-size:1.08rem;padding:.7rem 1.6rem}
+.outils{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}#commencer{justify-self:start}.scene h3+*{margin-top:.4rem}td .outil{white-space:nowrap}
+.lien{background:none;border:0;text-decoration:underline;color:var(--doux);padding:.6rem;min-height:44px;font-size:.88rem;align-self:center;margin-top:1.4rem}
+.retenir{padding-left:1.2rem;margin:.3rem 0;display:grid;gap:.35rem}
+.objectif{color:var(--doux);max-width:64ch;font-size:.98rem}.fiche{display:grid;gap:1.3rem;max-width:68ch}.fiche h3{margin-bottom:.3rem}.fiche p{font-size:1.06rem;line-height:1.68}.fiche p+p{margin-top:.7em}.fiche .def{border-left:4px solid var(--accent);padding-left:.9rem}
+.scene input[type=text]{width:100%;min-width:3.4rem;min-height:44px;border:2px solid var(--champ);border-radius:8px;background:var(--carte);color:var(--texte);font:.95rem var(--mono);padding:.3rem .5rem}.scene input.oui{border-color:var(--oui);background:var(--oui-fond)}.scene input.non{border-color:var(--non);background:var(--non-fond)}
+textarea.code-a{font-family:var(--mono);font-size:.92rem;min-height:14em;tab-size:4}.pre-exec{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}.pre-exec label{flex:1 1 9rem;font-weight:600}.pre-exec input[type=text]{margin-top:.3rem}.code .l.va{background:var(--accent-clair);border-color:var(--accent)}.source{font-size:.88rem;color:var(--doux)}a{color:var(--accent)}.honnete{font-size:.9rem;color:var(--doux);max-width:66ch}.pourquoi{border-top:2px solid var(--trait);padding-top:.9rem;display:grid;gap:.6rem}
+.appels{display:flex;flex-direction:column;gap:.45rem;width:min(100%,430px)}.appel{display:flex;flex-wrap:wrap;gap:.2rem .9rem;align-items:baseline;border:2px solid var(--champ);border-radius:10px;padding:.45rem .8rem;font:.95rem/1.5 var(--mono);background:var(--fond)}.appel b{margin-right:auto}.appel em{font:normal .86rem var(--police);color:var(--doux)}.appel.actif{border-color:var(--accent);background:var(--code-actif)}.appel.actif em{color:var(--texte)}.appel.rend{border-color:var(--oui);background:var(--oui-fond)}.appel.erreur{border-color:var(--non);background:var(--non-fond)}.appels>small{color:var(--doux);font-size:.86rem;text-align:center}
+@media(min-width:900px){.espace.trio{grid-template:auto 1fr/minmax(0,1.08fr) minmax(0,1fr)}.trio .plateau{grid-column:2;grid-row:1/3;position:sticky;top:5.5rem}.espace.code-et{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.deux{grid-template-columns:1fr 1fr}.duo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.4rem}.accueil{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2.5rem;max-width:1080px;min-height:62vh}.accueil .lien{grid-column:1/-1}main{padding-top:1.9rem}.plateau{min-height:230px}}
+@media(max-width:899px){.espace.code-et .code{max-height:38vh;overflow:auto;order:2}.trio .code{max-height:30vh;overflow:auto}}
+@media(max-width:560px){table.e tr{display:block;border-bottom:1px solid var(--trait);padding:.5rem 0}table.e td{display:block;border:0;padding:.12rem .2rem}table.e td:first-child{font-weight:600}table.e th{display:none}html{font-size:17px}main{padding:1rem .85rem 1.4rem}.scene{gap:.8rem}.parole,.consigne{font-size:1.06rem}.plateau{padding:.9rem .6rem}.outil{padding:.4rem .45rem}.bas .btn{padding:7px 13px;font-size:16px}.bas .btn:last-child{min-width:118px}.haut .outil,.ou b{font-size:15.5px}.ou span,.bas .pos{font-size:14px}.bas>div,.haut>div:first-child{gap:6px;padding-left:12px;padding-right:12px}.memoire{gap:1.5rem 1.7rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="style-cours">
+:root{--accent:#8f3f5c;--accent-clair:#f8e9ee;--fond:#faf6f4;--trait:#e3d6d1;--pelouse:#e8efdc;--papier:#fffdf4;--encre:#2b211e}
+[data-theme=sombre]{--accent:#f0b4c6;--sur-accent:#3a1524;--accent-clair:#46303a;--fond:#1d1614;--carte:#2a201d;--trait:#4b3a35;--texte:#f5ebe6;--doux:#cdb9b0;--code-fond:#221a17;--code-actif:#55402f;--champ:#a08a81;--pelouse:#2c3327}
+.grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(18px,9%,52px);row-gap:46px;width:min(100%,540px);position:relative}
+.jardin{background:var(--pelouse);border-radius:18px;padding:12px 10px 16px;width:min(100%,580px)}
+.jardin .grille{margin:auto}
+.lieu,.noeud,.vari,.pers{position:relative;min-width:0;text-align:center}
+.ent,.sor{position:absolute;top:0;bottom:0;width:40%;pointer-events:none}.ent{left:0}.sor{right:0}
+.lieu{display:flex;flex-direction:column;align-items:center;font-size:clamp(13px,.86rem,17px);line-height:1.25;min-height:142px;border-radius:12px}
+.lieu svg{width:min(100%,92px);height:74px;display:block}
+.lieu b{font-weight:700}
+.papier{background:var(--papier);color:var(--encre);border:1.5px solid #b9a27c;border-radius:4px;padding:2px 4px 4px;width:100%;box-shadow:0 2px 3px #0002;min-height:45px}
+.papier strong{display:block;font-size:20px;line-height:1.15}.papier span{font-size:clamp(12px,.76rem,15px);display:block}
+.papier.plie{background:repeating-linear-gradient(135deg,#f3e8cc 0 8px,#fffdf4 8px 16px);display:grid;place-items:center;font-weight:800;font-size:18px}
+.papier.chg{border-color:#8f3f5c;border-width:2.5px;background:#fff1c9}
+.rien{min-height:45px;display:grid;place-items:center;color:var(--doux);font-size:clamp(12px,.76rem,15px)}
+.perdu .papier,.noeud.perdu{border-style:dashed;border-color:var(--non);opacity:.85}.etiq{font-size:clamp(12px,.76rem,15px);font-weight:700;color:var(--non);display:block;line-height:1.2}
+.carnet{align-self:center;background:var(--accent);color:var(--sur-accent);border-radius:6px 12px 12px 6px;border-left:7px dotted var(--papier);padding:8px 6px;font-size:clamp(13px,.86rem,17px);line-height:1.3;position:relative;text-align:center;min-width:0}
+.carnet b{display:block}
+.mem{grid-template-rows:repeat(2,minmax(112px,auto))}.mem.r3{grid-template-rows:repeat(2,minmax(112px,auto)) 56px}
+.noeud{border:2.5px solid var(--accent);border-radius:10px;background:var(--carte);font-family:var(--mono);align-self:start}
+.noeud>small{display:block;font:600 clamp(12px,.74rem,15px)/1.5 var(--police);background:var(--accent-clair);border-radius:7px 7px 0 0;color:var(--texte)}
+.noeud .v{display:block;font-size:22px;font-weight:800;line-height:1.35}
+.noeud .s{display:block;border-top:2px solid var(--trait);font-weight:700;font-size:clamp(14px,.9rem,17px);line-height:1.3;padding:1px 0 3px;border-radius:0 0 8px 8px}.noeud .s i{display:block;font:normal clamp(11.5px,.7rem,14px)/1.25 var(--police);color:var(--doux)}
+.noeud.vu{box-shadow:0 0 0 4px var(--code-actif)}.noeud .s.chg{background:var(--code-actif)}.noeud.rendu{border-style:dashed;border-color:var(--champ);color:var(--doux)}
+.vari{border:2px solid var(--champ);border-radius:9px;background:var(--fond);font-family:var(--mono);font-weight:700;font-size:clamp(14px,.9rem,17px);line-height:1.35;padding-bottom:2px;height:50px;overflow:hidden}
+.vari small{display:block;font:700 clamp(12px,.76rem,15px)/1.45 var(--mono);background:var(--carte);border-bottom:1px solid var(--trait)}
+.vari.chg{border-color:var(--accent);background:var(--code-actif)}
+.sortie{width:min(100%,540px);background:#10151d;color:#eef3fa;border-radius:9px;padding:5px 12px;font:700 clamp(14px,.92rem,18px)/1.5 var(--mono)}
+.feuille{background:var(--papier);color:var(--encre);border:2px solid #b9a27c;border-radius:6px;width:min(100%,360px);padding:8px 14px;font-size:clamp(15px,1rem,19px)}
+.feuille div{display:flex;gap:14px;align-items:center;border-bottom:1.5px solid #cfe0ec;min-height:42px}.feuille div:last-child{border:0}.feuille i{font-style:normal;color:#6b5b52;width:1.2em}.feuille .chg{background:#ffe3a3;border-radius:5px;padding:2px 8px}
+.gens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px clamp(40px,18%,90px);width:min(100%,430px)}
+.pers{border:2px solid var(--champ);border-radius:14px;background:var(--carte);padding:8px 5px;font-size:clamp(14px,.95rem,18px);line-height:1.3;min-height:112px}.pers svg{width:46px;height:46px;display:block;margin:auto}.pers span{display:block;font-size:clamp(12px,.78rem,15px);color:var(--doux)}.pers.chg{border-color:var(--accent);background:var(--code-actif)}.pers.chg span{color:var(--texte)}.pers.hors{border-style:dashed;opacity:.65}
+.carnet.chg{outline:4px solid #e0a82e;outline-offset:2px}.liens .papier span{background:#ffe3a3;border-radius:4px;font-weight:700}
+@media(max-width:560px){html[data-taille=t] .code{font-size:.78rem}html[data-taille=t] .scene table{font-size:.8rem}html[data-taille=t] .scene .outils .btn{padding-left:.7rem;padding-right:.7rem}}
+.mem.court{grid-template-rows:112px 0;padding-bottom:6px;row-gap:28px}
+.scene table th:first-child,.scene table td:first-child{overflow-wrap:normal}
+@media(max-width:560px){html[data-taille=t] .scene th,html[data-taille=t] .scene td{padding:.4rem .15rem}html[data-taille=t] .scene table input[type=text]{min-width:2.6rem;padding:.2rem;font-size:.75rem}}
+.fiche table td,.fiche table th{overflow-wrap:break-word}
+</style>
+</head>
+<body>
+<header class="haut"><div><button class="outil" id="b-plan">Plan</button><div class="ou" id="ou"></div><button class="outil" id="b-reg">Réglages</button></div><div class="avance" id="avance" aria-hidden="true"></div></header>
+<main id="main"></main>
+<footer class="bas" id="bas"><div><button class="btn" id="b-prec">Précédent</button><span class="pos" id="pos" role="status"></span><button class="btn" id="b-suiv">Continuer</button></div></footer>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+
+<script id="cours">
+/* ===== Listes chaînées : dessins ===== */
+const LIEU = { a: 'portail', b: 'arbre', c: 'banc', d: 'puits' }, LE = { a: 'le portail', b: 'l’arbre', c: 'le banc', d: 'le puits' };
+const LET = { a: 'L', b: 'U', c: 'N', d: 'E' }, ADR = { a: 100, b: 340, c: 520, d: 180 }, POS = { a: '1/1', b: '2/2', c: '2/3', d: '1/3' };
+const LUE = { a: 'b', b: 'd', d: null }, LUNE = { a: 'b', b: 'c', c: 'd', d: null };
+const NULS = { c: 'NULL', py: 'None', java: 'null' };
+const DESSIN = {
+  portail: '<path d="M10 72V22M70 72V22" stroke="#7a5236" stroke-width="8"/><circle cx="10" cy="16" r="6" fill="#7a5236"/><circle cx="70" cy="16" r="6" fill="#7a5236"/><path d="M17 34Q40 14 63 34V68H17Z" fill="none" stroke="#a9714b" stroke-width="4"/><path d="M28 28V68M40 24V68M52 28V68M17 50H63" stroke="#a9714b" stroke-width="4"/>',
+  arbre: '<path d="M35 44H45L49 73H31Z" fill="#7a5236"/><circle cx="26" cy="32" r="17" fill="#5f8f4e"/><circle cx="54" cy="32" r="17" fill="#5f8f4e"/><circle cx="40" cy="20" r="18" fill="#6fa35c"/>',
+  banc: '<path d="M8 24H72M8 35H72" stroke="#a9714b" stroke-width="8" stroke-linecap="round"/><path d="M6 50H74" stroke="#7a5236" stroke-width="8" stroke-linecap="round"/><path d="M16 20V73M64 20V73" stroke="#4d4643" stroke-width="5" stroke-linecap="round"/>',
+  puits: '<path d="M8 24L40 5L72 24Z" fill="#b0503f"/><path d="M17 24V50M63 24V50" stroke="#7a5236" stroke-width="5"/><path d="M40 24V38" stroke="#4d4643" stroke-width="2"/><path d="M34 38H46L44 47H36Z" fill="#8a8f98"/><path d="M12 49H68V73H12Z" fill="#a6a29d"/><path d="M12 57H68M12 65H68M26 49V57M46 49V57M36 57V65M56 57V65M26 65V73M46 65V73" stroke="#77736e" stroke-width="2"/>',
+  tel: '<circle cx="24" cy="15" r="10" fill="#c98a6b"/><path d="M6 46Q6 27 24 27Q42 27 42 46Z" fill="#a4536f"/><rect x="33" y="8" width="9" height="17" rx="2.5" fill="#4d4643"/><path d="M35 11H40V20H35Z" fill="#cfe6f5"/>',
+  titre: '<circle cx="24" cy="24" r="21" fill="#a4536f"/><path d="M18 13L36 24L18 35Z" fill="#fff"/>' };
+const svg = (n, w = 80, h = 76) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${DESSIN[n]}</svg>`;
+const bouts = (cle, vers) => `<i class="ent" data-cle="in-${cle}"></i><i class="sor"${vers ? ` data-vers="in-${vers}"` : ''}></i>`;
+const dans = (l, k) => (l || []).includes(k);
+function dessinPiste(e) {
+  const ouv = e.ouv || Object.keys(e.n), un = k => {
+    const nx = e.n[k], a = k in e.n, o = a && ouv.includes(k), g = e.clic && !dans(ouv, k);
+    return `<div class="lieu${dans(e.perdu, k) ? ' perdu' : ''}" data-cle="${k}" style="grid-area:${POS[k]}"${g ? ` data-geste="${k}" aria-label="Aller voir ${LE[k]}"` : ''}>${svg(LIEU[k])}<b>${LIEU[k]}</b>${!a ? `<div class="rien">${dans(e.vu, k) ? 'rien ici' : e.clic ? '?' : ''}</div>` : o ? `<div class="papier${dans(e.chg, k) ? ' chg' : ''}"><strong>${LET[k]}</strong><span>${nx === null ? 'c’est la fin' : nx === '?' ? 'puis : ?' : 'puis : ' + LIEU[nx]}</span></div>` : '<div class="papier plie">?</div>'}${dans(e.perdu, k) ? '<span class="etiq">introuvable</span>' : ''}${bouts(k, o && nx && nx !== '?' ? nx : '')}</div>`; };
+  return `<div class="jardin${e.liens ? ' liens' : ''}"><div class="grille">${['a', 'd', 'b', 'c'].map(un).join('')}<div class="carnet${dans(e.chg, 'tete') ? ' chg' : ''}" data-cle="tete" style="grid-area:2/1"><b>carnet</b>départ : portail<i class="ent" data-vers="in-a"></i></div></div></div>`;
+}
+function dessinMem(e, L) {
+  const NU = NULS[L], val = x => x === null ? NU : x === '?' ? '?' : ADR[x], let_ = { ...LET, ...e.let };
+  const noeud = k => { const nx = e.n[k], p = dans(e.perdu, k), r = dans(e.rendu, k); return `<div class="noeud${p ? ' perdu' : ''}${r ? ' rendu' : ''}${dans(e.vu, k) ? ' vu' : ''}" data-cle="${k}" style="grid-area:${POS[k]}"><small>n° ${ADR[k]}</small><span class="v">${r ? '·' : let_[k]}</span><span class="s${dans(e.chg, k) ? ' chg' : ''}"><i>suivante</i>${r ? '·' : val(nx)}</span>${p ? '<span class="etiq">perdue</span>' : r ? '<span class="etiq">rendue</span>' : ''}${bouts(k, !r && nx && nx !== '?' ? nx : '')}</div>`; };
+  const va = (nom, vers, pos, cle, haut) => `<div class="vari${dans(e.chg, nom) ? ' chg' : ''}" data-cle="var-${cle}" style="grid-area:${pos};align-self:${haut ? 'end' : 'start'}${haut ? ';margin-bottom:0' : ''}"><small>${nom}</small>${val(vers)}<i class="ent" style="width:100%"${vers && vers !== '?' ? ` data-vers="in-${vers}"` : ''}></i></div>`;
+  return `<div class="grille mem${e.w !== undefined ? ' r3' : ''}${e.court ? ' court' : ''}">${['a', 'd', 'b', 'c'].filter(k => k in e.n).map(noeud).join('')}${e.tete === undefined ? '' : va('tete', e.tete, '2/1', 'tete')}${e.v ? va(e.v[0], e.v[1], '1/2', 'v', 1) : ''}${e.w ? va(e.w[0], e.w[1], '3/3', 'w') : ''}</div>${e.sortie !== undefined ? `<div class="sortie">affiché : ${e.sortie || ' '}</div>` : ''}`;
+}
+const GENS = { i: ['Inès', 'tel'], k: ['Karim', 'tel'], l: ['Léa', 'tel'], t: ['Tom', 'tel'], x: ['Pluie', 'titre'], y: ['Minuit', 'titre'], z: ['Vague', 'titre'] };
+function dessiner(e, { L }) {
+  if (e.cases) return memoire(e.cases);
+  if (e.vue === 'mem') return dessinMem(e, L);
+  if (e.vue === 'feuille') return `<div class="feuille">${[0, 1, 2, 3].map(i => `<div><i>${i + 1}</i>${e.f[i] ? `<span data-cle="f${e.f[i]}"${dans(e.chg, e.f[i]) ? ' class="chg"' : ''}>${LET[e.f[i]]}, ${LIEU[e.f[i]]}</span>` : ''}</div>`).join('')}</div>`;
+  if (e.vue === 'gens') return `<div class="gens">${Object.keys(e.g).map(k => `<div class="pers${dans(e.chg, k) ? ' chg' : ''}${dans(e.hors, k) ? ' hors' : ''}" data-cle="${k}">${svg(GENS[k][1], 48, 48)}<b>${GENS[k][0]}</b><span>${dans(e.hors, k) ? 'a quitté la chaîne' : e.g[k] ? (GENS[k][1] === 'tel' ? 'appelle ' : 'puis ') + GENS[e.g[k]][0] : GENS[k][1] === 'tel' ? 'termine la chaîne' : 'fin de la file'}</span>${bouts(k, dans(e.hors, k) ? '' : e.g[k])}</div>`).join('')}</div>`;
+  return dessinPiste(e);
+}
+const mem = (n, o) => ({ vue: 'mem', n, tete: 'a', ...o }), pis = (n, o) => ({ vue: 'piste', n, ...o });
+
+/* ===== Le code, une seule fois par ligne ===== */
+const CODE = {
+  c: [
+    ['i1', '#include <stdio.h>', "Donne accès à `printf`, pour afficher."],
+    ['i2', '#include <stdlib.h>', "Donne accès à `malloc` et `free`, pour demander et rendre de la mémoire."],
+    ['v1', '', ''],
+    ['s0', 'typedef struct Etape {', "On décrit une étape. `typedef` permettra d'écrire simplement `Etape`."],
+    ['s1', '    char lettre;', "Ce que l'étape contient : ici une lettre."],
+    ['s2', '    struct Etape *suivante;', "L'adresse de l'étape suivante. C'est le lien."],
+    ['s3', '} Etape;', "Fin de la description, et nom court du type."],
+    ['v2', '', ''],
+    ['k0', 'Etape *creer(char lettre) {', "Fabrique une étape et rend son adresse."],
+    ['k1', '    Etape *n = malloc(sizeof(Etape));', "Demande assez de mémoire pour une étape. Elle reste réservée après la fin de la fonction."],
+    ['k2', '    if (n == NULL) exit(1);', "Si la mémoire est refusée, on arrête tout au lieu d'utiliser une adresse qui n'existe pas."],
+    ['k3', '    n->lettre = lettre;', "Range la lettre dans la nouvelle étape."],
+    ['k4', '    n->suivante = NULL;', "Pour l'instant, rien ne la suit."],
+    ['k5', '    return n;', "Rend l'adresse, sinon on ne pourrait plus retrouver l'étape."],
+    ['k6', '}', ''], ['v3', '', ''],
+    ['a0', 'void afficher(Etape *tete) {', "Reçoit l'adresse de la première étape. Cela suffit pour tout lire."],
+    ['a1', '    Etape *courant = tete;', "Une variable qui va avancer. `tete`, elle, ne bouge pas."],
+    ['a2', '    while (courant != NULL) {', "Tant qu'on est sur une vraie étape. Protège aussi la liste vide."],
+    ['a3', '        printf("%c ", courant->lettre);', "Affiche la lettre de l'étape où l'on se trouve."],
+    ['a4', '        courant = courant->suivante;', "Suit le lien : on passe à l'étape suivante."],
+    ['a5', '    }', ''],
+    ['a6', '    printf("\\n");', "Passe à la ligne une fois tout affiché."],
+    ['a7', '}', ''], ['v4', '', ''],
+    ['n0', 'void inserer_apres(Etape *p, char lettre) {', "`p` est l'étape après laquelle on veut ajouter."],
+    ['n1', '    Etape *n = creer(lettre);', "La nouvelle étape existe, mais rien ne mène encore à elle."],
+    ['n2', '    n->suivante = p->suivante;', "La nouvelle copie le lien de `p`, tant qu'il est encore là."],
+    ['n3', '    p->suivante = n;', "Maintenant que la suite est sauvée, `p` peut mener à la nouvelle."],
+    ['n4', '}', ''], ['v5', '', ''],
+    ['d0', 'void supprimer_apres(Etape *p) {', "`p` est l'étape juste avant celle qu'on enlève."],
+    ['d1', '    Etape *v = p->suivante;', "On retient l'étape visée, car le lien de `p` va changer."],
+    ['d2', '    if (v != NULL) {', "Si `p` est la dernière, il n'y a rien à enlever."],
+    ['d3', '        p->suivante = v->suivante;', "`p` saute par-dessus `v` et mène directement à la suite."],
+    ['d4', '        free(v);', "Rend la mémoire de l'étape enlevée."],
+    ['d5', '    }', ''], ['d6', '}', ''], ['v6', '', ''],
+    ['l0', 'void liberer(Etape *tete) {', "Rend la mémoire de toutes les étapes."],
+    ['l1', '    while (tete != NULL) {', "Tant qu'il reste une étape à rendre."],
+    ['l2', '        Etape *suite = tete->suivante;', "On note la suite avant de rendre l'étape."],
+    ['l3', '        free(tete);', "L'étape est rendue : on n'a plus le droit de la lire."],
+    ['l4', '        tete = suite;', "On continue grâce à l'adresse notée."],
+    ['l5', '    }', ''], ['l6', '}', ''], ['v7', '', ''],
+    ['m0', 'int main(void) {', "Le programme commence ici."],
+    ['m1', "    Etape *tete = creer('L');", "La première étape. `tete` est le seul point d'entrée de la liste."],
+    ['m2', "    Etape *u = creer('U');", "Une deuxième étape, encore isolée."],
+    ['m3', '    tete->suivante = u;', "Le lien de L mène maintenant à U."],
+    ['m4', "    u->suivante = creer('E');", "Crée E et range aussitôt son adresse dans le lien de U."],
+    ['m5', '    afficher(tete);', "Affiche L U E."],
+    ['m6', "    inserer_apres(u, 'N');", "Glisse N entre U et E."],
+    ['m7', '    afficher(tete);', "Affiche L U N E."],
+    ['m8', '    supprimer_apres(u);', "Enlève l'étape qui suit U, donc N."],
+    ['m9', '    afficher(tete);', "Affiche de nouveau L U E."],
+    ['m10', '    liberer(tete);', "Rend toute la mémoire avant de partir."],
+    ['m11', '    return 0;', "Dit au système que tout s'est bien passé."],
+    ['m12', '}', '']],
+  py: [
+    ['s0', 'class Etape:', "On décrit ce qu'est une étape."],
+    ['k0', '    def __init__(self, lettre):', "Cette fonction se lance quand on écrit `Etape(...)`. `self` est l'étape en train de naître."],
+    ['k3', '        self.lettre = lettre', "Ce que l'étape contient : ici une lettre."],
+    ['k4', '        self.suivante = None', "Le lien. Pour l'instant, rien ne suit cette étape."],
+    ['v1', '', ''],
+    ['a0', 'def afficher(tete):', "Reçoit la première étape. Cela suffit pour tout lire."],
+    ['a1', '    courant = tete', "Une variable qui va avancer. `tete`, elle, ne bouge pas."],
+    ['a2', '    while courant is not None:', "Tant qu'on est sur une vraie étape. Protège aussi la liste vide."],
+    ['a3', '        print(courant.lettre, end=" ")', "Affiche la lettre, puis un espace au lieu d'un retour à la ligne."],
+    ['a4', '        courant = courant.suivante', "Suit le lien : on passe à l'étape suivante."],
+    ['a6', '    print()', "Passe à la ligne une fois tout affiché."],
+    ['v2', '', ''],
+    ['n0', 'def inserer_apres(p, lettre):', "`p` est l'étape après laquelle on veut ajouter."],
+    ['n1', '    n = Etape(lettre)', "La nouvelle étape existe, mais rien ne mène encore à elle."],
+    ['n2', '    n.suivante = p.suivante', "La nouvelle copie le lien de `p`, tant qu'il est encore là."],
+    ['n3', '    p.suivante = n', "Maintenant que la suite est sauvée, `p` peut mener à la nouvelle."],
+    ['v3', '', ''],
+    ['d0', 'def supprimer_apres(p):', "`p` est l'étape juste avant celle qu'on enlève."],
+    ['d1', '    v = p.suivante', "On retient l'étape visée."],
+    ['d2', '    if v is not None:', "Si `p` est la dernière, il n'y a rien à enlever."],
+    ['d3', '        p.suivante = v.suivante', "`p` saute par-dessus `v` et mène directement à la suite."],
+    ['v4', '', ''],
+    ['m1', 'tete = Etape("L")', "La première étape. `tete` est le seul point d'entrée de la liste."],
+    ['m2', 'u = Etape("U")', "Une deuxième étape, encore isolée."],
+    ['m3', 'tete.suivante = u', "Le lien de L mène maintenant à U."],
+    ['m4', 'u.suivante = Etape("E")', "Crée E et range aussitôt sa référence dans le lien de U."],
+    ['m5', 'afficher(tete)', "Affiche L U E."],
+    ['m6', 'inserer_apres(u, "N")', "Glisse N entre U et E."],
+    ['m7', 'afficher(tete)', "Affiche L U N E."],
+    ['m8', 'supprimer_apres(u)', "Enlève l'étape qui suit U, donc N."],
+    ['m9', 'afficher(tete)', "Affiche de nouveau L U E."]],
+  java: [
+    ['s0', 'class Etape {', "On décrit ce qu'est une étape."],
+    ['s1', '    char lettre;', "Ce que l'étape contient : ici une lettre."],
+    ['s2', '    Etape suivante;', "La référence vers l'étape suivante. C'est le lien."],
+    ['v1', '', ''],
+    ['k0', '    Etape(char lettre) {', "Le constructeur : il se lance quand on écrit `new Etape(...)`."],
+    ['k3', '        this.lettre = lettre;', "Range la lettre. `this` est l'étape en train de naître."],
+    ['k4', '        this.suivante = null;', "Pour l'instant, rien ne la suit."],
+    ['k6', '    }', ''], ['s3', '}', ''], ['v2', '', ''],
+    ['c0', 'public class Piste {', "La classe du programme. Elle porte le nom du fichier."],
+    ['a0', '    static void afficher(Etape tete) {', "Reçoit la première étape. Cela suffit pour tout lire."],
+    ['a1', '        Etape courant = tete;', "Une variable qui va avancer. `tete`, elle, ne bouge pas."],
+    ['a2', '        while (courant != null) {', "Tant qu'on est sur une vraie étape. Protège aussi la liste vide."],
+    ['a3', '            System.out.print(courant.lettre + " ");', "Affiche la lettre de l'étape où l'on se trouve."],
+    ['a4', '            courant = courant.suivante;', "Suit le lien : on passe à l'étape suivante."],
+    ['a5', '        }', ''],
+    ['a6', '        System.out.println();', "Passe à la ligne une fois tout affiché."],
+    ['a7', '    }', ''], ['v3', '', ''],
+    ['n0', '    static void insererApres(Etape p, char lettre) {', "`p` est l'étape après laquelle on veut ajouter."],
+    ['n1', '        Etape n = new Etape(lettre);', "La nouvelle étape existe, mais rien ne mène encore à elle."],
+    ['n2', '        n.suivante = p.suivante;', "La nouvelle copie le lien de `p`, tant qu'il est encore là."],
+    ['n3', '        p.suivante = n;', "Maintenant que la suite est sauvée, `p` peut mener à la nouvelle."],
+    ['n4', '    }', ''], ['v4', '', ''],
+    ['d0', '    static void supprimerApres(Etape p) {', "`p` est l'étape juste avant celle qu'on enlève."],
+    ['d1', '        Etape v = p.suivante;', "On retient l'étape visée."],
+    ['d2', '        if (v != null) {', "Si `p` est la dernière, il n'y a rien à enlever."],
+    ['d3', '            p.suivante = v.suivante;', "`p` saute par-dessus `v` et mène directement à la suite."],
+    ['d5', '        }', ''], ['d6', '    }', ''], ['v5', '', ''],
+    ['m0', '    public static void main(String[] args) {', "Le programme commence ici."],
+    ['m1', "        Etape tete = new Etape('L');", "La première étape. `tete` est le seul point d'entrée de la liste."],
+    ['m2', "        Etape u = new Etape('U');", "Une deuxième étape, encore isolée."],
+    ['m3', '        tete.suivante = u;', "Le lien de L mène maintenant à U."],
+    ['m4', "        u.suivante = new Etape('E');", "Crée E et range aussitôt sa référence dans le lien de U."],
+    ['m5', '        afficher(tete);', "Affiche L U E."],
+    ['m6', "        insererApres(u, 'N');", "Glisse N entre U et E."],
+    ['m7', '        afficher(tete);', "Affiche L U N E."],
+    ['m8', '        supprimerApres(u);', "Enlève l'étape qui suit U, donc N."],
+    ['m9', '        afficher(tete);', "Affiche de nouveau L U E."],
+    ['m12', '    }', ''], ['m13', '}', '']] };
+const lig = {}; for (const L in CODE) lig[L] = CODE[L].map(([id, t, dit]) => ({ id, t, dit }));
+const ids = (L, lettre) => lig[L].map(l => l.id).filter(i => i[0] === lettre);
+const txt = (L, f) => lig[L].filter(l => f(l.id)).map(l => l.t).join('\n') + '\n';
+/* Pour les preuves : les vraies fonctions du cours, suivies d'un autre programme principal. */
+const essai = (L, main, plus = '') => L === 'c' ? txt('c', i => i[0] !== 'm') + plus + 'int main(void) {\n' + main + '\nreturn 0;\n}\n'
+  : L === 'py' ? txt('py', i => i[0] !== 'm') + plus + '\n' + main + '\n'
+  : txt('java', i => i[0] !== 'm') + plus + '\npublic static void main(String[] args) {\n' + main + '\n}\n}\n';
+const FIC = { c: 'piste.c', py: 'piste.py', java: 'Piste.java' };
+/* Fabrique un mot, étape par étape, en partant de la fin. */
+const mot = (L, v, m) => { const r = [...m].reverse(); return r.map((x, i) => L === 'c' ? `Etape *${v}${i} = creer('${x}');${i ? ` ${v}${i}->suivante = ${v}${i - 1};` : ''}` : L === 'py' ? `${v}${i} = Etape("${x}")${i ? `; ${v}${i}.suivante = ${v}${i - 1}` : ''}` : `Etape ${v}${i} = new Etape('${x}');${i ? ` ${v}${i}.suivante = ${v}${i - 1};` : ''}`).join('\n') + '\n' + (L === 'c' ? 'Etape *' : L === 'py' ? '' : 'Etape ') + `${v} = ${v}${r.length - 1}${L === 'py' ? '' : ';'}\n`; };
+/* ===== Les écrans ===== */
+const MERN = { a: 'b', b: 'd', d: null };
+const MER = { a: 'M', b: 'E', d: 'R' }, UNE = { a: 'U', b: 'N', d: 'E' };
+const parties = (L) => {
+  const C_ = L === 'c', P_ = L === 'py', A = C_ ? '->' : '.', N = NULS[L], pv = P_ ? '' : ';', I = i => ids(L, i);
+  const ad = C_ ? 'adresse' : 'référence';
+  const ins = P_ ? 'inserer_apres' : C_ ? 'inserer_apres' : 'insererApres', sup = L === 'java' ? 'supprimerApres' : 'supprimer_apres';
+  const neuve = x => C_ ? `creer('${x}')` : P_ ? `Etape("${x}")` : `new Etape('${x}')`;
+  const aff = v => C_ ? `printf("%c ", ${v}->lettre);` : P_ ? `print(${v}.lettre, end=" ")` : `System.out.print(${v}.lettre + " ");`;
+  const tq = c => P_ ? `while ${c} is not None:` : `while (${c} != ${N}) {`;
+
+  const decouvrir = [
+    { id: 'prev', type: 'question', prediction: true, titre: 'Ton idée de départ', q: 'On prépare un jeu de piste. À chaque étape, un papier donne une lettre du mot secret. On te dit seulement où est la première étape. Que faut-il pour que tu trouves toutes les autres ?', choix: [{ t: 'Une feuille avec tous les lieux dans l’ordre' }, { t: 'Que chaque papier indique le lieu suivant' }, { t: 'Que les étapes soient côte à côte' }], apres: 'Les trois idées marchent pour jouer. La différence apparaît quand on veut changer la piste.' },
+    { id: 'suivre', type: 'manip', titre: 'Suis la piste', consigne: 'Ton carnet indique seulement le départ. Va voir les lieux dans l’ordre de la piste, jusqu’à la fin.', depart: pis(LUE, { ouv: [], clic: 1 }),
+      agir: (e, k) => { const suite = ['a', 'b', 'd'], att = suite[e.ouv.length]; if (k !== att) return { etat: k === 'c' ? { ...e, vu: ['c'] } : { ...e }, rate: true, dit: `Rien ne t’envoie ici pour l’instant. ${e.ouv.length ? 'Relis le dernier papier ouvert.' : 'Relis ton carnet.'}` }; const ouv = [...e.ouv, k], fini = k === 'd'; return { etat: { ...e, ouv, clic: !fini }, dit: fini ? 'C’est la fin de la piste. Le mot est LUE. Tu as retrouvé trois étapes éparpillées en connaissant un seul lieu.' : `Lettre ${LET[k]}. Le papier donne aussi le lieu suivant.`, fini }; },
+      solution: ['a', 'b', 'd'], erreurs: [['d'], ['c'], ['a', 'd']], bloque: ['Quel est le seul lieu que tu connais au départ ?', 'Commence par le portail, puis fais ce que dit son papier.', 'Portail, puis arbre, puis puits.'] },
+    { id: 'feuille', type: 'demo', titre: 'Première idée : une feuille numérotée', temps: [
+      { dit: 'On pourrait aussi tout noter sur une feuille, une étape par ligne. C’est clair, et on trouve la troisième étape d’un coup d’œil.', etat: { vue: 'feuille', f: ['a', 'b', 'd'] } },
+      { dit: 'On veut maintenant ajouter une étape au banc, avec la lettre N, juste après l’arbre. Le mot deviendra LUNE. Sa place est la ligne 3, mais elle est prise.', etat: { vue: 'feuille', f: ['a', 'b', 'd'], chg: ['d'] } },
+      { dit: 'Il faut donc d’abord réécrire le puits une ligne plus bas.', etat: { vue: 'feuille', f: ['a', 'b', null, 'd'], chg: ['d'] }, predire: { q: 'Que faut-il faire avant d’écrire le banc en ligne 3 ?', choix: [{ t: 'Descendre le puits d’une ligne', ok: 1 }, { t: 'Rien, on écrit par-dessus' }, { t: 'Remonter l’arbre d’une ligne' }] } },
+      { dit: 'La place est libre, on écrit le banc. Ici, une seule étape a bougé. Mais avec mille étapes après l’arbre, il faudrait en réécrire mille.', etat: { vue: 'feuille', f: ['a', 'b', 'c', 'd'], chg: ['c'] }, autrement: 'Pense à une rangée de cinéma pleine. Pour asseoir quelqu’un au milieu, tous ceux qui sont après doivent se décaler d’un siège.' }] },
+    { id: 'glisser', type: 'manip', titre: 'Glisse une étape sans rien déplacer', consigne: 'Le papier du banc est prêt, mais personne n’y passe. Change les papiers pour obtenir L, U, N, E. Ta seule règle : pour écrire un lieu, il doit encore être lisible sur un papier.', depart: pis({ ...LUE, c: '?' }),
+      boutons: () => [{ geste: 'banc', t: 'Sur le banc, écrire « puis : puits »' }, { geste: 'arbre', t: 'Sur l’arbre, écrire « puis : banc »' }, { geste: 'puits', t: 'Sur le puits, écrire « puis : banc »' }],
+      agir: (e, k) => {
+        if (k === 'puits') return { etat: pis({ ...e.n, d: 'c' }, { chg: ['d'] }), rate: true, dit: 'Le N arrive après le E : le mot devient LUEN. C’est l’étape d’avant qui doit changer, pas celle d’après.' };
+        if (k === 'arbre' && e.n.c === '?') return { etat: pis({ ...e.n, b: 'c' }, { perdu: ['d'], chg: ['b'] }), rate: true, dit: 'Tu viens d’effacer « puits » du papier de l’arbre. C’était le seul papier qui l’indiquait : la piste s’arrête au banc, et le puits est introuvable.' };
+        if (k === 'banc' && e.n.b === 'c' && e.n.c === '?') return { etat: { ...e }, rate: true, dit: 'Trop tard : plus aucun papier n’indique le puits. Annule, ou recommence.' };
+        if (k === 'banc') return { etat: pis({ ...e.n, c: 'd' }, { chg: ['c'] }), dit: 'Tu as recopié le lieu écrit sur l’arbre. Deux papiers mènent maintenant au puits.' };
+        return { etat: pis({ ...e.n, b: 'c' }, { chg: ['b'] }), fini: e.n.d === null, rate: e.n.d !== null, dit: e.n.d === null ? 'L, U, N, E. Deux papiers écrits, et aucune étape n’a bougé.' : 'Le puits renvoie encore au banc : on tourne en rond. Annule ce changement.' }; },
+      solution: ['banc', 'arbre'], erreurs: [['arbre'], ['puits']], bloque: ['Quel papier est le seul à indiquer le puits ?', 'Recopie cette information au banc avant de l’effacer sur l’arbre.', 'D’abord le banc vers le puits, ensuite l’arbre vers le banc.'] },
+    { id: 'mille', type: 'question', titre: 'Et avec mille étapes ?', q: 'La piste compte 1000 étapes. Tu te trouves à la 500e et tu veux glisser une nouvelle étape juste après. Combien de papiers faut-il écrire ?', choix: [
+      { t: '2', ok: 1, dit: 'Celui de la nouvelle étape, et celui de la 500e.' },
+      { t: '501', dit: 'Ce serait le cas sur la feuille numérotée, où tout ce qui suit se décale. Ici, les papiers d’après restent justes : leur lieu suivant n’a pas changé.' },
+      { t: '1', dit: 'Avec un seul papier, soit personne ne mène à la nouvelle étape, soit elle ne mène nulle part.' }],
+      pourquoi: { q: 'Pourquoi les étapes suivantes n’ont-elles pas besoin de changer ?', choix: [{ t: 'Leur papier indique ce qui vient après elles, et cela n’a pas bougé', ok: 1, dit: 'Chaque étape ne connaît que sa suite.' }, { t: 'Elles connaissent toute la piste et se mettent à jour', dit: 'Aucune étape ne connaît toute la piste. Elle ne connaît que la suivante.' }] },
+      bloque: ['Quels papiers as-tu écrits pour ajouter le banc ?', 'La longueur de la piste a-t-elle joué un rôle ?', 'Deux : la nouvelle étape et celle d’avant.'] }];
+
+  const comprendre = [
+    { id: 'noms', type: 'demo', titre: 'Mettre des mots sur ce que tu as fait', temps: [
+      { dit: 'Regarde une étape seule, le portail. Elle porte deux choses : une lettre, et le lieu suivant. En informatique, ce petit ensemble s’appelle un **maillon**, ou un **nœud**.', etat: pis(LUNE, { chg: ['a'] }), autrement: 'Un maillon répond à deux questions : « qu’est-ce que je contiens ? » et « qui vient après moi ? ».' },
+      { dit: 'La partie qui dit où aller ensuite s’appelle le **lien**. Dans notre code, on le nommera `suivante`. Il y en a un sur chaque papier.', etat: pis(LUNE, { liens: 1 }) },
+      { dit: 'Le carnet ne contient aucune lettre. Il dit seulement où commencer. Cette entrée s’appelle la **tête** de la liste.', etat: pis(LUNE, { chg: ['tete'] }), autrement: 'Si tu perds le carnet, les papiers existent toujours, mais plus personne ne sait où aller chercher le premier.' },
+      { dit: 'Le puits écrit « c’est la fin ». Il faut l’écrire, car un papier vide ferait hésiter. L’ensemble, tête et maillons reliés, s’appelle une **liste chaînée**.', etat: pis(LUNE, { chg: ['d'] }), predire: { q: 'Comment un joueur sait-il qu’il n’y a plus d’étape ?', choix: [{ t: 'Le dernier papier le dit', ok: 1 }, { t: 'Il a compté quatre étapes' }, { t: 'Il a vu tous les lieux du jardin' }] } }] },
+    { id: 'tel', type: 'question', defi: 'Enlever un maillon', revoir: 'sup', titre: 'Un autre exemple : la chaîne d’appels', q: 'Pour prévenir une équipe, chacun connaît une seule personne à appeler. Karim quitte l’équipe. Qui doit changer son numéro à appeler ?', etat: { vue: 'gens', g: { i: 'k', k: 'l', l: 't', t: null } }, choix: [
+      { t: 'Inès, qui appellera Léa', ok: 1, dit: 'Le maillon d’avant saute par-dessus celui qu’on enlève. Léa et Tom ne changent rien.', etat: { vue: 'gens', g: { i: 'l', k: 'l', l: 't', t: null }, chg: ['i'], hors: ['k'] } },
+      { t: 'Léa, qui appellera Inès', dit: 'Inès appelle toujours Karim, qui n’est plus là. L’appel s’arrête chez lui, et Léa n’est jamais prévenue.', etat: { vue: 'gens', g: { i: 'k', k: 'l', l: 'i', t: null }, chg: ['l'], hors: ['k'] } },
+      { t: 'Tout le monde', dit: 'Léa appelle Tom, avec ou sans Karim. Son numéro à appeler reste bon.', etat: { vue: 'gens', g: { i: 'l', k: 'l', l: 't', t: null }, chg: ['i', 'l', 't'], hors: ['k'] } }],
+      bloque: ['Qui appelait Karim ?', 'Cette personne doit maintenant joindre celle que Karim appelait.', 'Inès appelle Léa.'] },
+    { id: 'def', type: 'cours', titre: 'La liste chaînée, précisément', etat: pis(LUNE), blocs: [
+      { titre: 'L’intuition', texte: ['Une suite d’éléments a un ordre : un premier, un deuxième, un dernier. Sur la feuille numérotée, l’ordre vient de la place des lignes. Dans une liste chaînée, il vient des liens. Les éléments peuvent donc être rangés n’importe où, comme nos lieux dans le jardin.'] },
+      { titre: 'La définition exacte', def: true, source: 0, texte: 'Une liste chaînée est une suite de maillons. Chaque maillon contient une donnée et un lien vers le maillon suivant. On y entre par la tête, qui mène au premier maillon. Le lien du dernier contient une valeur spéciale qui signifie « rien ».' },
+      { titre: 'Ce qui en découle', texte: ['Une liste peut être vide : la tête elle-même vaut alors « rien ». Ce cas compte, on le testera toujours.', 'On avance dans un seul sens. Depuis le puits, rien ne permet de revenir au banc.', 'Pour atteindre un maillon, il faut passer par tous ceux d’avant. C’est le prix à payer pour insérer sans rien déplacer.'] },
+      { titre: 'Une variante', texte: 'Ici, on étudie la liste **simplement** chaînée. Dans une liste **doublement** chaînée, chaque maillon garde aussi un lien vers le précédent.' }] },
+    { id: 'troisieme', type: 'question', titre: 'Avant de passer au code', q: 'Tu n’as que le carnet. Tu veux lire la lettre de la troisième étape. Que faut-il faire ?', etat: pis(LUNE, { ouv: [] }), choix: [
+      { t: 'Passer par la première, puis la deuxième', ok: 1, dit: 'Seule la deuxième étape indique où est la troisième, et seule la première indique la deuxième.', etat: pis(LUNE, { ouv: ['a', 'b', 'c'] }) },
+      { t: 'Aller directement au troisième lieu du jardin', dit: 'Les lieux ne sont pas rangés dans l’ordre de la piste. Le troisième que tu vois n’est pas forcément la troisième étape.', etat: pis(LUNE, { ouv: ['a'] }) },
+      { t: 'Repartir de la fin', dit: 'Rien ne t’indique où est la fin, et les liens vont dans un seul sens.', etat: pis(LUNE, { ouv: [] }) }],
+      bloque: ['Qui sait où se trouve la troisième étape ?', 'C’est la deuxième. Et qui sait où est la deuxième ?', 'On suit les liens depuis le début : première, deuxième, troisième.'] }];
+
+  const pre = C_ ? { q: 'Qu’y a-t-il dans `a` à la fin ?', l: ['int a = 5;', 'int *q = &a;', '*q = 8;'], ok: '8', okd: '`q` contient l’adresse de `a`. Écrire dans `*q`, c’est écrire dans `a`.', ko: '5', kod: '`q` ne contient pas une copie de 5. Il contient l’adresse de `a`, et `*q` désigne `a` lui-même.', k2: 'L’adresse de `q`', k2d: '`*q = 8` écrit la valeur 8 à l’adresse gardée dans `q`. Aucune adresse n’est rangée dans `a`.' }
+    : P_ ? { q: 'Qu’affiche ce programme ?', l: ['a = [1]', 'b = a', 'b.append(2)', 'print(a)'], ok: '[1, 2]', okd: '`a` et `b` désignent la même liste Python. Elle a changé, quel que soit le nom utilisé.', ko: '[1]', kod: '`b = a` ne copie pas la liste. Les deux noms désignent le même objet.', k2: '[2]', k2d: '`append` ajoute à la fin sans effacer ce qui était là.' }
+      : { q: 'Que vaut `a[0]` à la fin ?', l: ['int[] a = {1};', 'int[] b = a;', 'b[0] = 9;'], ok: '9', okd: '`a` et `b` désignent le même tableau. Il a changé, quel que soit le nom utilisé.', ko: '1', kod: '`b = a` ne copie pas le tableau. Les deux variables désignent le même objet.', k2: 'Une erreur', k2d: 'Tout est permis ici : `b` désigne bien un tableau d’une case.' };
+  const obj = (v, o) => ({ cases: [{ cle: 'a', nom: 'a', valeur: C_ ? v : 'n° 700', vers: C_ ? '' : 'o', actif: C_ && o.a, adresse: C_ ? 700 : undefined }, ...(C_ ? [] : [{ cle: 'o', nom: P_ ? 'liste' : 'tableau', adresse: 700, valeur: v, actif: o.a }]), ...(o.b ? [{ cle: 'b', nom: C_ ? 'q' : 'b', valeur: C_ ? 700 : 'n° 700', vers: C_ ? 'a' : 'o' }] : [])] });
+  const v0 = C_ ? '5' : P_ ? '[1]' : '{1}', v1 = C_ ? '8' : P_ ? '[1, 2]' : '{9}', lp = pre.l.map((t, i) => ({ id: 'z' + i, t }));
+  const memoireP = [
+    { id: 'pont', type: 'cours', titre: 'Du jardin à la mémoire', etat: pis(LUE), blocs: [
+      { titre: 'Des lieux aux adresses', texte: ['La mémoire de l’ordinateur est faite d’emplacements numérotés. Le numéro d’un emplacement s’appelle son **adresse**. Quand le programme crée un maillon, il lui trouve une place libre, n’importe où. Un maillon « connaît » le suivant s’il garde de quoi le retrouver.',
+        C_ ? 'En C, une variable qui contient une adresse s’appelle un **pointeur**. Le lien sera donc un pointeur.' : `En ${P_ ? 'Python' : 'Java'}, une variable qui désigne un objet contient une **référence** vers lui. On ne manipule pas l’adresse soi-même. Les numéros de nos dessins servent seulement à voir quel objet est désigné.`] },
+      { titre: 'Ce que l’image représente', table: [['Dans le jardin', 'Dans le programme'], ['Une étape', `Un maillon, de type \`Etape\``], ['La lettre du papier', 'La donnée, `lettre`'], ['« puis : arbre »', `Le lien, \`suivante\` : une ${ad}`], ['Le carnet', 'La variable `tete`'], ['« c’est la fin »', `La valeur \`${N}\``]] },
+      { titre: 'Ce que l’image montre mal', texte: 'Un joueur voit tout le jardin et peut se souvenir d’un lieu. Le programme, lui, ne connaît que ce qui est rangé dans ses variables et dans les maillons.' }] },
+    { id: 'pre', type: 'question', siFaux: 'base', titre: C_ ? 'Un point à vérifier : les pointeurs' : 'Un point à vérifier : les références', q: pre.q, code: { lignes: lp }, choix: [{ t: pre.ok, ok: 1, dit: pre.okd }, { t: pre.ko, dit: pre.kod }, { t: pre.k2, dit: pre.k2d }] },
+    { id: 'rappel', type: 'demo', rappel: 'base', titre: C_ ? 'Rappel : une variable qui contient une adresse' : 'Rappel : deux noms, un seul objet', temps: [
+      { dit: C_ ? '`a` est rangée quelque part, disons à l’adresse 700. Ce numéro est inventé.' : `\`a\` ne contient pas ${P_ ? 'la liste' : 'le tableau'}. Elle contient de quoi le retrouver : une référence, dessinée par la flèche.`.replace('le retrouver', P_ ? 'la retrouver' : 'le retrouver'), etat: obj(v0, {}), code: { lignes: ['z0'].map(i => lp[0]), actif: 'z0' } },
+      { dit: C_ ? '`&a` veut dire « l’adresse de `a` ». On la range dans `q`. Maintenant, `q` mène à `a`.' : `On copie la flèche, et rien d’autre. Il y a deux variables, mais toujours ${P_ ? 'une seule liste' : 'un seul tableau'}.`, etat: obj(v0, { b: 1 }), code: { lignes: lp.slice(0, 2), actif: 'z1' } },
+      { dit: C_ ? '`*q` veut dire « ce qui se trouve à cette adresse ». On écrit donc 8 dans `a`.' : `On suit la flèche de \`b\` et on modifie l’objet. En passant par \`a\`, on arrive au même endroit : on voit donc le changement.`, etat: obj(v1, { b: 1, a: 1 }), code: { lignes: lp.slice(0, 3), actif: 'z2' } }] },
+    { id: 'memo', type: 'demo', titre: 'La piste, vue par l’ordinateur', temps: [
+      { dit: 'Voici le maillon du portail en mémoire. Il est à l’emplacement 100. Il contient la lettre L, et il lui manque encore la suite.', etat: { vue: 'mem', n: { a: '?' } } },
+      { dit: 'L’arbre est rangé à 340, loin de là. Pour que L mène à U, on range donc 340 dans son lien.', etat: { vue: 'mem', n: { a: 'b', b: '?' }, chg: ['a'] }, predire: { q: 'Le maillon U est à l’emplacement 340. Que doit contenir le lien de L ?', choix: [{ t: '340', ok: 1 }, { t: 'La lettre U' }, { t: '101, la place d’à côté' }] }, autrement: 'C’est le papier du portail : il n’indique pas la lettre suivante, il indique le lieu où la trouver.' },
+      { dit: `Même chose pour E, rangé à 180. Rien ne le suit : son lien vaut \`${N}\`, qui veut dire « aucun maillon ».`, etat: { vue: 'mem', n: LUE, chg: ['d'] } },
+      { dit: 'Reste le carnet. La variable `tete` contient 100, l’emplacement du premier maillon. Tout le reste se retrouve à partir d’elle.', etat: mem(LUE, { chg: ['tete'] }) },
+      ...(C_ ? [{ dit: 'Pour lire la lettre du maillon où mène `tete`, on écrit `tete->lettre`. La flèche `->` se lit : « va à cette adresse, puis prends `lettre` ».', etat: mem(LUE, { vu: ['a'] }), autrement: '`tete->lettre` est un raccourci pour `(*tete).lettre` : d’abord aller sur place, puis choisir le champ.' }]
+        : [{ dit: 'Pour lire la lettre du maillon désigné par `tete`, on écrit `tete.lettre`. Le point se lit : « va à cet objet, puis prends `lettre` ».', etat: mem(LUE, { vu: ['a'] }) }])] },
+    { id: 'lire', type: 'question', defi: 'Lire un lien en mémoire', revoir: 'memo', titre: 'Suis les liens', q: `Que vaut \`tete${A}suivante${A}lettre\` ?`, etat: mem(LUE), choix: [
+      { t: 'U', ok: 1, dit: '`tete` mène à L. Son lien mène à U. On prend la lettre de U.', etat: mem(LUE, { vu: ['b'] }) },
+      { t: 'L', dit: `L, c’est \`tete${A}lettre\`. Ici, on suit d’abord un lien de plus.`, etat: mem(LUE, { vu: ['a'] }) },
+      { t: '340', dit: `340, c’est \`tete${A}suivante\` : l’emplacement de U. On demande ensuite sa lettre.`, etat: mem(LUE, { chg: ['a'] }) },
+      { t: 'E', dit: `Pour E, il faut suivre deux liens : \`tete${A}suivante${A}suivante${A}lettre\`.`, etat: mem(LUE, { vu: ['d'] }) }],
+      bloque: ['Où mène `tete` ?', `Au maillon L. Que contient son lien \`suivante\` ?`, 'Son lien contient 340, l’emplacement de U. La lettre est donc U.'] }];
+
+  const struct = C_ ? [
+    { dit: 'Un maillon porte deux choses. En C, on regroupe plusieurs champs avec `struct`. On lui donne un nom : `Etape`.', etat: { vue: 'mem', court: 1, n: { a: '?' } }, code: { lignes: ['s0', 's3'], actif: 's0' } },
+    { dit: 'La donnée d’abord : une lettre, donc un `char`.', code: { lignes: ['s0', 's1', 's3'], actif: 's1' } },
+    { dit: 'Le lien ensuite. On garde l’adresse de l’étape suivante : `struct Etape *`. L’étoile est indispensable.', code: { lignes: ['s0', 's1', 's2', 's3'], actif: 's2' }, etat: { vue: 'mem', court: 1, n: { a: '?' }, chg: ['a'] }, predire: { q: 'Que faut-il ranger pour retrouver l’étape suivante ?', choix: [{ t: 'L’étape entière' }, { t: 'Son adresse', ok: 1 }, { t: 'Sa lettre' }] }, autrement: 'Une étape qui contiendrait l’étape suivante en entier contiendrait aussi celle d’après, et ainsi de suite, sans fin. Le compilateur le refuse. Une adresse, elle, a une taille fixe.' }] : P_ ? [
+    { dit: 'Un maillon porte deux choses. En Python, on décrit ce genre d’objet avec une classe. On la nomme `Etape`.', etat: { vue: 'mem', court: 1, n: { a: '?' } }, code: { lignes: ['s0'], actif: 's0' } },
+    { dit: 'Python lance cette fonction à chaque nouvelle étape. `self` désigne l’étape qui est en train de naître.', code: { lignes: ['s0', 'k0'], actif: 'k0' } },
+    { dit: 'La donnée d’abord : on range la lettre reçue dans l’étape.', code: { lignes: ['s0', 'k0', 'k3'], actif: 'k3' } },
+    { dit: 'Le lien ensuite. Au départ, rien ne suit cette étape. On le dit clairement avec `None`.', code: { lignes: ['s0', 'k0', 'k3', 'k4'], actif: 'k4' }, etat: { vue: 'mem', court: 1, n: { a: null }, chg: ['a'] }, predire: { q: 'Une étape vient de naître, seule. Que met-on dans son lien ?', choix: [{ t: '`None`', ok: 1 }, { t: '`0`' }, { t: 'Elle-même' }] } }] : [
+    { dit: 'Un maillon porte deux choses. En Java, on décrit ce genre d’objet avec une classe. On la nomme `Etape`.', etat: { vue: 'mem', court: 1, n: { a: '?' } }, code: { lignes: ['s0', 's3'], actif: 's0' } },
+    { dit: 'La donnée d’abord : une lettre, donc un `char`.', code: { lignes: ['s0', 's1', 's3'], actif: 's1' } },
+    { dit: 'Le lien ensuite, de type `Etape`. Cela ne met pas une étape dans une autre : la variable contient seulement une référence.', code: { lignes: ['s0', 's1', 's2', 's3'], actif: 's2' }, etat: { vue: 'mem', court: 1, n: { a: '?' }, chg: ['a'] } },
+    { dit: 'Le constructeur prépare chaque nouvelle étape. Il range la lettre, et `null` dans le lien, car rien ne suit encore.', code: { lignes: I('s').slice(0, 3).concat(['k0', 'k3', 'k4', 'k6', 's3']), actif: ['k3', 'k4'] }, etat: { vue: 'mem', court: 1, n: { a: null }, chg: ['a'] }, predire: { q: 'Une étape vient de naître, seule. Que met-on dans son lien ?', choix: [{ t: '`null`', ok: 1 }, { t: '`0`' }, { t: 'Elle-même' }] } }];
+  const parcours = [
+    { id: 'struct', type: 'demo', titre: 'Décrire un maillon', temps: struct },
+    ...(C_ ? [{ id: 'creer', type: 'demo', titre: 'Fabriquer un maillon', temps: [
+      { dit: 'Il nous faut une fonction qui reçoit une lettre et rend l’adresse d’une nouvelle étape.', etat: { vue: 'mem', court: 1, n: {} }, code: { lignes: ['k0', 'k6'], actif: 'k0' } },
+      { dit: '`malloc` réserve de la place et rend son adresse. L’étape reste là même quand la fonction se termine. Pour l’instant, son contenu est inconnu.', etat: { vue: 'mem', court: 1, n: { a: '?' }, let: { a: '?' }, v: ['n', 'a'] }, code: { lignes: ['k0', 'k1', 'k6'], actif: 'k1' }, autrement: 'Une variable ordinaire de la fonction disparaît à la fin de l’appel. Son adresse ne servirait plus à rien. `malloc` donne une place que nous rendrons nous-mêmes plus tard.' },
+      { dit: 'S’il n’y a plus de place, `malloc` rend `NULL`. On s’arrête plutôt que de l’utiliser.', code: { lignes: ['k0', 'k1', 'k2', 'k6'], actif: 'k2' } },
+      { dit: 'On range la lettre reçue, ici L.', etat: { vue: 'mem', court: 1, n: { a: '?' }, v: ['n', 'a'], vu: ['a'] }, code: { lignes: ['k0', 'k1', 'k2', 'k3', 'k6'], actif: 'k3' } },
+      { dit: 'Le lien contient encore n’importe quoi. Comme rien ne suit, on y met `NULL`.', etat: { vue: 'mem', court: 1, n: { a: null }, v: ['n', 'a'], chg: ['a'] }, code: { lignes: ['k0', 'k1', 'k2', 'k3', 'k4', 'k6'], actif: 'k4' }, predire: { q: 'La lettre est rangée. Que contient le lien `suivante` en ce moment ?', choix: [{ t: 'Une valeur quelconque', ok: 1 }, { t: '`NULL`, mis par `malloc`' }, { t: 'La lettre L' }] } },
+      { dit: 'On rend l’adresse. Sans elle, personne ne pourrait retrouver l’étape.', code: { lignes: I('k'), actif: 'k5' } }] },
+    { id: 'videq', type: 'question', titre: 'Une pause pour vérifier', q: 'On oublie la ligne `n->suivante = NULL;`. Quel est le risque ?', choix: [
+      { t: 'Le programme peut suivre un lien qui ne mène à aucune étape', ok: 1, dit: 'La case contient une valeur quelconque. La boucle la prendrait pour une adresse. Le programme peut planter, ou lire n’importe quoi.' },
+      { t: 'Aucun, une case neuve vaut toujours `NULL`', dit: '`malloc` réserve la place sans la remplir. Le contenu est inconnu.' },
+      { t: 'Le compilateur refuse le programme', dit: 'La règle du langage ne l’oblige pas à refuser. L’erreur peut passer inaperçue jusqu’à l’exécution.' }], bloque: ['Que fait `malloc` du contenu de la place réservée ?', 'Il ne le remplit pas. Et la boucle s’arrête sur quelle valeur ?', 'Le lien contient une valeur quelconque, que le programme prendra pour une adresse.'] }] : []),
+    { id: 'relier', type: 'demo', titre: 'Construire L, U, E', temps: [
+      { dit: 'On fabrique la première étape. On garde de quoi la retrouver dans `tete` : c’est notre carnet.', etat: mem({ a: null }, { v: null, chg: ['tete'] }), code: { lignes: ['m1'], actif: 'm1' } },
+      { dit: 'On fabrique U, et on le garde dans `u`. Il existe, mais la liste ne le connaît pas : aucune flèche ne va de L à U.', etat: mem({ a: null, b: null }, { v: ['u', 'b'], chg: ['u'] }), code: { lignes: ['m1', 'm2'], actif: 'm2' } },
+      { dit: `On range dans le lien de L ce que contient \`u\`. Les deux étapes sont reliées.`, etat: mem({ a: 'b', b: null }, { v: ['u', 'b'], chg: ['a'] }), code: { lignes: ['m1', 'm2', 'm3'], actif: 'm3' }, predire: { q: 'Quel lien faut-il changer pour que L mène à U ?', choix: [{ t: 'Celui de L', ok: 1 }, { t: 'Celui de U' }, { t: '`tete`' }] } },
+      { dit: 'Pour E, on fait les deux gestes en une ligne : l’étape est créée, puis rangée tout de suite dans le lien de U.', etat: mem(LUE, { v: ['u', 'b'], chg: ['b'] }), code: { lignes: ['m1', 'm2', 'm3', 'm4'], actif: 'm4' } }] },
+    { id: 'plan', type: 'ordre', titre: 'Comment lire toute la liste ?', consigne: 'Pense au joueur dans le jardin. Range les gestes utiles, dans l’ordre. L’un d’eux ne sert pas.', etat: mem(LUE), lignes: { deb: 'Se placer sur la première étape', test: 'Tant qu’on est sur une étape, répéter :', lire: 'Lire sa lettre', av: 'Suivre son lien', cote: 'Passer à la place d’à côté en mémoire' },
+      tester: s => { const p = x => s.indexOf(x); if (p('cote') >= 0) return { dit: 'Après 100, tu irais voir 101. Or U est à 340. Les étapes ne sont pas côte à côte : seul le lien dit où aller.', etats: [mem(LUE, { vu: ['a'] })] }; if (p('deb') !== 0) return { dit: 'Au premier geste, tu n’es encore nulle part. De quelle étape lirais-tu la lettre ou le lien ?' }; if (p('test') < 0) return { dit: 'Sans « répéter », tu lis une seule étape, et rien ne te dit quand t’arrêter.', etats: [mem(LUE, { vu: ['a'] })] }; if (p('test') !== 1) return { dit: 'Ce qui est avant « répéter » n’est fait qu’une fois. Et sur une liste vide, tu lirais une étape qui n’existe pas.', etats: [mem(LUE, { vu: ['a'] })] }; if (p('lire') < 0) return { dit: 'Tu traverses toute la liste sans lire une seule lettre.' }; if (p('av') < 0) return { dit: 'Tu lis L, encore L, toujours L : rien ne te fait avancer.', etats: [mem(LUE, { vu: ['a'] })] }; if (p('av') < p('lire')) return { dit: `Tu quittes L avant de l’avoir lue. Et après E, tu essaies de lire une étape qui n’existe pas.`, etats: [mem(LUE, { vu: ['b'] }), mem(LUE, { vu: ['d'] })] }; return { ok: 1, dit: 'On se place, on vérifie qu’il y a une étape, on lit, on avance. Le code sera la traduction de ces quatre lignes.' }; },
+      bloque: ['Que sais-tu avant de commencer ? Seulement où est la première étape.', 'Il faut vérifier qu’on est sur une étape avant de la lire.', 'Se placer, tant que, lire, suivre le lien.'], corrige: 'Se placer sur la première étape. Tant qu’on est sur une étape : lire sa lettre, puis suivre son lien.' },
+    { id: 'parcours', type: 'demo', titre: 'Écrire la fonction afficher', temps: [
+      { dit: 'La fonction a besoin d’une seule information : où commence la liste.', etat: mem(LUE, { sortie: '' }), code: { lignes: C_ || !P_ ? ['a0', 'a7'] : ['a0'], actif: 'a0' } },
+      { dit: '« Se placer sur la première étape. » On pourrait avancer `tete` elle-même, mais on perdrait le début. On utilise donc une autre variable, `courant`.', etat: mem(LUE, { v: ['courant', 'a'], chg: ['courant'], sortie: '' }), code: { lignes: P_ ? ['a0', 'a1'] : ['a0', 'a1', 'a7'], actif: 'a1' }, autrement: 'Pose un doigt sur la première étape. Ton doigt va avancer, le carnet reste ouvert à la page du départ.' },
+      { dit: `On répète tant qu’on est sur une étape. Après la dernière, \`courant\` recevra \`${N}\`. C’est donc ce qu’on teste.`, code: { lignes: P_ ? ['a0', 'a1', 'a2'] : ['a0', 'a1', 'a2', 'a5', 'a7'], actif: 'a2' }, predire: { q: 'Quand faut-il arrêter la boucle ?', choix: [{ t: `Quand \`courant\` vaut \`${N}\``, ok: 1 }, { t: `Quand \`courant${A}suivante\` vaut \`${N}\`` }, { t: 'Au bout de trois tours' }] }, autrement: `Si on s’arrêtait dès que le lien vaut \`${N}\`, on serait encore sur E, sans l’avoir lue. Et sur une liste vide, on chercherait le lien d’une étape qui n’existe pas.` },
+      { dit: 'On lit la lettre de l’étape où l’on est.', etat: mem(LUE, { v: ['courant', 'a'], vu: ['a'], sortie: 'L' }), code: { lignes: P_ ? ['a0', 'a1', 'a2', 'a3'] : ['a0', 'a1', 'a2', 'a3', 'a5', 'a7'], actif: 'a3' } },
+      { dit: 'Puis on suit son lien. À droite, on lit le lien de l’étape actuelle. On range ce résultat dans `courant`, qui passe donc à U.', etat: mem(LUE, { v: ['courant', 'b'], chg: ['courant'], sortie: 'L' }), code: { lignes: P_ ? ['a0', 'a1', 'a2', 'a3', 'a4'] : ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a7'], actif: 'a4' }, autrement: 'C’est la phrase « va au lieu écrit sur le papier que tu tiens ». Elle marche à chaque étape, sans jamais changer.' },
+      { dit: `La boucle recommence avec U, puis avec E. Le lien de E vaut \`${N}\` : \`courant\` aussi, et la boucle s’arrête. On passe à la ligne.`, etat: mem(LUE, { v: ['courant', null], sortie: 'L U E' }), code: { lignes: I('a'), actif: 'a6' } }] },
+    { id: 'oublie', type: 'question', titre: 'Et si on oublie d’avancer ?', q: 'Il manque une ligne dans cette boucle. Que se passe-t-il avec la liste L, U, E ?', etat: mem(LUE, { v: ['courant', 'a'], sortie: '' }), code: { lignes: I('a').filter(i => i !== 'a4') }, choix: [
+      { t: 'Elle affiche L sans jamais s’arrêter', ok: 1, dit: `\`courant\` reste sur L, donc il ne vaut jamais \`${N}\`. Pour arrêter un tel programme, appuie sur Ctrl et C.`, etat: mem(LUE, { v: ['courant', 'a'], vu: ['a'], sortie: 'L L L L L L…' }) },
+      { t: 'Elle affiche L une seule fois', dit: 'La boucle se répète tant que `courant` est sur une étape. Or il y reste.', etats: [mem(LUE, { v: ['courant', 'a'], sortie: 'L' }), mem(LUE, { v: ['courant', 'a'], sortie: 'L L' }), mem(LUE, { v: ['courant', 'a'], sortie: 'L L L' })] },
+      { t: 'Elle affiche L U E, la boucle avance seule', dit: 'Cette boucle répète, c’est tout. Seule une ligne qui change `courant` peut faire avancer.', etat: mem(LUE, { v: ['courant', 'a'], sortie: 'L L L' }) }],
+      bloque: ['Quelle ligne change la valeur de `courant` ?', 'Aucune. Le test donne donc toujours la même réponse.', 'La boucle affiche L sans fin.'] },
+    { id: 'pas', type: 'pas', titre: 'Exécute avec l’ordinateur', consigne: 'Nouvelle liste, nouvelles valeurs : M, E, R. La ligne colorée va s’exécuter. Prévois ce qui change, puis compare.', depart: mem(MERN, { let: MER, v: ['courant', '?'], sortie: '' }), lignes: I('a'), bloque: ['Où est `courant` en ce moment ?', 'Lis le lien du maillon où il se trouve.', 'Regarde le dessin après l’exécution : il montre la nouvelle valeur.'],
+      etapes: (() => { const e = (v, s, o) => mem(MERN, { let: MER, v: ['courant', v], sortie: s, ...o }); return [
+        { actif: 'a1', etat: e('a', '', { chg: ['courant'] }), dit: '`courant` reçoit la même valeur que `tete` : 100.' },
+        { actif: 'a2', etat: e('a', ''), dit: `\`courant\` ne vaut pas \`${N}\` : on entre dans la boucle.` },
+        { actif: 'a3', q: 'Quelle lettre s’affiche ?', r: 'M', aussi: ['m'], etat: e('a', 'M', { vu: ['a'] }), dit: 'C’est la lettre du maillon 100.' },
+        { actif: 'a4', q: 'Quel numéro contiendra `courant` ?', r: '340', etat: e('b', 'M', { chg: ['courant'] }), dit: 'On a copié le lien de M, qui contient 340.' },
+        { actif: 'a2', q: 'Où va-t-on après ce test ?', choix: [{ t: 'Dans la boucle, on affiche', ok: 1 }, { t: 'Hors de la boucle' }], etat: e('b', 'M'), dit: 'On est sur E, une vraie étape.' },
+        { actif: 'a3', etat: e('b', 'M E', { vu: ['b'] }), dit: 'La lettre E s’ajoute à l’affichage.' },
+        { actif: 'a4', etat: e('d', 'M E', { chg: ['courant'] }), dit: 'Le lien de E contient 180. On passe à R.' },
+        { actif: 'a2', etat: e('d', 'M E'), dit: 'R est une vraie étape, on continue.' },
+        { actif: 'a3', etat: e('d', 'M E R', { vu: ['d'] }), dit: 'La lettre R s’affiche.' },
+        { actif: 'a4', q: 'Que contiendra `courant` cette fois ?', r: N, aussi: [N.toLowerCase(), N.toUpperCase()], etat: e(null, 'M E R', { chg: ['courant'] }), dit: 'R est la dernière étape : son lien ne mène à rien, et `courant` non plus.' },
+        { actif: 'a2', q: 'Où va-t-on après ce test ?', choix: [{ t: 'Dans la boucle, on affiche' }, { t: 'Hors de la boucle', ok: 1 }], etat: e(null, 'M E R'), dit: `\`courant\` vaut \`${N}\` : la condition est fausse.` },
+        { actif: 'a6', etat: e(null, 'M E R'), dit: 'On passe à la ligne. `tete` contient toujours 100 : la liste est intacte.' }]; })() }];
+
+  const fL = (...x) => [...x, ...(P_ ? [] : ['n4'])], dL = (...x) => [...x, ...(P_ ? [] : ['d6'])];
+  const iE = (n, o) => mem(n, { v: ['p', 'b'], w: null, ...o });
+  const changer = [
+    { id: 'inser', type: 'demo', titre: 'Écrire l’insertion', temps: [
+      { dit: 'On veut glisser N entre U et E. Dans le jardin, c’est l’arbre qui changeait. La fonction reçoit donc `p`, l’étape d’avant, et la lettre à ajouter.', etat: iE(LUE), code: { lignes: fL('n0'), actif: 'n0' } },
+      { dit: 'On fabrique la nouvelle étape. Elle est à 520, mais personne n’y mène, et elle ne mène nulle part.', etat: iE({ ...LUE, c: null }, { w: ['n', 'c'], chg: ['n'] }), code: { lignes: fL('n0', 'n1'), actif: 'n1' } },
+      { dit: `La nouvelle doit mener à E. Où trouver son emplacement ? Dans le lien de \`p\`. On le recopie tant qu’il y est : 180.`, etat: iE({ ...LUE, c: 'd' }, { w: ['n', 'c'], chg: ['c'] }), code: { lignes: fL('n0', 'n1', 'n2'), actif: 'n2' }, predire: { q: 'Deux liens doivent changer. Lequel faut-il écrire d’abord ?', choix: [{ t: 'Celui de la nouvelle étape, vers E', ok: 1 }, { t: 'Celui de U, vers la nouvelle étape' }, { t: 'Peu importe' }] }, autrement: 'Souviens-toi du papier de l’arbre. Il était le seul à indiquer le puits. On recopie avant d’effacer.' },
+      { dit: 'E est maintenant connue de N. On peut changer le lien de `p` sans rien perdre. La liste devient L, U, N, E.', etat: iE(LUNE, { w: ['n', 'c'], chg: ['b'] }), code: { lignes: I('n'), actif: 'n3' } }] },
+    { id: 'mauvais', type: 'question', defi: 'Prévoir l’effet d’un mauvais ordre', revoir: 'inser', titre: 'Et dans l’autre ordre ?', q: `On a échangé les deux dernières lignes. On insère N après U, puis on appelle \`afficher(tete)\`. Que voit-on ?`, etat: iE({ ...LUE, c: null }, { w: ['n', 'c'] }), code: { lignes: ['n0', 'n1', 'n3', 'n2', ...(P_ ? [] : ['n4'])] }, choix: [
+      { t: 'L U N N N N… sans fin', ok: 1, dit: `Après la première ligne, le lien de \`p\` mène déjà à N. La ligne suivante recopie donc 520 dans N : la nouvelle étape mène à elle-même.`, etats: [iE({ a: 'b', b: 'c', c: null, d: null }, { w: ['n', 'c'], chg: ['b'], perdu: ['d'] }), iE({ a: 'b', b: 'c', c: 'c', d: null }, { w: ['n', 'c'], chg: ['c'], perdu: ['d'] })] },
+      { t: 'L U N E, comme avant', dit: `Regarde la première ligne : elle efface 180, le seul moyen de retrouver E.`, etats: [iE({ a: 'b', b: 'c', c: null, d: null }, { w: ['n', 'c'], chg: ['b'], perdu: ['d'] })] },
+      { t: 'L U N, et E est perdue', dit: `E est bien perdue. Mais le lien de N ne reste pas à \`${N}\` : la deuxième ligne lui donne la valeur actuelle du lien de \`p\`, c’est-à-dire 520.`, etats: [iE({ a: 'b', b: 'c', c: null, d: null }, { w: ['n', 'c'], chg: ['b'], perdu: ['d'] }), iE({ a: 'b', b: 'c', c: 'c', d: null }, { w: ['n', 'c'], chg: ['c'], perdu: ['d'] })] }],
+      bloque: ['Que vaut le lien de `p` après la première des deux lignes ?', 'Il mène à la nouvelle étape. La ligne suivante recopie ce lien.', 'La nouvelle étape mène à elle-même : N s’affiche sans fin.'] },
+    { id: 'limite', type: 'question', titre: 'Insérer après la dernière étape', q: `Cette fois, \`p\` est la dernière étape, E. On veut ajouter S pour former LUES. Faut-il modifier la fonction ?`, etat: mem(LUE, { v: ['p', 'd'], w: null }), code: { lignes: I('n') }, choix: [
+      { t: 'Non, elle marche déjà', ok: 1, dit: `La nouvelle étape recopie le lien de E, qui vaut \`${N}\`. Elle devient donc la fin. En revanche, \`p\` lui-même ne doit pas valoir \`${N}\`.`, etats: [mem({ ...LUE, c: null }, { let: { c: 'S' }, v: ['p', 'd'], w: ['n', 'c'], chg: ['c'] }), mem({ a: 'b', b: 'd', d: 'c', c: null }, { let: { c: 'S' }, v: ['p', 'd'], w: ['n', 'c'], chg: ['d'] })] },
+      { t: `Oui, car \`p${A}suivante\` n’existe pas`, dit: `Le lien existe : E a bien un champ \`suivante\`, et il contient \`${N}\`. Le lire ne pose aucun problème. C’est le suivre qui en poserait un.`, etat: mem(LUE, { v: ['p', 'd'], w: null, chg: ['d'] }) },
+      { t: 'Oui, sinon la liste n’a plus de fin', dit: `La fin est recopiée : la nouvelle étape reçoit le \`${N}\` qui était dans E.`, etat: mem({ a: 'b', b: 'd', d: 'c', c: null }, { let: { c: 'S' }, v: ['p', 'd'], w: ['n', 'c'], chg: ['c'] }) }],
+      bloque: ['Que contient le lien de E ?', `Il contient \`${N}\`. Que fait la fonction de cette valeur ?`, 'Elle la recopie dans la nouvelle étape, qui devient la dernière. Tout est juste.'] },
+    { id: 'sup', type: 'demo', titre: 'Écrire la suppression', temps: [
+      { dit: 'On veut maintenant enlever N. C’est comme le départ de Karim : l’étape d’avant change son lien. On reçoit donc encore `p`, ici U.', etat: iE(LUNE), code: { lignes: dL('d0'), actif: 'd0' } },
+      { dit: 'L’étape à enlever est celle qui suit `p`. On la note dans `v`.', etat: iE(LUNE, { w: ['v', 'c'], chg: ['v'] }), code: { lignes: dL('d0', 'd1'), actif: 'd1' } },
+      { dit: `Si \`p\` était la dernière, \`v\` vaudrait \`${N}\`. Il n’y aurait rien à enlever, et lire son lien serait une erreur. On vérifie donc d’abord.`, code: { lignes: P_ ? ['d0', 'd1', 'd2'] : dL('d0', 'd1', 'd2', 'd5'), actif: 'd2' }, predire: { q: 'Si `p` était la dernière étape, que contiendrait `v` ?', choix: [{ t: `\`${N}\``, ok: 1 }, { t: 'La dernière étape' }, { t: 'La première étape' }] } },
+      { dit: 'On copie le lien de N dans celui de U. U mène directement à E, par-dessus N.', etat: iE({ ...LUNE, b: 'd' }, { w: ['v', 'c'], chg: ['b'] }), code: { lignes: P_ ? I('d') : dL('d0', 'd1', 'd2', 'd3', 'd5'), actif: 'd3' } },
+      C_ ? { dit: '`malloc` avait réservé cette place. C’est à nous de la rendre avec `free`. Ensuite, on n’a plus le droit de lire l’étape N.', etat: iE({ ...LUNE, b: 'd' }, { w: ['v', 'c'], rendu: ['c'] }), code: { lignes: I('d'), actif: 'd4' }, autrement: 'Sans `free`, l’étape N reste réservée pour rien jusqu’à la fin du programme. On appelle cela une fuite de mémoire.' }
+        : { dit: `À la fin de la fonction, \`v\` et \`p\` disparaissent. Plus rien ne mène à N : ${P_ ? 'Python' : 'Java'} pourra récupérer sa mémoire. Tu n’as rien à écrire pour cela.`, etat: mem({ ...LUNE, b: 'd' }, { w: null, perdu: ['c'] }), code: { lignes: I('d') } }] },
+    ...(C_ ? [{ id: 'liberq', type: 'question', titre: 'Tout rendre avant de partir', q: 'Pour rendre toute la liste, on écrit dans une boucle : `free(tete);` puis `tete = tete->suivante;`. Quel est le problème ?', etat: mem(LUE), choix: [
+      { t: 'On lit une étape déjà rendue', ok: 1, dit: 'Après `free`, lire l’étape est interdit. Le résultat peut sembler juste un jour et faire planter le programme le lendemain. Il faut noter la suite avant de rendre l’étape.', etat: mem(LUE, { rendu: ['a'] }) },
+      { t: '`free` rend toute la liste d’un coup', dit: '`free` rend une seule place, celle de l’étape désignée. U et E restent réservées.', etat: mem(LUE, { rendu: ['a'] }) },
+      { t: 'Aucun, `free` ne touche pas à `tete`', dit: '`tete` contient bien toujours 100. Mais la place 100 n’est plus à nous : on n’a plus le droit d’y lire le lien.', etat: mem(LUE, { rendu: ['a'] }) }],
+      bloque: ['Que lit la deuxième ligne ?', 'Elle lit le lien de l’étape qu’on vient de rendre.', 'On doit noter la suite dans une variable, puis rendre l’étape.'] },
+    { id: 'liber', type: 'demo', titre: 'Écrire la libération', temps: [
+      { dit: 'Même boucle que pour afficher. Ici, on peut avancer `tete` elle-même, car la liste va disparaître.', etat: mem(LUE, { v: null }), code: { lignes: ['l0', 'l1', 'l5', 'l6'], actif: 'l1' } },
+      { dit: 'On note d’abord où se trouve la suite.', etat: mem(LUE, { v: ['suite', 'b'], chg: ['suite'] }), code: { lignes: ['l0', 'l1', 'l2', 'l5', 'l6'], actif: 'l2' } },
+      { dit: 'Maintenant, on peut rendre l’étape sans rien perdre.', etat: { ...mem(LUE, { v: ['suite', 'b'], rendu: ['a'] }) }, code: { lignes: ['l0', 'l1', 'l2', 'l3', 'l5', 'l6'], actif: 'l3' } },
+      { dit: '`tete` passe à la suite, et on recommence jusqu’à `NULL`. Un `malloc`, un `free` : le compte est bon.', etat: mem(LUE, { tete: 'b', v: ['suite', 'b'], rendu: ['a'], chg: ['tete'] }), code: { lignes: I('l'), actif: 'l4' } }] }] : []),
+    { id: 'labo', type: 'labo', titre: 'Change une ligne et prévois', consigne: 'Le programme affiche normalement L U E, puis L U N E, puis L U E. Choisis un changement, prévois les trois lignes, puis compare.', lignes: [...I('a'), 'm5', 'm6', 'm7', 'm8', 'm9'], essais: [
+      { t: 'Insérer N après la tête', ligne: 'm6', par: lig[L].find(x => x.id === 'm6').t.replace('(u,', '(tete,'), sortie: 'L U E\nL N U E\nL N U', dit: 'N se glisse après L. Puis la suppression enlève toujours ce qui suit U : cette fois, c’est E.' },
+      { t: 'Supprimer après la tête', ligne: 'm8', par: lig[L].find(x => x.id === 'm8').t.replace('(u)', '(tete)'), sortie: 'L U E\nL U N E\nL N E', dit: 'L’étape qui suit L est U. C’est donc elle qui disparaît.' },
+      { t: 'Arrêter la boucle une étape trop tôt', ligne: 'a2', par: lig[L].find(x => x.id === 'a2').t.replace('courant', `courant${A}suivante`), sortie: 'L U\nL U N\nL U', dit: `La boucle s’arrête quand le lien vaut \`${N}\`, donc sur la dernière étape, avant de l’afficher. La liste contient toujours cette étape.` }] },
+    { id: 'prog', type: 'programme', titre: 'Le programme complet', dit: 'Tu connais déjà chaque ligne. Copie-le, lance-le chez toi, puis change les lettres.' },
+    { id: 'comparer', type: 'cours', titre: 'Liste chaînée ou tableau ?', blocs: [
+      { titre: 'Chacun son point fort', table: [['Ce qu’on veut faire', 'Tableau', 'Liste chaînée'], ['Lire le 500e élément', 'Un calcul, puis une lecture', '499 liens à suivre'], ['Insérer juste après un élément qu’on tient déjà', 'Décaler tout ce qui suit', 'Deux liens à écrire'], ['Ajouter au début', 'Décaler tout', 'Deux affectations'], ['Mémoire', 'Les données', 'Les données, plus un lien par élément']] },
+      { titre: 'Attention à la condition', texte: ['L’insertion est rapide **si on tient déjà** l’étape d’avant. S’il faut d’abord la chercher depuis la tête, cette recherche prend du temps, comme dans un long jeu de piste.', 'Pour lire souvent un élément par son numéro, ou pour garder quelques valeurs, un tableau est plus simple et suffit.'] },
+      { titre: C_ ? 'En C' : P_ ? 'En Python' : 'En Java', source: C_ ? 3 : P_ ? 1 : 2, texte: C_ ? 'Les fonctions standard du langage ne proposent pas de liste chaînée : on l’écrit soi-même, comme ici. On gère aussi la mémoire. Lire une étape après `free` a un résultat imprévisible.' : P_ ? 'Attention au nom : la `list` de Python n’est pas une liste chaînée. Elle se comporte comme un tableau, et insérer au début oblige à déplacer le reste. Pour ajouter et retirer souvent aux deux bouts, la documentation propose `collections.deque`. On écrit rarement ses propres maillons, mais on les apprend pour comprendre les arbres et les graphes.' : 'Java fournit déjà `java.util.LinkedList`, qui est doublement chaînée. Demander un élément par son numéro oblige à parcourir la liste depuis le bout le plus proche. `ArrayList`, elle, repose sur un tableau. On écrit rarement ses propres maillons, mais on les apprend pour comprendre les arbres et les graphes.' }] },
+    { id: 'choisir', type: 'question', titre: 'Tableau ou liste ?', q: 'Un programme garde 10 000 mesures et demande sans cesse « la mesure numéro 7 312 », « la numéro 45 »… Il n’insère jamais rien au milieu. Que choisir ?', choix: [
+      { t: 'Un tableau', ok: 1, dit: 'On y accède directement par le numéro. Le point fort de la liste chaînée, l’insertion, ne servirait jamais ici.' },
+      { t: 'Une liste chaînée, car il y a beaucoup de mesures', dit: 'Le nombre d’éléments ne suffit pas pour décider. Ici, chaque demande obligerait à suivre des milliers de liens.' },
+      { t: 'Les deux se valent', dit: 'Pour la mesure 7 312, la liste suit 7 311 liens. Le tableau fait un calcul.' }],
+      bloque: ['Quelle opération revient sans cesse ?', 'Lire par numéro. Qui le fait sans parcourir ?', 'Le tableau.'] }];
+
+  const lo = P_ ? ['nb = 0', 'courant = tete', 'while courant is not None:', '    nb = nb + 1', '    courant = courant.suivante'] : [`int nb = 0;`, `Etape ${C_ ? '*' : ''}courant = tete;`, `while (courant != ${N}) {`, '    nb = nb + 1;', `    courant = courant${A}suivante;`, '}'];
+  const repL = P_ ? [tq('tete'), '    ' + aff('tete'), '    tete = tete.suivante', 'print()', 'afficher(tete)'] : [tq('tete'), '    ' + aff('tete'), `    tete = tete${A}suivante;`, '}', C_ ? 'printf("\\n");' : 'System.out.println();', 'afficher(tete);'];
+  const pf = L === 'java' ? '    ' : '', deb = [
+    { id: 'q0', t: C_ ? 'Etape *ajouter_debut(Etape *tete, char lettre) {' : P_ ? 'def ajouter_debut(tete, lettre):' : '    static Etape ajouterDebut(Etape tete, char lettre) {', dit: 'Reçoit la liste et la lettre, rend la nouvelle tête.' },
+    { id: 'q1', t: C_ ? '    Etape *n = creer(lettre);' : P_ ? '    n = Etape(lettre)' : '        Etape n = new Etape(lettre);', dit: 'La nouvelle étape, encore isolée.' },
+    { id: 'q2', t: `${pf}    n${A}suivante = tete${pv}`, dit: 'La nouvelle mène à l’ancienne première. Marche aussi si la liste est vide.' },
+    { id: 'q3', t: `${pf}    return n${pv}`, dit: 'La liste commence maintenant par `n` : c’est la nouvelle tête.' }, ...(P_ ? [] : [{ id: 'q4', t: pf + '}', dit: '' }])];
+  const entrainer = [
+    { id: 'suivi', type: 'tableau', defi: 'Suivre un parcours', revoir: 'pas', titre: 'Suis ce code tour par tour', consigne: 'La liste contient M, E, R. Pour chaque tour de boucle, donne la lettre de l’étape où l’on est, puis la valeur de `nb` et le numéro contenu dans `courant` à la fin du tour.', etat: mem(MERN, { let: MER }), code: { lignes: lo.map((t, i) => ({ id: 'w' + i, t })) }, entetes: ['Tour', 'Lettre lue', '`nb` après', '`courant` après'],
+      lignes: [['1', 'M', { r: '1', dit: '`nb` valait 0, on ajoute 1.' }, { r: '340', dit: 'C’est le lien de M.' }], ['2', { r: 'E', aussi: ['e'], dit: 'On est au maillon 340.' }, { r: '2', dit: 'On ajoute 1 à chaque étape rencontrée.' }, { r: '180', dit: 'C’est le lien de E.' }], ['3', { r: 'R', aussi: ['r'], dit: 'On est au maillon 180.' }, { r: '3', dit: 'Troisième étape rencontrée.' }, { r: N, aussi: [N.toLowerCase(), N.toUpperCase()], dit: 'R est la dernière étape : son lien ne mène à rien.' }]],
+      bravo: 'À la fin, `nb` vaut 3. Ce code compte les étapes : il calcule la longueur de la liste.', bloque: ['Au début du tour 1, `courant` est sur M. Que fait chaque ligne de la boucle ?', 'Une ligne ajoute 1 à `nb`, l’autre copie le lien du maillon dans `courant`.', `Tour 1 : 1 et 340. Tour 2 : E, 2, 180. Tour 3 : R, 3, ${N}.`], corrige: 'À chaque tour, on compte l’étape, puis on suit son lien. La boucle s’arrête après trois tours.' },
+    { id: 'reparer', type: 'question', defi: 'Réparer un parcours', revoir: 'parcours', titre: 'Répare ce programme', q: 'Avec la liste L, U, E, la boucle affiche bien « L U E ». Mais ensuite, `afficher(tete)` ne montre rien. Quelle réparation affiche deux fois la liste entière ?', etat: mem(LUE), code: { lignes: repL.map((t, i) => ({ id: 'x' + i, t })) }, choix: [
+      { t: 'Avancer avec une autre variable, `courant`, et laisser `tete` en place', ok: 1, dit: `La boucle poussait \`tete\` jusqu’à \`${N}\`. On avait perdu l’entrée de la liste. Avec \`courant\`, \`tete\` ne bouge plus.`, etat: mem(LUE, { v: ['courant', null] }) },
+      { t: `Tester \`tete${A}suivante\` au lieu de \`tete\``, dit: 'La boucle s’arrête une étape plus tôt, avec `tete` sur E. On obtient « L U », puis « E » : le début reste perdu.', etat: mem(LUE, { tete: 'd', perdu: ['a', 'b'] }) },
+      { t: `Ajouter \`tete = tete${A}suivante${pv}\` après la boucle`, dit: `À cet endroit, \`tete\` vaut déjà \`${N}\`. ${C_ ? 'Suivre ce lien fait en général planter le programme' : 'Suivre son lien arrête le programme sur une erreur'}.`, etat: mem(LUE, { tete: null, perdu: ['a', 'b', 'd'] }) }],
+      bloque: ['Que vaut `tete` à la fin de la boucle ?', `Elle vaut \`${N}\`. Comment parcourir sans y toucher ?`, 'On copie `tete` dans `courant`, et on fait avancer `courant`.'] },
+    { id: 'debut', type: 'completer', defi: 'Ajouter au début', revoir: 'inser', titre: 'Ajoute une étape au début', consigne: 'Il n’y a pas d’étape avant la première. La fonction doit donc rendre la nouvelle tête. Complète-la pour passer de U, N, E à L, U, N, E.', etat: mem({ a: 'b', b: 'd', d: null }, { let: UNE }), code: { lignes: [deb[0], deb[1], { t: `${pf}    n${A}suivante = {0}${pv}` }, { t: `${pf}    return {1}${pv}` }, ...deb.slice(4)] }, trous: [['tete', 'n', N], ['n', 'tete', `n${A}suivante`]],
+      tester: ([i, j]) => { const obt = i === 1 ? (j === 1 ? 'U N E' : 'L L L L… sans fin') : j === 0 ? (i === 0 ? 'L U N E' : 'L') : j === 1 ? 'U N E' : i === 0 ? 'U N E' : 'rien, la liste est vide', ok = i === 0 && j === 0; return { ok, dit: ok ? 'La nouvelle étape mène à l’ancienne première, puis elle devient la tête. Cela marche aussi pour une liste vide.' : i === 1 && j !== 1 ? 'La nouvelle étape mène à elle-même : on n’en sort plus.' : j === 1 ? 'On rend l’ancienne tête. L’étape L existe peut-être, mais rien ne mène à elle.' : j === 2 ? 'On rend ce qui suit la nouvelle étape, pas elle. L n’apparaît donc pas.' : 'La nouvelle étape ne mène nulle part : U, N et E sont perdues.', tests: [['ajouter L devant U N E', 'L U N E', obt]] }; },
+      bloque: ['Qui doit venir juste après la nouvelle étape ?', 'L’ancienne première, donc `tete`. Et par quelle étape la liste commence-t-elle ensuite ?', 'Les deux réponses sont `tete`, puis `n`.'], corrige: 'La nouvelle étape doit mener à l’ancienne première. Puis la liste commence par la nouvelle : c’est elle qu’on rend.', corrigeCode: deb }];
+
+  const cp = C_ ? ['int compter(Etape *tete, char lettre) {', '    int nb = 0;', '    Etape *courant = tete;', '    while (courant != NULL) {', '        if (courant->lettre == lettre) {', '            nb = nb + 1;', '        }', '        courant = courant->suivante;', '    }', '    return nb;', '}']
+    : P_ ? ['def compter(tete, lettre):', '    nb = 0', '    courant = tete', '    while courant is not None:', '        if courant.lettre == lettre:', '            nb = nb + 1', '        courant = courant.suivante', '    return nb']
+      : ['    static int compter(Etape tete, char lettre) {', '        int nb = 0;', '        Etape courant = tete;', '        while (courant != null) {', '            if (courant.lettre == lettre) {', '                nb = nb + 1;', '            }', '            courant = courant.suivante;', '        }', '        return nb;', '    }'];
+  const cd = ['Reçoit la liste et la lettre cherchée.', 'Au départ, on n’a rien trouvé.', 'On garde `tete` intacte.', 'On visite chaque étape. Si la liste est vide, on n’entre pas.', 'Est-ce la lettre cherchée ?', 'Oui : une de plus.', '', 'Dans tous les cas, on avance. Cette ligne est donc hors du `if`.', '', 'La réponse, une fois toute la liste vue.', ''], cd2 = P_ ? cd.filter(Boolean) : cd;
+  const seul = [
+    { id: 'reconnaitre', type: 'question', defi: 'Choisir la bonne structure', revoir: 'comparer', titre: 'Où la liste chaînée convient-elle mal ?', q: 'Trois programmes, trois besoins. Pour lequel une liste chaînée est-elle un mauvais choix ?', choix: [
+      { t: 'Afficher tout de suite la photo numéro 5 000 d’un album', ok: 1, dit: 'Il faudrait suivre 4 999 liens. Un tableau y va directement.' },
+      { t: 'Revenir sur la dernière action faite, puis sur celle d’avant', dit: 'On ajoute et on retire toujours au début, en deux affectations. La liste chaînée convient bien.' },
+      { t: 'Ajouter un titre juste après celui qui est en train de passer', dit: 'On tient déjà le maillon en cours : deux liens à écrire. C’est son point fort.' }],
+      pourquoi: { q: 'Qu’est-ce qui rend ce cas difficile pour elle ?', choix: [{ t: 'On demande un élément par son numéro', ok: 1, dit: 'Rien ne mène directement au milieu d’une liste.' }, { t: 'Les photos sont trop lourdes', dit: 'La taille de la donnée ne change pas le nombre de liens à suivre.' }] },
+      bloque: ['Dans quel cas ne tient-on pas déjà le bon maillon ?', 'Cherche celui où l’on demande un numéro au milieu.', 'La photo numéro 5 000.'] },
+    { id: 'cout', type: 'question', defi: 'Compter les gestes', revoir: 'comparer', titre: 'Compte les gestes', q: 'Une liste contient 1000 étapes. Tu n’as que `tete`. Tu veux insérer une étape juste après la 800e. Qu’est-ce qui prend le plus de gestes ?', choix: [
+      { t: 'Atteindre la 800e étape', ok: 1, dit: '799 liens à suivre, puis 2 à écrire. Avec 10 étapes, insérer après la 8e demanderait 7 liens suivis, et toujours 2 écrits.' },
+      { t: 'Écrire les nouveaux liens', dit: 'Il y en a toujours 2, quelle que soit la longueur de la liste.' },
+      { t: 'Décaler les 200 étapes suivantes', dit: 'Ce serait vrai dans un tableau. Ici, aucune étape ne se déplace.' }],
+      bloque: ['Combien de liens suit-on pour passer de la 1re à la 800e ?', '799. Et combien en écrit-on ?', '799 liens suivis contre 2 écrits : c’est le trajet qui coûte.'] },
+    { id: 'decor', type: 'question', defi: 'Transposer à un autre problème', revoir: 'sup', titre: 'Même règle, autre décor', q: `Une application de musique garde sa file d’attente dans une liste chaînée. \`x\`, \`y\` et \`z\` désignent les titres Pluie, Minuit et Vague. On retire Minuit. Quelle ligne écrire ?`, etat: { vue: 'gens', g: { x: 'y', y: 'z', z: null } }, choix: [
+      { t: `\`x${A}suivante = y${A}suivante${pv}\``, ok: 1, dit: 'Pluie saute par-dessus Minuit et mène à Vague. C’est le geste d’Inès dans la chaîne d’appels.', etat: { vue: 'gens', g: { x: 'z', y: 'z', z: null }, chg: ['x'] } },
+      { t: `\`y${A}suivante = z${pv}\``, dit: 'C’est déjà le cas. Pluie mène toujours à Minuit, qui sera donc joué.', etat: { vue: 'gens', g: { x: 'y', y: 'z', z: null }, chg: ['y'] } },
+      { t: `\`y = ${N}${pv}\``, dit: `On oublie seulement le nom \`y\`. Le maillon Minuit existe toujours, et Pluie y mène encore.`, etat: { vue: 'gens', g: { x: 'y', y: 'z', z: null } } }],
+      bloque: ['Quel maillon mène à celui qu’on retire ?', 'C’est Pluie. Son lien doit prendre la valeur du lien de Minuit.', `\`x${A}suivante = y${A}suivante${pv}\``] },
+    { id: 'ecrire', type: 'ecrire', defi: 'Écrire une fonction seul', revoir: 'parcours', titre: 'Compte une lettre', consigne: 'Écris `compter`. Elle reçoit une liste et une lettre, et rend le nombre de fois où cette lettre apparaît. Pour une liste vide, elle rend 0. Lance-la ensuite chez toi.', fichier: C_ ? 'compter.c' : P_ ? 'compter.py' : 'Compter.java',
+      debut: P_ ? cp[0] + '\n    ' : cp[0] + '\n' + pf + '    \n' + pf + '}', avant: C_ ? txt('c', i => 'isk'.includes(i[0]) || i === 'v1' || i === 'v2' || i === 'v3') : P_ ? txt('py', i => 'sk'.includes(i[0]) || i === 'v1') : txt('java', i => 'sk'.includes(i[0]) || i === 'v1' || i === 'v2') + 'public class Compter {\n',
+      apres: C_ ? '\n\nint main(void) {\n    const char mot[] = "ELEVE";\n    Etape *tete = NULL;\n    for (int i = 4; i >= 0; i--) {\n        Etape *n = creer(mot[i]);\n        n->suivante = tete;\n        tete = n;\n    }\n    printf("%d %d ", compter(tete, \'E\'), compter(tete, \'Z\'));\n    printf("%d\\n", compter(NULL, \'E\'));\n    while (tete != NULL) {\n        Etape *suite = tete->suivante;\n        free(tete);\n        tete = suite;\n    }\n    return 0;\n}\n'
+        : P_ ? '\n\ntete = None\nfor x in reversed("ELEVE"):\n    n = Etape(x)\n    n.suivante = tete\n    tete = n\nprint(compter(tete, "E"), compter(tete, "Z"), compter(None, "E"))\n'
+          : '\n\n    public static void main(String[] args) {\n        String mot = "ELEVE";\n        Etape tete = null;\n        for (int i = 4; i >= 0; i--) {\n            Etape n = new Etape(mot.charAt(i));\n            n.suivante = tete;\n            tete = n;\n        }\n        System.out.println(compter(tete, \'E\') + " " + compter(tete, \'Z\') + " " + compter(null, \'E\'));\n    }\n}\n',
+      sortie: '3 0 0', bravo: 'Trois E dans ELEVE, aucun Z, et rien dans une liste vide.', verifier: 'Si le programme ne s’arrête pas, regarde si tu avances aussi quand la lettre est différente. S’il plante, regarde ce que tu testes dans la boucle.', bloque: ['Quel parcours connais-tu déjà ? Qu’as-tu besoin de retenir en plus ?', 'Le parcours de `afficher`, avec un compteur. On ajoute 1 seulement si la lettre est la bonne.', 'Compteur à 0. À chaque étape, comparer, ajouter 1 si besoin, puis avancer dans tous les cas. Rendre le compteur à la fin.'],
+      corrige: 'Il faut voir toutes les étapes : on reprend donc le parcours. Il faut retenir un nombre : on ajoute un compteur. Le `if` décide si on compte, mais on avance toujours.', corrigeCode: cp.map((t, i) => ({ t, dit: cd2[i] })) },
+    { id: 'dire', type: 'dire', titre: 'Explique avec tes mots', consigne: 'Un ami te demande : « Pourquoi faut-il écrire les deux liens dans un ordre précis quand on insère ? » Réponds-lui en quelques phrases.', modele: 'Le lien de l’étape d’avant est le seul à dire où se trouve la suite. Si je le change en premier, je ne peux plus retrouver la suite. Je le recopie donc d’abord dans la nouvelle étape, puis je le remplace.', idees: ['Un seul lien mène à la suite de la liste', 'Le changer trop tôt fait perdre cette suite', 'On recopie d’abord, on remplace ensuite'] },
+    { id: 'bilan', type: 'bilan', titre: 'Ce que tu sais faire maintenant' }];
+
+  return [
+    { nom: 'Découvrir', duree: '6 min', objectif: 'Voir pourquoi on relie des étapes au lieu de les numéroter.', scenes: decouvrir },
+    { nom: 'Comprendre', duree: '8 min', objectif: 'Nommer les parties d’une liste chaînée et retirer un maillon.', scenes: comprendre },
+    { nom: 'La mémoire', duree: '8 min', objectif: 'Suivre les liens dans la mémoire.', scenes: memoireP },
+    { nom: 'Parcourir', duree: '15 min', objectif: 'Écrire et exécuter une boucle qui lit toute la liste.', scenes: parcours },
+    { nom: 'Modifier', duree: '15 min', objectif: 'Insérer et supprimer sans rien perdre.', scenes: changer },
+    { nom: 'S’entraîner', duree: '10 min', objectif: 'Suivre, réparer et compléter du code, avec de l’aide.', scenes: entrainer },
+    { nom: 'Seul', duree: '15 min', objectif: 'Résoudre un problème nouveau sans modèle sous les yeux.', scenes: seul }];
+};
+/* ===== Les preuves : programmes réellement lancés par le contrôle ===== */
+const TESTS = {}; for (const L of ['c', 'py', 'java']) {
+  const c = L === 'c', p = L === 'py', A = c ? '->' : '.', N = NULS[L], v = p ? '' : ';', E = c ? 'Etape *' : p ? '' : 'Etape ', V = (n, x) => `${E}${n} = ${x}${v}\n`, S = (n, x) => `${n} = ${x}${v}\n`;
+  const ch = x => p ? `"${x}"` : `'${x}'`, neuf = x => c ? `creer(${ch(x)})` : p ? `Etape(${ch(x)})` : `new Etape(${ch(x)})`, aff = x => `afficher(${x})${v}\n`;
+  const bl = (tete, corps) => p ? `${tete}:\n${corps.trimEnd().split('\n').map(l => '    ' + l).join('\n')}\n` : `${tete} {\n${corps}}\n`, tq = (x, corps) => bl(p ? `while ${x} is not None` : `while (${x} != ${N})`, corps);
+  const lettre = x => c ? `printf("%c ", ${x}->lettre);\n` : p ? `print(${x}.lettre, end=" ")\n` : `System.out.print(${x}.lettre + " ");\n`, ln = c ? 'printf("\\n");\n' : p ? 'print()\n' : 'System.out.println();\n';
+  const suite = x => x + A + 'suivante', f = FIC[L], ins = c || p ? 'inserer_apres' : 'insererApres';
+  /* affiche où se trouve courant, puis ce qui a déjà été affiché */
+  const etat = c ? 'printf("%c:%s\\n", courant ? courant->lettre : \'-\', vu);\n' : p ? 'print((courant.lettre if courant else "-") + ":" + vu)\n' : 'System.out.println((courant != null ? courant.lettre : \'-\') + ":" + vu);\n';
+  const ajoute = c ? 'vu[k++] = courant->lettre; vu[k] = 0;\n' : p ? 'vu += courant.lettre\n' : 'vu += courant.lettre;\n';
+  const fauxIns = c ? 'void faux(Etape *p, char l) {\nEtape *n = creer(l);\np->suivante = n;\nn->suivante = p->suivante;\n}\n' : p ? 'def faux(p, l):\n    n = Etape(l)\n    p.suivante = n\n    n.suivante = p.suivante\n' : 'static void faux(Etape p, char l) {\nEtape n = new Etape(l);\np.suivante = n;\nn.suivante = p.suivante;\n}\n';
+  const deb = (nom, a, b) => c ? `Etape *${nom}(Etape *tete, char l) {\n(void)tete;\nEtape *n = creer(l);\nn->suivante = ${a};\nreturn ${b};\n}\n` : p ? `def ${nom}(tete, l):\n    n = Etape(l)\n    n.suivante = ${a}\n    return ${b}\n` : `static Etape ${nom}(Etape tete, char l) {\nEtape n = new Etape(l);\nn.suivante = ${a};\nreturn ${b};\n}\n`;
+  const sn = suite('n'), una = nom => aff(`${nom}(t, ${ch('L')})`);
+  const pre = c ? ['int a = 5;\nint *q = &a;\n*q = 8;\nprintf("%d\\n", a);', '8'] : p ? ['a = [1]\nb = a\nb.append(2)\nprint(a)', '[1, 2]'] : ['int[] a = {1};\nint[] b = a;\nb[0] = 9;\nSystem.out.println(a[0]);', '9'];
+  TESTS[L] = [
+    { nom: 'prérequis', ecran: 'pre', fichier: f, source: essai(L, pre[0]), sortie: pre[1] },
+    { nom: 'suivre les liens', ecran: 'lire', fichier: f, source: essai(L, mot(L, 't', 'LUE') + lettre(suite('t')) + lettre('t') + lettre(suite(suite('t')))), sortie: 'U L E' },
+    { nom: 'oublier d’avancer', ecran: 'oublie', fichier: f, source: essai(L, mot(L, 't', 'LUE') + V('courant', 't') + tq('courant', lettre('courant'))), fin: 'boucle' },
+    { nom: 'parcours', ecran: 'pas', fichier: f, source: essai(L, mot(L, 't', 'MER') + (c ? 'char vu[9] = ""; int k = 0;\n' : p ? 'vu = ""\n' : 'String vu = "";\n') + V('courant', 't') + etat + tq('courant', etat + ajoute + etat + S('courant', suite('courant')) + etat) + etat + etat), suit: e => `${e.v[1] ? MER[e.v[1]] : '-'}:${e.sortie.replace(/ /g, '')}` },
+    { nom: 'liens dans le mauvais ordre', ecran: 'mauvais', fichier: f, source: essai(L, mot(L, 't', 'LUE') + `faux(${suite('t')}, ${ch('N')})${v}\n` + aff('t'), fauxIns), fin: 'boucle' },
+    { nom: 'N mène à elle-même', ecran: 'mauvais', fichier: f, source: essai(L, mot(L, 't', 'LUE') + `faux(${suite('t')}, ${ch('N')})${v}\n` + V('x', suite(suite('t'))) + lettre('x') + lettre(suite('x')) + lettre(suite(suite('x'))), fauxIns), sortie: 'N N N' },
+    { nom: 'insérer après la dernière', ecran: 'limite', fichier: f, source: essai(L, mot(L, 't', 'LUE') + `${ins}(${suite(suite('t'))}, ${ch('S')})${v}\n` + aff('t')), sortie: 'L U E S' },
+    { nom: 'compter les étapes', ecran: 'suivi', fichier: f, source: essai(L, mot(L, 't', 'MER') + (p ? 'nb = 0\n' : 'int nb = 0;\n') + V('courant', 't') + tq('courant', lettre('courant') + (p ? 'nb = nb + 1\n' : 'nb = nb + 1;\n') + S('courant', suite('courant')) + (c ? 'printf("%d %c\\n", nb, courant ? courant->lettre : \'-\');\n' : p ? 'print(nb, courant.lettre if courant else "-")\n' : 'System.out.println(nb + " " + (courant != null ? courant.lettre : \'-\'));\n'))), sortie: 'M 1 E\nE 2 R\nR 3 -' },
+    { nom: 'code à réparer, puis réparé', ecran: 'reparer', fichier: f, source: essai(L, mot(L, 'tete', 'LUE') + tq('tete', lettre('tete') + S('tete', suite('tete'))) + ln + aff('tete') + mot(L, 'b', 'LUE') + V('courant', 'b') + tq('courant', lettre('courant') + S('courant', suite('courant'))) + ln + aff('b') + mot(L, 'd', 'LUE') + tq(suite('d'), lettre('d') + S('d', suite('d'))) + ln + aff('d')), sortie: 'L U E\n\nL U E\nL U E\nL U\nE' },
+    { nom: 'suivre le lien de rien', ecran: 'reparer', fichier: f, source: essai(L, mot(L, 'tete', 'LUE') + tq('tete', S('tete', suite('tete'))) + S('tete', suite('tete')) + aff('tete')), fin: 'plante' },
+    { nom: 'ajouter au début, réponses proposées', ecran: 'debut', fichier: f, source: essai(L, mot(L, 't', 'UNE') + ['bon', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6'].map(una).join('') + aff(`bon(${N}, ${ch('L')})`), deb('bon', 'tete', 'n') + deb('f1', 'tete', 'tete') + deb('f2', 'tete', sn) + deb('f3', N, 'n') + deb('f4', N, 'tete') + deb('f5', N, sn) + deb('f6', 'n', 'tete')), sortie: 'L U N E\nU N E\nU N E\nL\nU N E\n\nU N E\nL' },
+    ...['n', sn].map(r => ({ nom: 'ajouter au début, étape vers elle-même, rend ' + r, ecran: 'debut', fichier: f, source: essai(L, mot(L, 't', 'UNE') + una('f'), deb('f', 'n', r)), fin: 'boucle' })),
+    { nom: 'retirer de la file', ecran: 'decor', fichier: f, source: essai(L, mot(L, 'x', 'PMV') + V('y', suite('x')) + V('z', suite('y')) + S(suite('y'), 'z') + aff('x') + S(suite('x'), suite('y')) + aff('x') + mot(L, 'q', 'PMV') + V('r', suite('q')) + S('r', N) + (c ? '(void)r;\n' : '') + aff('q')), sortie: 'P M V\nP V\nP M V' }];
+}
+const COURS = {
+  id: 'listes-chainees', titre: 'Les listes chaînées', question: 'Comment ajouter une étape au milieu d’un jeu de piste sans déplacer les autres ?',
+  promesse: 'Tu verras comment des étapes éparpillées peuvent former une suite. À la fin, tu sauras dessiner une liste chaînée, la parcourir et la modifier dans le langage de ton choix.',
+  duree: '1 h 15', langages: { c: 'C', py: 'Python', java: 'Java' }, depart: pis(LUNE), dessiner, code: lig,
+  programme: { c: lig.c.map(l => l.id), py: lig.py.map(l => l.id), java: lig.java.map(l => l.id) },
+  lancer: { c: { fichier: 'piste.c', commande: 'gcc -Wall -Wextra piste.c -o piste\n./piste', sortie: 'L U E\nL U N E\nL U E' }, py: { fichier: 'piste.py', commande: 'python3 piste.py', sortie: 'L U E\nL U N E\nL U E' }, java: { fichier: 'Piste.java', commande: 'javac Piste.java\njava Piste', sortie: 'L U E\nL U N E\nL U E' } },
+  tests: TESTS,
+  attendu: L => { const A = L === 'c' ? '->' : '.', v = L === 'py' ? '' : ';', N = NULS[L]; return { mille: '2', tel: 'Inès, qui appellera Léa', troisieme: 'Passer par la première, puis la deuxième', pre: { c: '8', py: '[1, 2]', java: '9' }[L], lire: 'U', videq: 'Le programme peut suivre un lien qui ne mène à aucune étape', plan: ['deb', 'test', 'lire', 'av'], oublie: 'Elle affiche L sans jamais s’arrêter', pas: ['M', '340', 'Dans la boucle, on affiche', N, 'Hors de la boucle'], mauvais: 'L U N N N N… sans fin', limite: 'Non, elle marche déjà', liberq: 'On lit une étape déjà rendue', choisir: 'Un tableau', suivi: ['1', '340', 'E', '2', '180', 'R', '3', N], reparer: 'Avancer avec une autre variable, courant, et laisser tete en place', debut: [0, 0], reconnaitre: 'Afficher tout de suite la photo numéro 5 000 d’un album', cout: 'Atteindre la 800e étape', decor: `x${A}suivante = y${A}suivante${v}` }; },
+  sources: [
+    { t: 'Stanford CS106B, Introduction to Linked Lists', lien: 'https://web.stanford.edu/class/archive/cs/cs106b/cs106b.1258/lectures/19-lists1', origine: 'source', pour: 'La définition, la tête, la fin de la liste et la comparaison avec le tableau.' },
+    { t: 'Documentation de Python, module collections', lien: 'https://docs.python.org/3/library/collections.html', origine: 'source', pour: 'Le coût d’une insertion au début d’une `list`, et `deque`.' },
+    { t: 'Documentation de Java 21, LinkedList', lien: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html', origine: 'source', pour: 'La liste doublement chaînée de Java et l’accès par numéro.' },
+    { t: 'cppreference, free', lien: 'https://en.cppreference.com/w/c/memory/free', origine: 'source', pour: 'Ce qui est permis ou non après `free`.' },
+    { t: 'Le jeu de piste et la chaîne d’appels', origine: 'complement', pour: 'Images choisies pour ce cours. Les numéros d’emplacement sont inventés.' }],
+  competences: [
+    { nom: 'Suivre les liens d’une liste en mémoire', scenes: ['lire', 'troisieme'], revoir: 'memo' }, { nom: 'Prévoir ce que fait un parcours', scenes: ['oublie', 'pas', 'suivi', 'reparer'], revoir: 'parcours' },
+    { nom: 'Modifier les liens dans le bon ordre', scenes: ['glisser', 'mauvais', 'limite', 'debut'], revoir: 'inser' }, { nom: 'Retirer un maillon', scenes: ['tel', 'decor'], revoir: 'sup' },
+    { nom: 'Choisir entre tableau et liste chaînée', scenes: ['choisir', 'reconnaitre', 'cout'], revoir: 'comparer' }, { nom: 'Écrire un parcours pour un problème nouveau', scenes: ['ecrire'], revoir: 'parcours' }],
+  pieges: [['Faire avancer `tete` pour lire la liste', 'On perd l’entrée : la liste devient introuvable.', 'Copier `tete` dans `courant`, et avancer `courant`.'], ['Changer d’abord le lien de l’étape d’avant', 'La suite est perdue, et la nouvelle étape mène à elle-même.', 'Relier la nouvelle étape, puis celle d’avant.'], ['Oublier d’avancer dans la boucle', 'Le programme ne s’arrête plus.', 'Finir chaque tour en suivant le lien.'], ['Lire une étape qui n’existe pas', 'Le programme s’arrête sur une erreur ou se comporte mal.', 'Tester avant de lire, même quand la liste est vide.']],
+  retenir: ['Un maillon contient une donnée et un lien vers le suivant.', 'La tête est la seule entrée : on ne la perd jamais.', 'Parcourir, c’est lire, puis suivre le lien, jusqu’à la valeur qui veut dire « rien ».', 'Pour insérer : relier la nouvelle étape d’abord, l’étape d’avant ensuite.', 'Insérer est rapide si on tient déjà l’étape d’avant. Atteindre un numéro oblige à tout suivre depuis la tête.'],
+  reponse: 'On écrit deux papiers : le nouveau, qui mène à la suite, puis celui d’avant, qui mène au nouveau. Les autres étapes ne bougent pas, car chacune ne connaît que la suivante.',
+  parties };
+</script>
+
+<script id="moteur">
+/* ===== MOTEUR : ne pas modifier ===== */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ech = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const md = s => String(s ?? '').split(/(`[^`]+`)/).map(x => x[0] === '`' && x.length > 2 ? `<code>${ech(x.slice(1, -1))}</code>` : ech(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')).join('');
+const nu = s => String(s ?? '').replace(/[`*]/g, '');
+function el(t, a = {}, ...k) { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (v == null || v === false) continue; if (n === 'html') e.innerHTML = v; else if (n.startsWith('on')) e.addEventListener(n.slice(2), v); else e.setAttribute(n, v === true ? '' : v); } e.append(...k.flat().filter(x => x != null && x !== false)); return e; }
+/* Aide au dessin : cases de mémoire. {cle, nom, valeur, note, vers, actif, vide, erreur, geste} */
+function memoire(cs) { return `<div class="memoire">${cs.map(c => `<div class="case${c.actif ? ' actif' : ''}${c.vide ? ' vide' : ''}${c.erreur ? ' erreur' : ''}" data-cle="${ech(c.cle ?? c.nom)}"${c.vers ? ` data-vers="${ech(c.vers)}"` : ''}${c.geste ? ` data-geste="${ech(c.geste)}"` : ''}><small>${ech(c.nom)}${c.adresse !== undefined ? ` <i>@${ech(c.adresse)}</i>` : ''}</small><span>${ech(c.valeur)}</span>${c.note ? `<em>${ech(c.note)}</em>` : ''}</div>`).join('')}</div>`; }
+
+/* Aide au dessin : appels de fonction en attente, le plus ancien en haut. {nom, vars: {n: 3}, note, actif, rend, erreur}. max : nombre d'appels au plus haut, pour garder la place. */
+function appels(l, max = 0) { return `<div class="appels"${max ? ` style="min-height:${max * 3.15}rem"` : ''}>${l.map((a, i) => `<div class="appel${a.erreur ? ' erreur' : a.rend !== undefined ? ' rend' : a.actif ? ' actif' : ''}" data-cle="appel${i}"><b>${ech(a.nom)}</b>${Object.entries(a.vars || {}).map(([k, v]) => `<span>${ech(k)} = ${ech(v)}</span>`).join('')}<em>${ech(a.note ?? (a.rend !== undefined ? 'rend ' + a.rend : a.actif ? 'travaille' : 'attend'))}</em></div>`).join('')}</div>`; }
+
+const CLE = 'cours-' + COURS.id, LGS = Object.keys(COURS.langages), GENRE = { demo: 'Le cours', manip: 'À toi de jouer', question: 'Question', ordre: 'À toi de jouer', completer: 'À toi de jouer', dire: 'Avec tes mots', programme: 'Le programme', bilan: 'Bilan', cours: 'Le cours, en détail', tableau: 'À toi de jouer', labo: 'Expérience', ecrire: 'À toi d’écrire', pas: 'Exécute avec l’ordinateur' };
+const neuf = () => ({ lang: LGS[0], theme: 'clair', taille: 'm', mode: 'pas', vit: 1, voix: false, id: null, t: 0, faits: {}, res: {}, pris: {}, rappels: {} });
+let S = neuf(), TEST = false; try { S = { ...S, ...JSON.parse(localStorage.getItem(CLE) || '{}') }; } catch (e) { }
+if (!LGS.includes(S.lang)) S.lang = LGS[0];
+const garder = () => { if (!TEST) try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } };
+const doux = () => TEST || matchMedia('(prefers-reduced-motion:reduce)').matches;
+let PARTIES, TOUT; function charger() { PARTIES = COURS.parties(S.lang); TOUT = PARTIES.flatMap((p, i) => p.scenes.map(s => ({ ...s, partie: i }))); }
+const visibles = () => TOUT.filter(s => !s.rappel || S.rappels[s.rappel] || s.id === S.id);
+const act = () => TOUT.find(s => s.id === S.id);
+let V = {}; /* scène affichée : plateau, code, fait… */
+
+/* ---------- plateau ---------- */
+function poser(etat, sc) {
+  const P = V.plateau; if (!P || etat === undefined) return; V.etat = etat;
+  const av = {}; $$('[data-cle]', P).forEach(e => av[e.dataset.cle] = e.getBoundingClientRect());
+  const d = $('.dessin', P), f = document.activeElement?.dataset?.geste, r = (sc.dessiner || COURS.dessiner)(etat, { L: S.lang, etroit: innerWidth < 560 });
+  if (typeof r === 'string') d.innerHTML = r; else d.replaceChildren(r);
+  const agit = sc.type === 'manip';
+  $$('[data-geste]', d).forEach(e => { if (!agit) { e.removeAttribute('data-geste'); return; } if (e.tagName !== 'BUTTON') { e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); } });
+  if (f) $$('[data-geste]', d).find(e => e.dataset.geste === f)?.focus({ preventScroll: true });
+  if (!doux()) $$('[data-cle]', d).forEach(e => { const a = av[e.dataset.cle], n = e.getBoundingClientRect(), o = { duration: 520 / S.vit, easing: 'cubic-bezier(.3,.7,.2,1)' }; if (!a) { if (Object.keys(av).length) e.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], o); return; } const x = a.left - n.left, y = a.top - n.top; if (Math.abs(x) + Math.abs(y) > 2 && !e.parentElement.closest('[data-cle]')) e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], o); });
+  const fin = performance.now() + (doux() ? 0 : 600 / S.vit); (function suivre() { flecher(P); if (performance.now() < fin) requestAnimationFrame(suivre); })();
+}
+function flecher(P) {
+  $('svg.fleches', P)?.remove(); const src = $$('[data-vers]', P); if (!src.length) return;
+  const b = P.getBoundingClientRect(); let s = '';
+  src.forEach(e => { const c = $$('[data-cle]', P).find(x => x.dataset.cle === e.dataset.vers); if (!c) return; const A = e.getBoundingClientRect(), B = c.getBoundingClientRect(), ax = b.left + P.clientLeft, ay = b.top + P.clientTop; let x1, y1, x2, y2, k;
+    if (e === c) { x1 = A.right - 8; y1 = A.top; x2 = A.left + 8; y2 = A.top; k = `C${x1 - ax + 10} ${y1 - ay - 34} ${x2 - ax - 10} ${y2 - ay - 34}`; }
+    else if (B.left >= A.right - 4 && B.top < A.bottom - 4 && B.bottom > A.top + 4) { x1 = A.right + 2; y1 = A.top + A.height / 2; x2 = B.left - 4; y2 = B.top + B.height / 2; const m = Math.max(12, (x2 - x1) / 2); k = `C${x1 - ax + m} ${y1 - ay} ${x2 - ax - m} ${y2 - ay}`; }
+    else if (B.top >= A.bottom - 4 || B.bottom <= A.top + 4) { const bas = B.top >= A.bottom - 4; x1 = A.left + A.width / 2; y1 = bas ? A.bottom + 2 : A.top - 2; x2 = B.left + B.width / 2; y2 = bas ? B.top - 4 : B.bottom + 4; const m = (y2 - y1) / 2; k = `C${x1 - ax} ${y1 - ay + m} ${x2 - ax} ${y2 - ay - m}`; }
+    else { x1 = A.left + A.width / 2; y1 = A.bottom + 2; x2 = B.left + B.width / 2; y2 = B.bottom + 4; k = `C${x1 - ax} ${y1 - ay + 34} ${x2 - ax} ${y2 - ay + 34}`; }
+    s += `<path d="M${x1 - ax} ${y1 - ay}${k} ${x2 - ax} ${y2 - ay}" fill="none" stroke="currentColor" stroke-width="2.6" marker-end="url(#pte)"/>`; });
+  P.insertAdjacentHTML('beforeend', `<svg class="fleches" aria-hidden="true"><defs><marker id="pte" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>${s}</svg>`);
+}
+/* ---------- code ---------- */
+const MOTS = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#\w+|\b(?:typedef|struct|int|bool|char|float|double|void|return|if|else|elif|while|for|const|true|false|True|False|None|NULL|null|class|def|self|this|not|and|or|in|is|raise|public|private|static|final|boolean|throw|new|String|import|from|interface|implements|extends|abstract)\b)/g;
+const lie = t => ech(t).replace(/\w+(?:-&gt;\w+)+/g, '<span class="lie">$&</span>');
+function color(t) { let o = '', i = 0; t.replace(MOTS, (m, c, k, p) => { o += lie(t.slice(i, p)) + `<span class="${c ? 'ch' : 'mot'}">${ech(m)}</span>`; i = p + m.length; return m; }); return o + lie(t.slice(i)); }
+const ligne = x => typeof x === 'string' ? (COURS.code[S.lang] || []).find(l => l.id === x) || { t: '⚠ ligne inconnue : ' + x } : x;
+function tracer(c, o = {}) {
+  const Z = V.code; if (Z) Z.hidden = !c; if (!Z || !c) return; const base = Math.min(...c.lignes.map(x => ligne(x).t).filter(t => t.trim()).map(t => t.match(/^ */)[0].length)); const ac = [c.actif].flat().filter(Boolean), av = new Set(V.vus || []);
+  Z.replaceChildren(...c.lignes.map(x => { const l = ligne(x), n = Math.max(0, l.t.match(/^ */)[0].length - base), id = l.id || l.t, on = ac.includes(l.id); const pre = el('pre', { html: o.trou ? o.trou(l.t.trimStart()) : color(l.t.trimStart()) || '&nbsp;' });
+    const p = l.dit && el('p', { html: md(l.dit) }); if (p && !o.tout) p.hidden = true;
+    const ouvrable = p && !o.tout && !(o.trou && /\{\d\}/.test(l.t)); const d = el(ouvrable ? 'button' : 'div', { class: 'l' + (on ? ' actif' : '') + (V.vus && !av.has(id) ? ' neuf' : ''), style: `--n:${n}`, ...(ouvrable ? { type: 'button', 'aria-expanded': 'false', title: 'Pourquoi cette ligne ?', onclick: () => { p.hidden = !p.hidden; d.setAttribute('aria-expanded', String(!p.hidden)); } } : {}) }, pre, p); if (on) d.setAttribute('aria-current', 'step'); return d; }));
+  V.vus = c.lignes.map(x => ligne(x).id || ligne(x).t); const a = $('.actif', Z); if (a && Z.scrollHeight > Z.clientHeight + 4) Z.scrollTop = a.offsetTop - Z.offsetTop - Z.clientHeight / 3;
+}
+/* ---------- progression ---------- */
+function noter(id, r) { const a = S.res[id]; if (r === 'faux') S.pris[id] = 1; else if (a !== 'seul') S.res[id] = r === 'ok' ? (S.pris[id] ? 'aide' : 'seul') : r; garder(); }
+function fini() { V.fait = true; S.faits[S.id] = 1; garder(); barre(); }
+function barre() {
+  const s = act(), vis = visibles(), ac = !s; document.body.classList.toggle('au-debut', ac); $('#bas').hidden = ac; $('#avance').hidden = false; $('#b-plan').hidden = false;
+  $('#ou').innerHTML = ac ? `<b>${ech(COURS.titre)}</b>` : `<b>${ech(PARTIES[s.partie].nom)}</b><span>Partie ${s.partie + 1} sur ${PARTIES.length}</span>`;
+  $('#avance').innerHTML = PARTIES.map((p, i) => { const l = vis.filter(x => x.partie === i); return `<i style="--p:${l.length ? 100 * l.filter(x => S.faits[x.id]).length / l.length : 0}%"></i>`; }).join('');
+  if (ac) return; const l = vis.filter(x => x.partie === s.partie), k = l.findIndex(x => x.id === s.id), dern = vis.at(-1).id === s.id, demo = s.type === 'demo' && S.mode === 'pas';
+  $('#pos').textContent = `${innerWidth < 560 ? '' : 'Étape '}${k + 1} sur ${l.length}`; $('#pos').setAttribute('aria-label', `Étape ${k + 1} sur ${l.length}`);
+  const b = $('#b-suiv'), reste = demo && S.t < s.temps.length - 1, pret = reste || V.fait || ['demo', 'cours', 'programme', 'bilan'].includes(s.type);
+  b.textContent = dern ? 'Terminé' : V.attend ? 'Voir la suite' : pret ? 'Continuer' : 'Passer'; b.classList.toggle('p', !!pret && !dern); b.disabled = dern;
+}
+function aller(id, t = 0) { arreter(); S.id = id; S.t = t; if (id) S.dernier = id; garder(); afficher(); scrollTo(0, 0); $('#main h2,#main h1')?.focus({ preventScroll: true }); }
+function suivant() { const s = act(); if (!s) return; if (V.attend) return V.attend(); if (s.type === 'demo' && S.mode === 'pas' && S.t < s.temps.length - 1) { S.t++; garder(); V.montrer(); scrollTo(0, 0); return; } const v = visibles(), n = v[v.findIndex(x => x.id === s.id) + 1]; if (n) aller(n.id); }
+function precedent() { const s = act(); if (!s) return; if (s.type === 'demo' && S.mode === 'pas' && S.t > 0) { S.t--; garder(); V.montrer(); scrollTo(0, 0); return; } const v = visibles(), p = v[v.findIndex(x => x.id === s.id) - 1]; if (!p) aller(null); else aller(p.id, p.type === 'demo' ? p.temps.length - 1 : 0); }
+/* ---------- voix et lecture automatique ---------- */
+let minut = null, joue = false; const VOIX = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang)) : null;
+function dire(t, apres) { if (!('speechSynthesis' in window)) return false; speechSynthesis.cancel(); const v = VOIX(); if (!v || TEST) return false; const u = new SpeechSynthesisUtterance(nu(t)); u.voice = v; u.lang = v.lang; u.rate = S.vit < 1 ? .8 : S.vit > 1 ? 1.2 : 1; if (apres) u.onend = apres; speechSynthesis.speak(u); return true; }
+function arreter() { clearTimeout(minut); joue = false; if ('speechSynthesis' in window) speechSynthesis.cancel(); V.bJoue && (V.bJoue.textContent = 'Lecture auto'); }
+function boucle() { const s = act(); clearTimeout(minut); if (!joue || !s) return; const x = s.temps[S.t], suite = () => { if (!joue) return; if (S.t >= s.temps.length - 1) return arreter(); S.t++; garder(); V.montrer(); }; if (!(S.voix && dire(x.dit, () => minut = setTimeout(suite, 500)))) minut = setTimeout(suite, Math.max(2600, nu(x.dit).split(/\s+/).length * 390) / S.vit); }
+
+/* ---------- briques communes ---------- */
+function cadre(s, o = {}) {
+  const genre = s.rappel ? 'Rappel facultatif' : s.defi ? 'Défi' : s.prediction ? 'Ton avis' : s.genre || GENRE[s.type]; const Z = el('section', { class: `scene ${s.type} ${['manip', 'question', 'ordre', 'completer', 'dire', 'tableau', 'labo', 'ecrire', 'pas'].includes(s.type) ? 'agir' : ''} ${o.large ? 'large' : ''}` }, el('div', { class: 'tete' }, el('span', { class: 'genre' }, genre), el('h2', { tabindex: '-1', html: md(s.titre) }))); const pa = PARTIES[s.partie]; if (pa.objectif && TOUT.find(x => x.partie === s.partie).id === s.id) $('.tete', Z).append(el('p', { class: 'objectif', html: '<b>Objectif de cette partie :</b> ' + md(pa.objectif) + (pa.duree ? ` Environ ${ech(pa.duree)}.` : '') })); $('#main').append(Z); return Z;
+}
+function espace(Z, s, etat, code) { const E = el('div', { class: 'espace' + (code && etat !== undefined ? ' code-et' : '') }); if (code) E.append(V.code = el('div', { class: 'code', 'aria-label': 'Code' })); if (etat !== undefined) E.append(V.plateau = el('div', { class: 'plateau' }, el('div', { class: 'dessin' }))); if (E.children.length) Z.append(E); return E; }
+function colonnes(Z, E) { if (!E.children.length) return Z; const c = el('div', { class: 'cote' }); const d = el('div', { class: 'duo' }); E.replaceWith(d); d.append(E, c); Z.classList.add('large'); return c; }
+function retour(zone, ok, t, neutre) { zone.replaceChildren(el('div', { class: 'retour ' + (neutre ? '' : ok ? 'oui' : 'non') }, !neutre && el('b', { class: 't' }, ok ? '✓ Oui' : '✗ Pas encore'), el('span', { html: md(t) }))); if (!TEST) zone.scrollIntoView({ block: 'nearest', behavior: doux() ? 'auto' : 'smooth' }); }
+function bloque(Z, s) { if (!s.bloque) return; const N = ['Une question pour t’aider', 'Un indice', 'La réponse, expliquée'], z = el('div', { class: 'choix', 'aria-live': 'polite' }); let k = 0; const b = el('button', { class: 'btn', type: 'button', 'data-role': 'bloque', onclick: () => { if (k >= s.bloque.length) return; z.append(el('div', { class: 'aide' }, el('b', {}, N[k]), el('span', { html: md(s.bloque[k]) }))); k++; noter(s.id, 'faux'); b.textContent = k >= s.bloque.length ? 'Plus d’aide' : 'Je bloque encore'; b.disabled = k >= s.bloque.length; } }, 'Je bloque'); Z.append(z, V.outils = el('div', { class: 'outils' }, b)); }
+const melange = (l, g) => { let h = 7; for (const c of g) h = (h * 31 + c.charCodeAt(0)) >>> 0; return l.map((x, i) => [x, (h = (h * 1103515245 + 12345) >>> 0) >>> 8]).sort((a, b) => a[1] - b[1]).map(x => x[0]); };
+
+/* Déroule plusieurs dessins à la suite, avec pause et retour au début. */
+function film(etats, s, zone) {
+  if (TEST) { etats.forEach(e => poser(e, s)); return; } clearTimeout(minut); let i = 0, va = true; const b = el('button', { class: 'outil', type: 'button', onclick: () => { if (i >= etats.length) { i = 0; va = true; } else va = !va; b.textContent = va ? 'Pause' : 'Reprendre'; va ? pas() : clearTimeout(minut); } }, 'Pause'), n = el('span', { class: 'genre' });
+  const pas = () => { if (!b.isConnected) return; poser(etats[i++], s); n.textContent = `Image ${i} sur ${etats.length}`; if (i >= etats.length) { b.textContent = 'Revoir'; return; } if (va) minut = setTimeout(pas, 1300 / S.vit); };
+  zone.append(el('div', { class: 'outils' }, b, n)); pas();
+}
+/* ---------- scènes ---------- */
+const SCENES = {
+  demo(s) {
+    const code = s.temps.some(t => t.code), des = s.temps.some(t => t.etat !== undefined), Z = cadre(s, { large: code && des }); let E, C; const jusque = (k, t) => { for (let i = t; i >= 0; i--) if (s.temps[i][k] !== undefined) return s.temps[i][k]; };
+    const par = el('div', { class: 'parole', 'aria-live': 'polite' }); Z.append(par); E = espace(Z, s, des ? null : undefined, code);
+    const bl = el('div', { class: 'commandes' }), autre = el('button', { class: 'outil', type: 'button', onclick: () => { const x = s.temps[S.t]; par.append(el('p', { html: '<b>Autrement dit :</b> ' + md(x.autrement) })); autre.hidden = true; } }, 'Explique autrement');
+    V.bJoue = el('button', { class: 'outil', type: 'button', onclick: () => { if (joue) { arreter(); document.getAnimations().forEach(a => a.pause()); } else { document.getAnimations().forEach(a => a.play()); if (S.t >= s.temps.length - 1) { S.t = 0; } joue = true; V.bJoue.textContent = 'Pause'; V.montrer(); } } }, 'Lecture auto');
+    const vt = () => ({ .5: 'Vitesse : lente', 1: 'Vitesse : normale', 1.5: 'Vitesse : rapide' }[S.vit]), bv = el('button', { class: 'outil', type: 'button', onclick: () => { S.vit = S.vit === 1 ? .5 : S.vit === .5 ? 1.5 : 1; garder(); bv.textContent = vt(); if (joue) boucle(); } }, vt());
+    bl.append(autre, V.bJoue, el('button', { class: 'outil', type: 'button', onclick: () => { arreter(); S.t = Math.max(0, S.t); if (S.t) { const x = S.t; S.t = x - 1; V.montrer(1); S.t = x; setTimeout(() => V.montrer(), 350); } else V.montrer(); } }, 'Revoir'), bv); if (s.temps.length > 1) Z.append(bl); else if (s.temps[0].autrement) Z.append(el('div', { class: 'commandes' }, autre));
+    const deja = new Set(); V.montrer = muet => { const x = s.temps[S.t] || s.temps[S.t = 0]; V.attend = null;
+      if (x.predire && !deja.has(S.t) && S.mode === 'pas' && !muet) { if (joue) arreter(); const k = S.t, avant = Math.max(0, k - 1), ouvrir = c => { deja.add(k); V.montrer(); if (c) par.prepend(el('p', { class: 'genre', html: `Tu avais prévu : ${md(c.t)} ${c.ok ? '✓' : '. Compare avec ce qui se passe.'}` })); };
+        tracer(jusque('code', x.predire.code ? k : avant)); poser(jusque('etat', avant), s); autre.hidden = true; par.replaceChildren(el('p', { html: '<b>Avant de continuer :</b> ' + md(x.predire.q) }), el('div', { class: 'choix', style: 'margin-top:.7rem' }, melange(x.predire.choix, s.id + k).map(c => el('button', { type: 'button', 'data-role': 'predire', onclick: () => ouvrir(c) }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), el('span', { html: md(c.t) }))))); V.attend = () => ouvrir(); barre(); return; }
+      if (S.mode === 'tout') { par.replaceChildren(el('ol', { class: 'tous' }, s.temps.map((t, i) => el('li', {}, el('button', { type: 'button', 'aria-current': i === S.t && 'step', onclick: () => { S.t = i; V.montrer(); }, html: md(t.dit) }))))); } else par.innerHTML = `<p>${md(x.dit)}</p>`;
+      autre.hidden = !x.autrement; tracer(jusque('code', S.t)); poser(jusque('etat', S.t), s); if (S.t >= s.temps.length - 1 || S.mode === 'tout') fini(); else barre(); if (muet) return; if (joue) boucle(); else if (S.voix) dire(x.dit); };
+    V.montrer();
+  },
+  manip(s) {
+    const Z = cadre(s), init = JSON.stringify(s.depart); let e = s.depart, h = []; const msg = el('div', { 'aria-live': 'polite' }), bt = el('div', { class: 'commandes' });
+    Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); const C = colonnes(Z, espace(Z, s, s.depart)); C.append(msg, bt);
+    const maj = () => { poser(e, s); bt.replaceChildren(...(s.boutons ? s.boutons(e, S.lang) : []).map(b => el('button', { class: 'btn', type: 'button', 'data-geste': b.geste, disabled: b.inactif }, b.t)), el('button', { class: 'outil', type: 'button', disabled: !h.length, onclick: () => { e = h.pop(); msg.replaceChildren(); maj(); } }, 'Annuler'), el('button', { class: 'outil', type: 'button', disabled: !h.length, onclick: () => { e = JSON.parse(init); h = []; msg.replaceChildren(); maj(); } }, 'Recommencer')); };
+    V.agir = g => { const r = s.agir(e, g, S.lang); if (!r) return; h.push(e); e = r.etat ?? e; maj(); if (r.rate) noter(s.id, 'faux'); if (r.dit) retour(msg, r.fini, r.dit, !r.fini && !r.rate); V.dernier = r; if (r.fini) { noter(s.id, 'ok'); fini(); } };
+    Z.addEventListener('click', ev => { const g = ev.target.closest('[data-geste]'); if (g && !g.disabled) V.agir(g.dataset.geste); }); Z.addEventListener('keydown', ev => { const g = ev.target.closest('[data-geste]'); if (g && g.tagName !== 'BUTTON' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); V.agir(g.dataset.geste); } });
+    maj(); bloque(C, s);
+  },
+  question(s) {
+    const Z = cadre(s, { large: s.code && s.etat !== undefined }), fb = el('div', { 'aria-live': 'polite' }), liste = el('div', { class: 'choix' }); Z.append(el('p', { class: 'consigne', html: md(s.q) })); const C = colonnes(Z, espace(Z, s, s.etat, s.code)); if (s.code) tracer(s.code); if (s.etat !== undefined) poser(s.etat, s);
+    melange(s.choix.map((c, i) => ({ c, i })), s.id).forEach(({ c, i }) => { const g = el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), b = el('button', { type: 'button', 'data-i': i, onclick: () => {
+      if (s.prediction) { $$('button', liste).forEach(x => { x.className = ''; $('.signe', x).textContent = '○'; }); b.className = 'pris'; g.textContent = '●'; S.pris['p-' + s.id] = nu(c.t); garder(); retour(fb, 1, s.garde || 'Réponse gardée. On la relira à la fin, quand tu en sauras plus.', 1); return fini(); }
+      b.classList.add(c.ok ? 'oui' : 'non'); g.textContent = c.ok ? '✓' : '✗'; b.disabled = true; if (c.etat !== undefined) poser(c.etat, s); clearTimeout(minut); if (c.code) tracer(c.code);
+      retour(fb, c.ok, c.dit + (c.ok ? '' : ' Essaie une autre réponse.')); if (c.etats) film(c.etats, s, fb); if (c.ok) { $$('button', liste).forEach(x => x.disabled = true); if (s.pourquoi) justifier(); else { noter(s.id, 'ok'); fini(); } } else { noter(s.id, 'faux'); if (s.siFaux) { S.rappels[s.siFaux] = 1; garder(); barre(); } } } }, g, el('span', { html: md(c.t) })); if (s.prediction && S.pris['p-' + s.id] === nu(c.t)) { b.className = 'pris'; g.textContent = '●'; V.fait = true; } liste.append(b); });
+    const justifier = () => { const l = el('div', { class: 'choix' }), f = el('div', { 'aria-live': 'polite' }); fb.append(el('div', { class: 'pourquoi' }, el('p', { class: 'consigne', html: md(s.pourquoi.q || 'Qu’est-ce qui le prouve ?') }), l, f)); melange(s.pourquoi.choix.map((c, i) => ({ c, i })), s.id + 'p').forEach(({ c, i }) => { const g = el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), b = el('button', { type: 'button', 'data-p': i, onclick: () => { b.classList.add(c.ok ? 'oui' : 'non'); g.textContent = c.ok ? '✓' : '✗'; b.disabled = true; retour(f, c.ok, c.dit); if (c.ok) { $$('button', l).forEach(x => x.disabled = true); noter(s.id, 'ok'); fini(); } else noter(s.id, 'faux'); } }, g, el('span', { html: md(c.t) })); l.append(b); }); };
+    if (s.siFaux) liste.append(el('button', { type: 'button', 'data-role': 'nsp', onclick: () => { noter(s.id, 'faux'); S.rappels[s.siFaux] = 1; retour(fb, 1, 'Aucun souci. Un court rappel t’attend juste après.', 1); fini(); } }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), el('span', {}, 'Je ne sais pas encore')));
+    C.append(liste, fb); bloque(C, s);
+  },
+  ordre(s) {
+    const Z = cadre(s, { large: true }), k = s.enCode ? ' k' : ''; let q = []; const dispo = el('div', { class: 'lignes', 'aria-label': 'Lignes disponibles' }), ma = el('div', { class: 'lignes ma', 'aria-label': 'Ta réponse' }), fb = el('div', { 'aria-live': 'polite' }); const ids = melange(Object.keys(s.lignes), s.id);
+    Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); espace(Z, s, s.etat, s.code); if (s.code) tracer(s.code); if (s.etat !== undefined) poser(s.etat, s);
+    const aff = id => s.enCode ? color(s.lignes[id]) : md(s.lignes[id]); const maj = () => { dispo.replaceChildren(...ids.filter(i => !q.includes(i)).map(i => el('button', { type: 'button', class: k, 'data-l': i, onclick: () => { q.push(i); maj(); } }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '+'), el('span', { html: aff(i) })))); ma.replaceChildren(...(q.length ? q.map((i, n) => el('button', { type: 'button', class: k, 'data-r': i, onclick: () => { q = q.filter(x => x !== i); maj(); } }, el('span', { class: 'signe' }, n + 1 + '.'), el('span', { html: aff(i) }))) : [el('p', { class: 'genre' }, 'Touche une ligne pour la placer ici. Touche-la encore pour l’enlever.')])); };
+    V.vider = () => { q = []; maj(); fb.replaceChildren(); };
+    Z.append(el('div', { class: 'deux' }, el('div', {}, el('h3', {}, 'À placer'), dispo), el('div', {}, el('h3', {}, 'Ta réponse'), ma)), el('div', { class: 'commandes', style: 'margin-left:0' }, el('button', { class: 'btn p', type: 'button', 'data-role': 'tester', onclick: () => { if (!q.length) return retour(fb, 0, 'Place au moins une ligne.', 1); rendu(s, fb, s.tester([...q], S.lang)); } }, s.defi && s.enCode ? 'Tester mon code' : 'Vérifier')), fb); maj(); bloque(Z, s); corrige(Z, s);
+  },
+  completer(s) {
+    const Z = cadre(s), sel = [], fb = el('div', { 'aria-live': 'polite' }); Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); espace(Z, s, s.etat, s.code); if (s.etat !== undefined) poser(s.etat, s);
+    tracer(s.code, { trou: t => t.split(/(\{\d\})/).map(x => /^\{\d\}$/.test(x) ? `<select data-trou="${x[1]}" aria-label="Trou ${+x[1] + 1}"><option value="">à compléter</option>${melange(s.trous[x[1]].map((o, i) => [o, i]), s.id + x).map(([o, i]) => `<option value="${i}">${ech(o)}</option>`).join('')}</select>` : color(x)).join('') });
+    Z.append(el('div', {}, el('button', { class: 'btn p', type: 'button', 'data-role': 'tester', onclick: () => { const v = s.trous.map((_, i) => $(`[data-trou="${i}"]`, Z).value); if (v.includes('')) return retour(fb, 0, 'Remplis d’abord tous les trous.', 1); rendu(s, fb, s.tester(v.map(Number), S.lang)); } }, 'Tester')), fb); bloque(Z, s); corrige(Z, s);
+  },
+  dire(s) {
+    const Z = cadre(s), t = el('textarea', { 'aria-label': 'Ton explication' }), m = el('div', { 'aria-live': 'polite', class: 'choix' }); t.value = S.pris['t-' + s.id] || ''; t.oninput = () => { S.pris['t-' + s.id] = t.value; garder(); }; Z.append(el('p', { class: 'consigne', html: md(s.consigne) }), t, el('div', {}, el('button', { class: 'btn p', type: 'button', 'data-role': 'comparer', onclick: () => { if (!t.value.trim() && !TEST) return retour(m, 0, 'Écris d’abord une phrase, même maladroite.', 1); m.replaceChildren(el('div', { class: 'retour' }, el('b', { class: 't' }, 'Une réponse possible'), el('span', { html: md(s.modele) })), el('p', { class: 'consigne' }, 'Coche les idées que tu avais :'), ...s.idees.map(i => el('label', {}, el('input', { type: 'checkbox', style: 'width:22px;height:22px;vertical-align:middle;margin-right:.6rem' }), el('span', { html: md(i) })))); fini(); } }, 'Comparer')), m);
+  },
+  cours(s) {
+    const Z = cadre(s, { large: s.etat !== undefined }), F = el('div', { class: 'fiche' }, s.blocs.map(b => el('div', { class: b.def ? 'def' : '' }, el('h3', { html: md(b.titre) }), [b.texte].flat().filter(Boolean).map(t => el('p', { html: md(t) })), b.source !== undefined && lienSource(b.source), b.table && el('table', {}, b.table.map((l, i) => el('tr', {}, l.map(c => el(i ? 'td' : 'th', { html: md(c) })))))))); if (s.etat !== undefined) { const E = espace(Z, s, s.etat), C = colonnes(Z, E); C.append(F); poser(s.etat, s); } else Z.append(F); fini();
+  },
+  tableau(s) {
+    const Z = cadre(s, { large: !!s.code }), fb = el('div', { 'aria-live': 'polite' }), net = v => String(v).replace(/\s+/g, '').replace(/[’`"']/g, '').toLowerCase(); Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); const C = colonnes(Z, espace(Z, s, s.etat, s.code)); if (s.code) tracer(s.code); if (s.etat !== undefined) poser(s.etat, s); let n = 0; const cases = [];
+    C.append(el('table', {}, el('tr', {}, s.entetes.map(h => el('th', { html: md(h) }))), s.lignes.map((l, i) => el('tr', {}, l.map((c, j) => { if (typeof c !== 'object') return el('td', { html: md(c) }); const x = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-n': n++, 'aria-label': `${nu(s.entetes[j])}, ligne ${i + 1}` }); cases.push([x, c, i]); return el('td', {}, x); })))), el('div', {}, el('button', { class: 'btn p', type: 'button', 'data-role': 'tester', onclick: () => { if (cases.some(([x]) => !x.value.trim())) return retour(fb, 0, 'Remplis toutes les cases, même si tu hésites. Écris `?` si tu ne sais pas.', 1); let faux = null; cases.forEach(([x, c, i]) => { const ok = [c.r, ...(c.aussi || [])].some(v => net(v) === net(x.value)); x.className = ok ? 'oui' : 'non'; x.setAttribute('aria-invalid', String(!ok)); if (!ok && !faux) faux = [c, i, x]; }); V.dernier = { ok: !faux }; if (faux) { noter(s.id, 'faux'); retour(fb, 0, `La première case à revoir est ligne ${faux[1] + 1}. ${faux[0].dit}`); } else { retour(fb, 1, s.bravo); noter(s.id, 'ok'); V.ouvrir?.(); fini(); } } }, 'Vérifier')), fb); bloque(C, s); corrige(C, s);
+  },
+  pas(s) {
+    const Z = cadre(s, { large: true }), fb = el('div', { 'aria-live': 'polite' }), zone = el('div', { class: 'choix' }), pos = el('span', { class: 'genre' }), net = v => String(v).replace(/\s+/g, '').replace(/[’`"']/g, '').toLowerCase(); let k = 0, faux = 0; const rep = []; Z.append(el('p', { class: 'consigne', html: md(s.consigne) }));
+    const E = espace(Z, s, s.depart, true), C = el('div', { class: 'cote' }, pos, zone, fb); E.className = 'espace trio'; E.append(C); Z.classList.add('large'); const n = s.etapes.length, der = i => { for (let j = i; j >= 0; j--) if (s.etapes[j].etat !== undefined) return s.etapes[j].etat; return s.depart; };
+    const marquer = (i, fait) => { tracer({ lignes: s.etapes[i].lignes || s.lignes, actif: fait ? s.etapes[i].actif : null }); if (!fait) { const ids = (s.etapes[i].lignes || s.lignes).map(x => ligne(x).id), j = ids.indexOf(s.etapes[i].actif); $$('.l', V.code)[j]?.classList.add('va'); } };
+    const reveler = (e, donne, ok) => { if (e.q) { rep[k] = [donne, ok]; if (!ok) { faux++; noter(s.id, 'faux'); } } marquer(k, 1); if (e.etat !== undefined) poser(e.etat, s); V.dernier = { ok }; const suite = el('button', { class: 'btn p', type: 'button', 'data-role': 'pas-suite', onclick: () => { k++; montrer(); } }, 'Instruction suivante'), dernier = k === n - 1; zone.replaceChildren(el('div', { class: 'outils' }, !dernier && suite, recul())); if (e.q) retour(fb, ok, (ok ? '' : donne === null ? `C’était \`${e.r ?? e.choix.find(c => c.ok).t}\`. ` : `Tu avais prévu \`${donne}\`, l’ordinateur obtient \`${e.r ?? nu(e.choix.find(c => c.ok).t)}\`. `) + e.dit); else retour(fb, 1, e.dit, 1); if (dernier) { fb.append(el('p', { class: 'consigne' }, faux ? 'Exécution terminée. Recommence-la : tu peux la prévoir sans erreur.' : 'Exécution terminée. Tu as tout prévu comme l’ordinateur.')); if (!faux) delete S.pris[s.id]; noter(s.id, 'ok'); fini(); } else if (!TEST) suite.focus({ preventScroll: true }); };
+    const recul = () => el('span', { class: 'outils' }, el('button', { class: 'outil', type: 'button', disabled: !k, onclick: () => { k--; montrer(); } }, 'Revenir d’une instruction'), el('button', { class: 'outil', type: 'button', disabled: !k, onclick: () => { k = 0; faux = 0; montrer(); } }, 'Recommencer'));
+    const montrer = () => { const e = s.etapes[k]; fb.replaceChildren(); pos.textContent = `Instruction ${k + 1} sur ${n}`; marquer(k); poser(k ? der(k - 1) : s.depart, s);
+      if (!e.q) return zone.replaceChildren(el('div', { class: 'outils' }, el('button', { class: 'btn p', type: 'button', 'data-role': 'executer', onclick: () => reveler(e) }, 'Exécuter la ligne'), recul()));
+      const q = el('p', { class: 'consigne', html: md(e.q) }), nsp = el('button', { class: 'outil', type: 'button', 'data-role': 'pas-nsp', onclick: () => reveler(e, null, false) }, 'Je ne sais pas, montre-moi');
+      if (e.choix) return zone.replaceChildren(q, ...melange(e.choix.map((c, i) => ({ c, i })), s.id + k).map(({ c, i }) => el('button', { type: 'button', 'data-v': i, onclick: () => reveler(e, nu(c.t), !!c.ok) }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), el('span', { html: md(c.t) }))), el('div', { class: 'outils' }, nsp, recul()));
+      const x = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-v': 'texte', 'aria-label': nu(e.q) }), go = () => { if (!x.value.trim()) return x.focus(); reveler(e, x.value.trim(), [e.r, ...(e.aussi || [])].some(v => net(v) === net(x.value))); }; x.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+      zone.replaceChildren(q, el('div', { class: 'pre-exec' }, x, el('button', { class: 'btn p', type: 'button', 'data-role': 'executer', onclick: go }, 'Exécuter et comparer')), el('div', { class: 'outils' }, nsp, recul())); };
+    montrer(); if (s.bloque) bloque(C, s); C.append(el('p', { class: 'honnete' }, 'Les valeurs viennent d’une vraie exécution, faite avant de te donner le cours. La page elle-même n’exécute pas le code.'));
+  },
+  labo(s) {
+    const Z = cadre(s, { large: true }), ids = COURS.programme[S.lang], fb = el('div', { 'aria-live': 'polite' }), ess = el('div', { class: 'choix' }); Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); const C = colonnes(Z, espace(Z, s, undefined, true)); const vu = new Set(), vue = x => ({ lignes: (s.lignes || ids).map(i => x && i === x.ligne ? { id: i, t: x.par } : i), actif: x && x.ligne }); tracer(vue());
+    s.essais.forEach((x, i) => { const b = el('button', { type: 'button', 'data-e': i, onclick: () => { $$('button', ess).forEach(y => y.className = ''); b.className = 'pris'; tracer(vue(x)); const rep = el('textarea', { rows: 2, style: 'min-height:4em', 'aria-label': 'Ta prévision' }), note = el('span', { role: 'status', class: 'genre' }); fb.replaceChildren(el('p', { class: 'consigne' }, 'Que va afficher ce programme ? Écris ta prévision.'), rep, el('div', { class: 'outils' }, el('button', { class: 'btn p', type: 'button', 'data-role': 'voir', onclick: () => { if (!rep.value.trim() && !TEST) return note.textContent = 'Écris d’abord ta prévision.'; vu.add(i); g.textContent = '✓'; fb.replaceChildren(el('div', { class: 'deux' }, el('div', {}, el('h3', {}, 'Ta prévision'), el('div', { class: 'ecran' }, rep.value || ' ')), el('div', {}, el('h3', {}, 'Résultat enregistré'), el('div', { class: 'ecran' }, x.plante ? (x.sortie ? x.sortie + '\n' : '') + x.plante : x.sortie))), el('p', { html: md(x.dit) }), el('p', { class: 'honnete' }, 'Cette page n’exécute pas le code. Le résultat vient d’une vraie exécution, faite avant de te donner le cours. Pour le vérifier, copie le programme et lance-le sur ton ordinateur.'), el('div', { class: 'outils' }, copier(ids.map(j => j === x.ligne ? x.par : ligne(j).t).join('\n') + '\n'))); if (vu.size === s.essais.length) fini(); } }, 'Comparer'), note)); } }, null, el('span', { html: md(x.t) })), g = el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'); b.prepend(g); ess.append(b); });
+    C.append(ess, fb);
+  },
+  ecrire(s) {
+    const Z = cadre(s), t = el('textarea', { class: 'code-a', spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Ton code' }), z = el('div', { class: 'outils' }); t.value = S.pris['t-' + s.id + S.lang] ?? s.debut; t.oninput = () => { S.pris['t-' + s.id + S.lang] = t.value; garder(); }; t.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey && !V.sortir) { e.preventDefault(); t.setRangeText('    ', t.selectionStart, t.selectionEnd, 'end'); t.oninput(); } if (e.key === 'Escape') V.sortir = 1; });
+    Z.append(el('p', { class: 'consigne', html: md(s.consigne) }), t, el('div', { class: 'outils' }, copier(() => (s.avant || '') + t.value + '\n' + (s.apres || ''), 'Copier avec le programme de test')), el('p', { class: 'honnete', html: md(`Cette page ne peut pas exécuter ton code. Copie-le, lance-le sur ton ordinateur (fichier \`${s.fichier}\`), puis compare. Un code juste affiche :`) }), el('div', { class: 'ecran' }, s.sortie), el('h3', {}, 'Alors, sur ton ordinateur ?'), z, V.fb = el('div', { 'aria-live': 'polite' }));
+    z.append(el('button', { class: 'btn', type: 'button', 'data-role': 'marche', onclick: () => { S.res[s.id] = S.pris[s.id] ? 'declare-aide' : 'declare'; garder(); retour(V.fb, 1, s.bravo); V.ouvrir?.(); fini(); } }, 'J’obtiens cet affichage'), el('button', { class: 'btn', type: 'button', 'data-role': 'marchepas', onclick: () => { noter(s.id, 'faux'); retour(V.fb, 0, s.verifier); } }, 'Pas encore')); bloque(Z, s); corrige(Z, s);
+  },
+  programme(s) {
+    const Z = cadre(s, { large: true }), l = COURS.lancer[S.lang], ids = COURS.programme[S.lang], note = el('span', { role: 'status', class: 'genre' }); if (s.dit) Z.append(el('p', { class: 'parole', html: md(s.dit) })); let tout = true; const b = el('button', { class: 'outil', type: 'button', onclick: () => { tout = !tout; b.textContent = tout ? 'Masquer les explications' : 'Montrer les explications'; tracer({ lignes: ids }, { tout }); } }, 'Masquer les explications');
+    Z.append(el('div', { class: 'commandes', style: 'margin-left:0' }, el('button', { class: 'btn p', type: 'button', onclick: async () => { const x = source(S.lang); let ok = true; try { await navigator.clipboard.writeText(x); } catch (e) { const a = el('textarea'); a.value = x; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (z) { ok = false; } a.remove(); } note.textContent = ok ? `Copié. À enregistrer sous le nom ${l.fichier}.` : 'Copie refusée : sélectionne le code à la main.'; } }, 'Copier le programme'), b, note)); espace(Z, s, undefined, true); tracer({ lignes: ids }, { tout: true });
+    Z.append(el('div', { class: 'deux' }, el('div', {}, el('h3', {}, `Pour le lancer (${l.fichier})`), el('div', { class: 'ecran' }, l.commande)), el('div', {}, el('h3', {}, 'Ce qui s’affiche'), el('div', { class: 'ecran' }, l.sortie)))); fini();
+  },
+  bilan(s) {
+    const Z = cadre(s), N = { seul: '✓ Réussi seul', aide: '~ Réussi avec de l’aide', revoir: '↺ À revoir', declare: '✓ Réussi, d’après toi', 'declare-aide': '~ Réussi avec de l’aide, d’après toi' }, pr = TOUT.find(x => x.prediction), ds = TOUT.filter(x => x.defi), p = pr && S.pris['p-' + pr.id];
+    Z.append(el('div', {}, el('h3', { html: md(COURS.question) }), el('p', { class: 'parole', html: md(COURS.reponse) }))); if (pr) Z.append(el('div', {}, el('h3', {}, 'Ta première idée'), el('p', { html: md(pr.q) }), el('p', { html: p ? `Tu avais répondu : <b>${ech(p)}</b>. ${md(pr.apres || '')}` : 'Tu n’avais pas répondu. ' + md(pr.apres || '') })));
+    const fin = () => { if (COURS.sources || COURS.sansSource) Z.append(el('div', {}, el('h3', {}, 'D’où vient ce cours'), COURS.sources && el('ul', { class: 'retenir' }, COURS.sources.map((x, i) => el('li', {}, lienSource(i), x.pour && el('span', { html: md(x.pour) })))), COURS.sansSource && el('p', { class: 'honnete', html: md(COURS.sansSource) }))); };
+    if (COURS.competences) Z.append(el('div', {}, el('h3', {}, 'Ce que tu maîtrises'), el('p', { class: 'honnete' }, 'Avancer dans le cours ne suffit pas : ce tableau compte seulement tes réponses aux exercices.'), el('table', { class: 'e' }, COURS.competences.map(c => { const l = c.scenes.filter(i => TOUT.some(x => x.id === i)), bons = l.filter(i => /^(seul|declare)$/.test(S.res[i])), a = l.find(i => !bons.includes(i)); return el('tr', {}, el('td', { html: md(c.nom) }), el('td', {}, bons.length === l.length ? '✓ Acquis' : l.some(i => S.res[i] || S.pris[i]) ? `~ À consolider (${bons.length} sur ${l.length})` : 'Pas encore travaillé'), el('td', {}, a && el('button', { class: 'outil', type: 'button', onclick: () => aller(S.res[a] || S.pris[a] ? c.revoir || a : a) }, S.res[a] || S.pris[a] ? 'Réviser' : 'S’entraîner'))); }))));
+    if (ds.length) Z.append(el('div', {}, el('h3', {}, 'Tes défis'), el('table', { class: 'e' }, ds.map(d => el('tr', {}, el('td', {}, d.defi), el('td', {}, N[S.res[d.id]] || 'Pas encore fait'), el('td', {}, S.res[d.id] === 'seul' ? '' : el('button', { class: 'outil', type: 'button', onclick: () => aller(S.res[d.id] && d.revoir ? d.revoir : d.id) }, S.res[d.id] && d.revoir ? 'Revoir le cours' : 'Y aller')))))));
+    Z.append(el('div', {}, el('h3', {}, 'À retenir'), el('ol', { class: 'retenir' }, COURS.retenir.map(x => el('li', { html: md(x) }))))); if (COURS.pieges) Z.append(el('div', {}, el('h3', {}, 'Les erreurs fréquentes'), el('table', { class: 'e' }, el('tr', {}, ['Erreur', 'Ce qui arrive', 'Le bon réflexe'].map(x => el('th', {}, x))), COURS.pieges.map(p => el('tr', {}, p.map(x => el('td', { html: md(x) }))))))); fin(); fini();
+  }
+};
+const ORIGINE = { cours: 'Ton cours', source: 'Source consultée', complement: 'Complément, sans source' };
+function lienSource(i) { const x = (COURS.sources || [])[i]; return x && el('p', { class: 'source' }, `${ORIGINE[x.origine]} : `, x.lien ? el('a', { href: x.lien, target: '_blank', rel: 'noopener' }, x.t) : x.t); }
+function copier(x, nom = 'Copier ce programme') { const n = el('span', { role: 'status', class: 'genre' }); return el('span', { class: 'outils' }, el('button', { class: 'btn', type: 'button', onclick: async () => { const v = typeof x === 'function' ? x() : x; let ok = true; try { await navigator.clipboard.writeText(v); } catch (e) { const a = el('textarea'); a.value = v; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (z) { ok = false; } a.remove(); } n.textContent = ok ? 'Copié.' : 'Copie refusée : sélectionne le code à la main.'; } }, nom), n); }
+function rendu(s, fb, r) { retour(fb, r.ok, r.dit); if (r.tests) fb.append(el('table', {}, el('tr', {}, ['Test', 'Attendu', 'Obtenu'].map(x => el('th', {}, x))), r.tests.map(t => el('tr', {}, t.map((x, i) => el('td', { html: md(x) + (i === 2 ? (String(t[1]) === String(t[2]) ? ' ✓' : ' ✗') : '') })))))); if (r.etat !== undefined) poser(r.etat, s); if (r.etats) film(r.etats, s, fb); V.dernier = r; if (r.ok) { noter(s.id, 'ok'); V.ouvrir?.(); fini(); } else noter(s.id, 'faux'); }
+function corrige(Z, s) { if (!s.corrige) return; const z = el('div', { class: 'choix' }); const b = el('button', { class: 'outil', type: 'button', 'data-role': 'corrige', onclick: () => { noter(s.id, 'revoir'); V.ouvrir(); fini(); } }, 'Voir le corrigé'); V.ouvrir = () => { b.hidden = true; z.replaceChildren(el('h3', {}, 'Le raisonnement'), el('p', { html: md(s.corrige) })); if (s.corrigeCode) { const g = V.code, u = V.vus; V.code = el('div', { class: 'code' }); V.vus = null; z.append(V.code); tracer({ lignes: s.corrigeCode }, { tout: true }); V.code = g; V.vus = u; } }; V.outils ? V.outils.append(b) : Z.append(b); Z.append(z); }
+const source = L => { const a = S.lang; S.lang = L; const t = COURS.programme[L].map(i => ligne(i).t).join('\n') + '\n'; S.lang = a; return t; };
+function langues() { return el('div', { class: 'langues', role: 'group', 'aria-label': 'Langage du code' }, LGS.map(l => el('button', { type: 'button', 'aria-pressed': String(S.lang === l), onclick: e => { S.lang = l; garder(); charger(); $$('button', e.currentTarget.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); if (S.id && !TOUT.some(s => s.id === S.id)) S.id = TOUT[0].id; if (S.id) { arreter(); afficher(); } } }, COURS.langages[l]))); }
+function afficher() {
+  const s = act(); V = {}; $('#main').replaceChildren(); if (s && S.res[s.id]) delete S.pris[s.id]; document.title = s ? `${nu(s.titre)} · ${COURS.titre}` : COURS.titre;
+  if (!s) { S.id = null; const vu = S.dernier, der = TOUT.find(x => x.id === S.dernier) || TOUT[0], P = el('div', { class: 'plateau' }, el('div', { class: 'dessin' })); V.plateau = P;
+    $('#main').append(el('section', { class: 'scene accueil' }, el('div', { class: 'choix', style: 'gap:1.1rem' }, el('h1', { tabindex: '-1' }, COURS.titre), el('p', { class: 'q', html: md(COURS.question) }), el('p', { html: md(COURS.promesse) }), LGS.length > 1 ? el('div', {}, el('h3', { style: 'margin-bottom:.4rem' }, 'Le langage de ton cours'), langues()) : null, el('div', { class: 'outils' }, el('button', { class: 'btn p', type: 'button', id: 'commencer', onclick: () => aller(der.id) }, vu ? 'Reprendre le cours' : 'Commencer')), el('p', { class: 'mode', html: md(`${PARTIES.length} séances courtes, environ ${COURS.duree} en tout. Avance avec le bouton **Continuer**, en bas de l’écran. Tu peux revenir en arrière ou t’arrêter : ta place est gardée.`) })), P, el('button', { class: 'lien', type: 'button', onclick: () => controle(true) }, 'Contrôler ce site'))); poser(COURS.depart, { type: 'accueil' }); barre(); return; }
+  if (S.faits[s.id] && !['question', 'manip', 'ordre', 'completer', 'tableau', 'labo', 'pas'].includes(s.type)) V.fait = true; SCENES[s.type](s); barre();
+}
+/* ---------- fenêtres ---------- */
+function fenetre(t, corps, xl) { const d = $('#dlg'); d.className = xl ? 'xl' : ''; d.replaceChildren(el('div', { class: 'dt' }, el('h2', { id: 'dlg-t' }, t), el('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Fermer')), corps); if (!d.open) d.showModal(); }
+function plan() { const z = el('div', { class: 'plan' }, el('button', { class: 's', type: 'button', onclick: () => { $('#dlg').close(); aller(null); } }, 'Accueil')); PARTIES.forEach((p, i) => { z.append(el('h3', {}, `${i + 1}. ${p.nom}`), p.objectif ? el('p', { class: 'objectif', html: md(p.objectif) + (p.duree ? ` (${ech(p.duree)})` : '') }) : ''); TOUT.filter(s => s.partie === i).forEach(s => z.append(el('button', { class: 's', type: 'button', 'aria-current': s.id === S.id && 'step', onclick: () => { $('#dlg').close(); aller(s.id); } }, el('span', { class: 'signe' }, S.faits[s.id] ? '✓' : ''), el('span', { html: md(s.titre) + `<br><small class="genre">${s.rappel ? 'Rappel facultatif' : s.defi ? 'Défi' : s.prediction ? 'Ton avis' : ech(s.genre || GENRE[s.type])}${/seul|declare$/.test(S.res[s.id]) ? ', réussi seul' : S.res[s.id] || S.pris[s.id] ? ', à revoir' : ''}</small>` })))); }); fenetre('Plan du cours', z); $('[aria-current]', z)?.scrollIntoView({ block: 'center' }); }
+function reglages() {
+  const z = el('div'), G = (t, k, o, f) => z.append(el('fieldset', { class: 'reglage' }, el('legend', {}, t), el('div', {}, o.map(([v, n]) => el('button', { type: 'button', 'aria-pressed': String(S[k] === v), onclick: e => { S[k] = v; garder(); $$('button', e.currentTarget.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); f && f(); } }, n)))));
+  G('Taille du texte', 'taille', [['m', 'Normale'], ['g', 'Grande'], ['t', 'Très grande']], habiller); G('Couleurs', 'theme', [['clair', 'Clair'], ['sombre', 'Sombre'], ...(COURS.ambiance ? [['ambiance', COURS.ambiance]] : [])], habiller); G('Les explications', 'mode', [['pas', 'Une phrase à la fois'], ['tout', 'Tout le texte d’un coup']], () => S.id && afficher()); G('Vitesse des animations', 'vit', [[.5, 'Lente'], [1, 'Normale'], [1.5, 'Rapide']], () => S.id && act().type === 'demo' && afficher());
+  if (VOIX()) G('Lire les explications à voix haute', 'voix', [[false, 'Non'], [true, 'Oui']]); if (LGS.length > 1) z.append(el('fieldset', { class: 'reglage' }, el('legend', {}, 'Langage du code'), langues()));
+  z.append(el('button', { class: 'outil', type: 'button', onclick: e => { const b = e.currentTarget; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Confirmer : tout effacer'; return; } const { lang, theme, taille, mode, vit, voix } = S; S = { ...neuf(), lang, theme, taille, mode, vit, voix }; $('#dlg').close(); aller(null); } }, 'Effacer ma progression')); arreter(); fenetre('Réglages', z);
+}
+function habiller() { document.documentElement.dataset.theme = S.theme; document.documentElement.dataset.taille = S.taille; if (V.plateau) requestAnimationFrame(() => flecher(V.plateau)); }
+
+/* ---------- contrôle intégré ---------- */
+async function controle(montrer) {
+  arreter(); const sauve = JSON.stringify(S), R = []; TEST = true; const pb = (L, id, t) => R.push({ langage: L, scene: id, probleme: t }), err = e => pb(S.lang, S.id, 'erreur JavaScript : ' + e.message); addEventListener('error', err); let n = 0; const mots = t => nu(t).split(/\s+/).filter(Boolean).length;
+  try {
+    for (const L of LGS) { S = { ...neuf(), lang: L }; charger(); const att = typeof COURS.attendu === 'function' ? COURS.attendu(L) : COURS.attendu || {}, vus = new Set();
+      for (const s of TOUT) { n++; if (vus.has(s.id)) pb(L, s.id, 'identifiant en double'); vus.add(s.id); const P = t => pb(L, s.id, t); try {
+        S.rappels[s.rappel] = 1; aller(s.id); await 0; const large = () => { if (document.documentElement.scrollWidth > innerWidth + 1) P(`${document.documentElement.dataset.taille === 't' ? 'avec le très grand texte, ' : ''}déborde : ${document.documentElement.scrollWidth} px pour un écran de ${innerWidth} px`); $$('.plateau', $('#main')).forEach(p => { if (p.scrollWidth > p.clientWidth + 2) P('le dessin déborde de son cadre'); }); }; large();
+        if (s.type === 'demo' && s.temps.some(t => t.predire)) { for (let i = 0; i < s.temps.length; i++) { S.t = i; V.montrer(); large(); if (s.temps[i].predire) { const b = $$('[data-role=predire]'); if (b.length !== s.temps[i].predire.choix.length) P(`prévision du temps ${i + 1} non affichée`); b[0]?.click(); if (!$('.parole').textContent.includes(nu(s.temps[i].dit).slice(0, 12))) P(`prévision du temps ${i + 1} : la suite n’apparaît pas`); } } }
+        if (s.type === 'demo') s.temps.forEach((t, i) => { S.t = i; V.montrer(1); large(); if (t.predire) { if (t.predire.choix.filter(c => c.ok).length !== 1) P(`prévision du temps ${i + 1} : il faut exactement une bonne réponse`); if (!i) P('une prévision ne peut pas être au premier temps : rien n’est encore dessiné'); } if (mots(t.dit) > 45) P(`explication trop longue au temps ${i + 1} : ${mots(t.dit)} mots`); });
+        if (s.type === 'question' && !s.prediction) { const bons = s.choix.filter(c => c.ok); if (bons.length !== 1) P('il faut exactement une bonne réponse'); else if (att[s.id] === undefined) P('bonne réponse absente de COURS.attendu'); else if (nu(att[s.id]) !== nu(bons[0].t)) P('la bonne réponse diffère de COURS.attendu'); if (new Set(s.choix.map(c => c.dit)).size !== s.choix.length || s.choix.some(c => !c.dit)) P('deux réponses ont la même explication, ou une explication manque'); s.choix.map((c, i) => i).sort((a, b) => (s.choix[a].ok ? 1 : 0) - (s.choix[b].ok ? 1 : 0)).forEach(i => { $(`.choix button[data-i="${i}"]`).click(); large(); if (!!$('.retour.oui') !== !!s.choix[i].ok) P(`la réponse « ${nu(s.choix[i].t)} » est mal jugée`); }); if (s.pourquoi) { const c = s.pourquoi.choix; if (V.fait) P('la question se termine avant la justification'); if (c.filter(x => x.ok).length !== 1 || c.some(x => !x.dit)) P('justification : une seule bonne réponse, et une explication pour chacune'); c.map((x, i) => i).sort((a, b) => (c[a].ok ? 1 : 0) - (c[b].ok ? 1 : 0)).forEach(i => { $(`[data-p="${i}"]`).click(); large(); }); } if (!V.fait) P('la bonne réponse ne termine pas la question'); }
+        if (s.type === 'manip') { const joue1 = (seq, ok) => { aller(s.id); let raté = false; for (const g of seq) { const b = $$('[data-geste]', $('#main')).find(x => x.dataset.geste === g); if (!b || b.disabled) { P(`geste introuvable : ${g}`); return; } b.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (V.dernier?.rate) raté = true; large(); } if (ok && !V.fait) P('la solution prévue ne termine pas l’activité'); if (!ok && (V.fait || !raté)) P(`l’erreur ${seq.join(' puis ')} n’est pas signalée`); }; if (!s.solution) P('solution manquante'); else joue1(s.solution, true); (s.erreurs || []).forEach(q => joue1(q, false)); }
+        if (s.type === 'ordre') { const essai = q => { V.vider(); q.forEach(i => $(`[data-l="${i}"]`).click()); V.dernier = null; $('[data-role=tester]').click(); large(); return !!V.dernier?.ok; }; const bon = att[s.id]; if (!bon) P('réponse absente de COURS.attendu'); else { const autres = [[...bon].reverse(), bon.slice(1), bon.slice(0, -1), ...bon.slice(1).map((_, i) => { const q = [...bon]; [q[i], q[i + 1]] = [q[i + 1], q[i]]; return q; })]; for (const q of autres) if (q.length && q.join() !== bon.join() && !(s.aussi || []).some(a => a.join() === q.join()) && essai(q)) P(`réponse fausse acceptée : ${q.join(', ')}`); (s.aussi || []).forEach(q => { if (!essai(q)) P(`ordre annoncé juste mais refusé : ${q.join(', ')}`); }); if (!essai(bon)) P('la bonne réponse est refusée'); } }
+        if (s.type === 'completer') { const bon = att[s.id], essai = v => { aller(s.id); v.forEach((x, i) => $(`[data-trou="${i}"]`).value = x); $('[data-role=tester]').click(); large(); return !!V.dernier?.ok; }; if (!bon) P('réponse absente de COURS.attendu'); else { s.trous.forEach((o, i) => o.forEach((_, j) => { if (j !== bon[i]) { const v = [...bon]; v[i] = j; if (essai(v)) P(`trou ${i + 1} : « ${o[j]} » est accepté à tort`); } })); if (!essai(bon)) P('la bonne réponse est refusée'); } }
+        if (s.type === 'cours') { const m = s.blocs.reduce((a, b) => a + mots([b.texte].flat().join(' ')), 0); if (m > 320) P(`page de cours trop longue : ${m} mots`); }
+        if (s.type === 'tableau') { const bon = att[s.id], ca = s.lignes.flat().filter(c => typeof c === 'object'), essai = v => { aller(s.id); $$('input[data-n]').forEach((x, i) => x.value = v[i]); V.dernier = null; $('[data-role=tester]').click(); large(); return !!V.dernier?.ok; }; if (!bon) P('réponse absente de COURS.attendu'); else { if (bon.length !== ca.length) P(`COURS.attendu donne ${bon.length} valeurs pour ${ca.length} cases`); if (ca.some(c => !c.dit)) P('une case à remplir n’a pas d’explication'); bon.forEach((_, i) => { const v = [...bon]; v[i] = 'zzz'; if (essai(v)) P(`case ${i + 1} : une valeur fausse est acceptée`); }); if (!essai(bon)) P('les bonnes valeurs sont refusées'); } }
+        if (s.type === 'pas') { const bon = att[s.id], qs = s.etapes.filter(e => e.q), jouer = v => { aller(s.id); let q = 0, juste = true; for (const e of s.etapes) { if (e.q) { const x = v[q++]; if (e.choix) { const i = e.choix.findIndex(c => nu(c.t) === nu(x)); $(`button[data-v="${i < 0 ? e.choix.findIndex(c => !c.ok) : i}"]`).click(); } else { $('[data-v=texte]').value = x; $('[data-role=executer]').click(); } if (!V.dernier.ok) juste = false; } else $('[data-role=executer]').click(); large(); $('[data-role=pas-suite]')?.click(); } return juste; };
+          if (!bon) P('réponse absente de COURS.attendu'); else if (bon.length !== qs.length) P(`COURS.attendu donne ${bon.length} réponses pour ${qs.length} questions`); else { if (qs.length < s.etapes.length / 3) P('trop peu de prévisions : au moins une instruction sur trois'); s.etapes.forEach((e, i) => { if (!e.dit) P(`instruction ${i + 1} sans explication`); if (!(e.lignes || s.lignes).some(x => ligne(x).id === e.actif)) P(`instruction ${i + 1} : ligne « ${e.actif} » introuvable`); }); bon.forEach((_, i) => { const v = [...bon]; v[i] = 'zzz'; if (jouer(v)) P(`prévision ${i + 1} : une réponse fausse est acceptée`); }); if (!jouer(bon)) P('les bonnes prévisions sont refusées'); if (!V.fait) P('l’exécution ne termine pas l’écran'); } }
+        if (s.type === 'cours') s.blocs.forEach(b => { if (b.def && !(COURS.sources || [])[b.source]) P(`définition « ${b.titre} » sans source : indiquer source, même pour dire que c’est un complément`); });
+        if (/\b(première|deuxième|troisième|dernière|1re|2e|3e) (idée|réponse|proposition)/i.test([s.apres, ...(s.choix || []).map(c => c.dit), ...(s.bloque || [])].join(' '))) P('le texte cite une réponse par son rang, alors que les choix sont mélangés');
+        if (innerWidth >= 900 && innerHeight >= 780 && ['demo', 'pas'].includes(s.type) && V.plateau) { scrollTo(0, 0); const c = V.plateau.getBoundingClientRect().bottom - (innerHeight - $('#bas').offsetHeight); if (c > 25) P(`le dessin est caché en bas sur ${Math.round(c)} px : l’alléger ou réduire sa hauteur`); }
+        if (s.type === 'labo') { s.essais.forEach((x, i) => { $(`[data-e="${i}"]`).click(); large(); $('[data-role=voir]').click(); large(); if (!COURS.programme[L].includes(x.ligne)) P(`expérience ${i + 1} : ligne absente du programme`); }); if (!V.fait) P('les expériences ne terminent pas l’écran'); }
+        if (s.type === 'ecrire') { $('[data-role=marchepas]').click(); large(); $('[data-role=marche]').click(); large(); if (!s.corrige || !s.corrigeCode) P('corrigé manquant'); }
+        if (s.type === 'dire') $('[data-role=comparer]').click();
+        const b = $('[data-role=bloque]'); if (b) { if (s.bloque.length !== 3) P('« Je bloque » doit donner trois aides'); while (!b.disabled) b.click(); large(); } else if (s.defi || s.type === 'manip' || (s.type === 'question' && !s.prediction && !s.siFaux)) P('bouton « Je bloque » manquant');
+        document.documentElement.dataset.taille = 't'; large(); document.documentElement.dataset.taille = S.taille;
+        if (/⚠ ligne inconnue|undefined|\[object Object\]|NaN/.test($('#main').innerText)) P('texte cassé à l’écran');
+      } catch (e) { P('erreur : ' + e.message); } }
+      TOUT.forEach(s => { if (s.siFaux && !TOUT.some(x => x.rappel === s.siFaux)) pb(L, s.id, 'rappel introuvable : ' + s.siFaux); if (s.revoir && !vus.has(s.revoir)) pb(L, s.id, 'étape à revoir introuvable : ' + s.revoir); });
+      if (!COURS.competences) pb(L, 'bilan', 'COURS.competences manque'); (COURS.competences || []).forEach(c => { if (!c.scenes.some(i => vus.has(i))) pb(L, 'bilan', 'compétence sans exercice : ' + c.nom); if (c.revoir && !vus.has(c.revoir)) pb(L, 'bilan', 'compétence, étape à revoir introuvable : ' + c.revoir); }); if (!COURS.sources?.length && !COURS.sansSource) pb(L, 'bilan', 'COURS.sources manque, ou COURS.sansSource pour dire qu’aucune source n’a pu être consultée'); (COURS.sources || []).forEach(x => { if (!ORIGINE[x.origine]) pb(L, 'bilan', 'source sans origine valable : ' + x.t); if (x.origine === 'source' && !/^https:/.test(x.lien || '')) pb(L, 'bilan', 'source sans lien : ' + x.t); }); PARTIES.forEach(p => { if (!p.duree) pb(L, p.nom, 'durée de la séance manquante'); if (!p.objectif) pb(L, p.nom, 'objectif de la partie manquant'); });
+      for (const i of COURS.programme[L]) { const l = ligne(i); if (l.t.trim() && !/^\s*[})\];]+\s*$/.test(l.t) && !l.dit) pb(L, 'programme', 'ligne sans explication : ' + l.t.trim()); } }
+    const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, t = el('i'); document.body.append(t);
+    for (const th of ['clair', 'sombre', ...(COURS.ambiance ? ['ambiance'] : [])]) { document.documentElement.dataset.theme = th; for (const [a, b] of [['texte', 'fond'], ['texte', 'carte'], ['doux', 'fond'], ['doux', 'carte'], ['accent', 'fond'], ['accent', 'carte'], ['sur-accent', 'accent'], ['texte', 'code-fond'], ['doux', 'code-fond'], ['mot', 'code-fond'], ['chaine', 'code-fond'], ['mot', 'code-actif'], ['chaine', 'code-actif'], ['texte', 'code-actif'], ['doux', 'code-actif'], ['oui', 'oui-fond'], ['non', 'non-fond'], ['texte', 'accent-clair']]) { t.style.cssText = `color:var(--${a});background:var(--${b})`; const c = getComputedStyle(t), x = lum(c.color), y = lum(c.backgroundColor), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 4.5) pb('', 'thème ' + th, `contraste ${a}/${b} de ${k.toFixed(1)}, minimum 4,5`); } } t.remove();
+  } finally { removeEventListener('error', err); TEST = false; S = { ...neuf(), ...JSON.parse(sauve) }; charger(); habiller(); afficher(); }
+  const U = [...new Map(R.map(r => [JSON.stringify(r), r])).values()], res = { ok: !U.length, etapes: n, largeur: innerWidth, problemes: U };
+  if (montrer) fenetre('Contrôle du site', el('div', {}, el('p', { html: U.length ? `<b>${U.length} problème(s)</b> sur ${n} étapes jouées.` : `<b>✓ Aucun problème</b> sur ${n} étapes jouées, avec de bonnes et de mauvaises réponses.` }), U.length ? el('table', {}, el('tr', {}, ['Langage', 'Étape', 'Problème'].map(x => el('th', {}, x))), U.map(r => el('tr', {}, el('td', {}, r.langage), el('td', {}, r.scene), el('td', {}, r.probleme)))) : '', el('p', { style: 'margin-top:1rem' }, `Largeur testée : ${innerWidth} px. Ce contrôle ne compile pas le code. Il ne juge ni les images, ni la clarté des explications.`)), true); return res;
+}
+/* ---------- démarrage ---------- */
+$('#b-plan').onclick = () => { arreter(); plan(); }; $('#b-reg').onclick = reglages; $('#b-suiv').onclick = () => { if (joue) arreter(); suivant(); }; $('#b-prec').onclick = () => { if (joue) arreter(); precedent(); };
+document.addEventListener('keydown', e => { if ($('#dlg').open || /TEXTAREA|SELECT|INPUT/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { arreter(); suivant(); } if (e.key === 'ArrowLeft') { arreter(); precedent(); } });
+addEventListener('resize', () => V.plateau && flecher(V.plateau)); if ('speechSynthesis' in window) speechSynthesis.getVoices();
+charger(); if (S.id && !act()) S.id = null; const reprise = S.id; S.id = null; habiller(); afficher(); if (reprise && location.hash === '#suite') aller(reprise);
+</script>
+</body>
+</html>

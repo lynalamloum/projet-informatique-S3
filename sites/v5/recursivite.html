@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair" data-taille="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La récursivité</title>
+<style>
+/* ===== MOTEUR : ne pas modifier. Le style propre à la notion va dans le bloc suivant, style-cours. ===== */
+:root{--fond:#f6f7f9;--carte:#fff;--texte:#1b2230;--doux:#4d586b;--trait:#d3d9e3;--champ:#7c879b;--accent:#1f55c4;--sur-accent:#fff;--accent-clair:#e6eefc;--oui:#17633a;--oui-fond:#e5f5eb;--non:#9c2f1c;--non-fond:#fdece8;--code-fond:#f0f3f8;--code-actif:#ffefb8;--mot:#8b2a7a;--chaine:#1c6a3a;--r:14px;--police:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+[data-theme=sombre]{--fond:#14181f;--carte:#1d232d;--texte:#edf0f5;--doux:#b3bccb;--trait:#364051;--champ:#8894a9;--accent:#9dbdff;--sur-accent:#10203f;--accent-clair:#26344f;--oui:#8fe0b0;--oui-fond:#1b3527;--non:#ffb4a4;--non-fond:#40241f;--code-fond:#161b23;--code-actif:#4b4220;--mot:#eab0dd;--chaine:#a5dcb5}
+*{box-sizing:border-box}
+html{font-size:18px;scroll-padding:5rem 0 6rem;-webkit-text-size-adjust:100%}
+html[data-taille=g]{font-size:21px}html[data-taille=t]{font-size:24px}
+body{margin:0;background:var(--fond);color:var(--texte);font:1rem/1.6 var(--police);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.1rem)}h2{font-size:clamp(1.35rem,3.6vw,1.75rem)}h3{font-size:1.08rem}
+p{margin:0}button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+h2:focus{outline:none}[hidden]{display:none!important}
+code{font-family:var(--mono);font-size:.92em;background:var(--code-fond);padding:.08em .34em;border-radius:5px;overflow-wrap:anywhere}
+.haut{position:sticky;top:0;z-index:20;background:var(--carte);border-bottom:1px solid var(--trait)}
+.haut>div:first-child{display:flex;align-items:center;gap:.6rem;max-width:1180px;margin:auto;padding:.45rem 1rem}
+.ou{flex:1;min-width:0;text-align:center;line-height:1.25}.ou b{display:block;font-size:.95rem}.ou span{font-size:.84rem;color:var(--doux)}
+.outil{background:none;border:0;border-radius:10px;padding:.4rem .7rem;min-height:44px;font-size:.92rem;font-weight:600;color:var(--accent)}.outil:hover{background:var(--accent-clair)}
+.avance{display:flex;gap:4px;max-width:1180px;margin:auto;padding:0 1rem .5rem}.avance i{flex:1;height:5px;border-radius:5px;background:var(--trait);overflow:hidden}.avance i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--accent);border-radius:5px}
+main{flex:1;width:100%;max-width:1180px;margin:auto;padding:1.4rem 1rem 2rem;display:flex;flex-direction:column}
+.scene{display:flex;flex-direction:column;gap:1rem;width:100%;max-width:820px;margin:0 auto}
+.scene.large{max-width:1120px}
+.genre{font-size:.86rem;font-weight:700;color:var(--doux)}
+.agir .genre{color:var(--accent)}
+.tete{display:flex;flex-direction:column;gap:.15rem}
+.parole{font-size:1.12rem;line-height:1.62;max-width:64ch;min-height:3.3em}.parole p+p{margin-top:.6em}
+.consigne{font-size:1.12rem;font-weight:600;max-width:60ch}
+.scene.demo .parole{border-left:4px solid var(--accent);padding-left:.9rem}
+.tous{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}.tous button{text-align:left;width:100%;background:none;border:0;border-left:4px solid var(--trait);padding:.45rem .9rem;min-height:44px}.tous button[aria-current]{border-color:var(--accent);background:var(--accent-clair)}
+.espace{display:grid;gap:1rem;align-items:start}
+.plateau{position:relative;background:var(--carte);border:1px solid var(--trait);border-radius:var(--r);padding:1.1rem;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0}
+.plateau .dessin{width:100%;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.agir .plateau{border:2px solid var(--accent)}
+.plateau svg.fleches{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--texte)}
+[data-geste]{cursor:pointer;touch-action:manipulation}
+.plateau [data-geste]{outline:2px dashed var(--accent);outline-offset:4px;border-radius:8px}.plateau [data-geste]:hover{outline-style:solid}.plateau [data-geste]:focus-visible{outline:4px solid var(--accent)}
+.memoire{display:flex;flex-wrap:wrap;gap:1.6rem 2.2rem;justify-content:center}
+.case{border:2px solid var(--champ);border-radius:9px;background:var(--fond);min-width:4.2rem;text-align:center;overflow:hidden;font-family:var(--mono);font-size:.95rem}.case small{display:block;font:600 .8rem/1.5 var(--police);color:var(--doux);background:var(--carte);border-bottom:1px solid var(--trait);padding:.05rem .5rem}.case span{display:block;padding:.2rem .6rem;font-weight:700}.case em{display:block;font:normal .8rem/1.4 var(--police);color:var(--doux);padding:0 .4rem .2rem}
+.case.actif{border-color:var(--accent);background:var(--code-actif)}.case.vide{border-style:dashed}.case.erreur{border-color:var(--non);background:var(--non-fond)}
+.code{background:var(--code-fond);border:1px solid var(--trait);border-radius:var(--r);padding:.5rem 0;min-width:0;font-size:.94rem}
+.code .l{padding:.16rem .9rem;border-left:5px solid transparent}.code pre{margin:0;font-family:var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding-left:calc(var(--n,0)*1ch + 2ch);text-indent:-2ch}
+.code .l p{font-size:.92rem;line-height:1.5;color:var(--doux);padding:.05rem 0 .45rem calc(var(--n,0)*1ch + 2ch);max-width:70ch}
+.code .l.actif{background:var(--code-actif);border-color:var(--accent)}.code .l.neuf{animation:arrive .5s}
+.code .mot{color:var(--mot);font-weight:600}.code .lie,.lignes .lie{white-space:nowrap}.code .ch{color:var(--chaine)}
+.code button.l{display:block;width:100%;text-align:left;background:none;border-width:0 0 0 5px}
+.code select{background:var(--carte);border:2px solid var(--accent);border-radius:7px;padding:.2rem .3rem;max-width:100%;min-height:40px;font-family:var(--mono)}
+@keyframes arrive{from{opacity:0;transform:translateY(-6px)}}
+.commandes{display:flex;flex-wrap:wrap;gap:.2rem;align-items:center;margin-left:-.7rem}
+.choix{display:grid;gap:.6rem}.choix>button,.lignes button{display:flex;gap:.7rem;align-items:flex-start;text-align:left;background:var(--carte);border:2px solid var(--champ);border-radius:11px;padding:.65rem .9rem;min-height:50px;width:100%}
+.choix>button:not(:disabled):hover,.lignes button:hover{border-color:var(--accent);background:var(--accent-clair)}.choix>button>span:last-child,.lignes button>span:last-child{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.choix .oui{border-color:var(--oui);background:var(--oui-fond)}.choix .non{border-color:var(--non);background:var(--non-fond)}.choix .pris{border-color:var(--accent);background:var(--accent-clair)}
+.signe{font-weight:800;min-width:1.1em}
+.retour{border-radius:11px;padding:.8rem 1rem;background:var(--accent-clair);max-width:70ch}.retour.oui{background:var(--oui-fond)}.retour.non{background:var(--non-fond)}.retour b.t{display:block}.retour.oui b.t{color:var(--oui)}.retour.non b.t{color:var(--non)}
+.aide{border-left:4px solid var(--champ);padding:.2rem 0 .2rem .9rem;max-width:66ch}.aide b{display:block;font-size:.88rem;color:var(--doux)}
+.deux,.duo{display:grid;gap:1rem;align-items:start}.duo .espace{grid-template-columns:minmax(0,1fr)!important}.cote{display:grid;gap:.8rem;min-width:0}.lignes{display:grid;gap:.5rem;align-content:start}.lignes.ma{border:2px dashed var(--champ);border-radius:var(--r);padding:.7rem;min-height:120px}
+.lignes button.k{font-family:var(--mono);font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--trait);vertical-align:top;overflow-wrap:anywhere}th{font-size:.86rem;color:var(--doux)}
+textarea{width:100%;min-height:7em;border:2px solid var(--champ);border-radius:11px;background:var(--carte);padding:.7rem .9rem}
+.ecran{background:#10151d;color:#eef3fa;border-radius:11px;padding:.7rem .95rem;font:.92rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:.3rem 0}
+.bas{position:sticky;bottom:0;z-index:15;background:var(--carte);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom)}
+.bas>div{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;max-width:1180px;margin:auto;padding:.6rem 1rem}
+.bas .pos{font-size:clamp(13px,.86rem,17px);color:var(--doux);text-align:center;white-space:nowrap}.bas .btn,.haut .outil,.ou b{font-size:clamp(15px,1rem,19px)}.ou span{white-space:nowrap}
+.btn{border:2px solid var(--champ);background:var(--carte);border-radius:12px;padding:.5rem 1.1rem;min-height:48px;font-weight:650}.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--sur-accent)}.btn:disabled{opacity:.45}
+.bas .btn:first-child{justify-self:start}.bas .btn:last-child{justify-self:end;min-width:9.4rem}
+dialog{border:1px solid var(--trait);border-radius:18px;background:var(--carte);color:var(--texte);padding:1.2rem;width:min(560px,calc(100vw - 1.5rem));max-height:86vh;overflow:auto}dialog::backdrop{background:#0009}dialog.xl{width:min(940px,calc(100vw - 1.5rem))}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.7rem}
+.plan h3{margin:1rem 0 .3rem;color:var(--doux);font-size:.92rem}.plan button.s{display:flex;gap:.6rem;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:.5rem .6rem;min-height:44px}.plan button.s:hover{background:var(--accent-clair)}.plan button.s[aria-current]{background:var(--accent-clair);font-weight:700}.plan .signe{color:var(--oui)}
+.reglage{border:0;padding:0;margin:0 0 1.1rem}.reglage legend{font-weight:700;padding:0;margin-bottom:.35rem}.reglage div{display:flex;flex-wrap:wrap;gap:.45rem}.reglage button,.langues button{border:2px solid var(--champ);background:var(--carte);border-radius:10px;padding:.35rem .85rem;min-height:44px}.reglage button[aria-pressed=true],.langues button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--sur-accent);font-weight:700}
+.accueil{gap:1.3rem}.accueil .q{font-size:clamp(1.2rem,3.4vw,1.5rem);line-height:1.4;max-width:34ch;font-weight:600}.accueil .mode{color:var(--doux);max-width:56ch}.langues{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.accueil .btn{font-size:1.08rem;padding:.7rem 1.6rem}
+.outils{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}#commencer{justify-self:start}.scene h3+*{margin-top:.4rem}td .outil{white-space:nowrap}
+.lien{background:none;border:0;text-decoration:underline;color:var(--doux);padding:.6rem;min-height:44px;font-size:.88rem;align-self:center;margin-top:1.4rem}
+.retenir{padding-left:1.2rem;margin:.3rem 0;display:grid;gap:.35rem}
+.objectif{color:var(--doux);max-width:64ch;font-size:.98rem}.fiche{display:grid;gap:1.3rem;max-width:68ch}.fiche h3{margin-bottom:.3rem}.fiche p{font-size:1.06rem;line-height:1.68}.fiche p+p{margin-top:.7em}.fiche .def{border-left:4px solid var(--accent);padding-left:.9rem}
+.scene input[type=text]{width:100%;min-width:3.4rem;min-height:44px;border:2px solid var(--champ);border-radius:8px;background:var(--carte);color:var(--texte);font:.95rem var(--mono);padding:.3rem .5rem}.scene input.oui{border-color:var(--oui);background:var(--oui-fond)}.scene input.non{border-color:var(--non);background:var(--non-fond)}
+textarea.code-a{font-family:var(--mono);font-size:.92rem;min-height:14em;tab-size:4}.pre-exec{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}.pre-exec label{flex:1 1 9rem;font-weight:600}.pre-exec input[type=text]{margin-top:.3rem}.code .l.va{background:var(--accent-clair);border-color:var(--accent)}.source{font-size:.88rem;color:var(--doux)}a{color:var(--accent)}.honnete{font-size:.9rem;color:var(--doux);max-width:66ch}.pourquoi{border-top:2px solid var(--trait);padding-top:.9rem;display:grid;gap:.6rem}
+.appels{display:flex;flex-direction:column;gap:.45rem;width:min(100%,430px)}.appel{display:flex;flex-wrap:wrap;gap:.2rem .9rem;align-items:baseline;border:2px solid var(--champ);border-radius:10px;padding:.45rem .8rem;font:.95rem/1.5 var(--mono);background:var(--fond)}.appel b{margin-right:auto}.appel em{font:normal .86rem var(--police);color:var(--doux)}.appel.actif{border-color:var(--accent);background:var(--code-actif)}.appel.actif em{color:var(--texte)}.appel.rend{border-color:var(--oui);background:var(--oui-fond)}.appel.erreur{border-color:var(--non);background:var(--non-fond)}.appels>small{color:var(--doux);font-size:.86rem;text-align:center}
+@media(min-width:900px){.espace.trio{grid-template:auto 1fr/minmax(0,1.08fr) minmax(0,1fr)}.trio .plateau{grid-column:2;grid-row:1/3;position:sticky;top:5.5rem}.espace.code-et{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.deux{grid-template-columns:1fr 1fr}.duo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.4rem}.accueil{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2.5rem;max-width:1080px;min-height:62vh}.accueil .lien{grid-column:1/-1}main{padding-top:1.9rem}.plateau{min-height:230px}}
+@media(max-width:899px){.espace.code-et .code{max-height:38vh;overflow:auto;order:2}.trio .code{max-height:30vh;overflow:auto}}
+@media(max-width:560px){table.e tr{display:block;border-bottom:1px solid var(--trait);padding:.5rem 0}table.e td{display:block;border:0;padding:.12rem .2rem}table.e td:first-child{font-weight:600}table.e th{display:none}html{font-size:17px}main{padding:1rem .85rem 1.4rem}.scene{gap:.8rem}.parole,.consigne{font-size:1.06rem}.plateau{padding:.9rem .6rem}.outil{padding:.4rem .45rem}.bas .btn{padding:7px 13px;font-size:16px}.bas .btn:last-child{min-width:118px}.haut .outil,.ou b{font-size:15.5px}.ou span,.bas .pos{font-size:14px}.bas>div,.haut>div:first-child{gap:6px;padding-left:12px;padding-right:12px}.memoire{gap:1.5rem 1.7rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="style-cours">
+:root{--accent:#8a3b56;--accent-clair:#f8e9ee;--sur-accent:#fff}
+[data-theme=sombre]{--accent:#f3b4c6;--accent-clair:#46303a;--sur-accent:#3a1422}
+.vue{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem 2rem;width:100%}
+.file{display:flex;align-items:flex-end;justify-content:center;width:min(100%,520px);font-size:clamp(12px,3.3vw,16px);line-height:1.25}
+.vue .file{flex:0 1 410px;width:auto;min-width:min(100%,300px)}
+.gui{flex:0 1 17%;min-width:0;align-self:flex-end}
+.gui svg,.pers svg{display:block;width:100%;height:auto}
+.pers{flex:0 1 20.75%;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 1px 2px;border-radius:12px}
+.pers.on{background:var(--code-actif)}
+.pers svg{width:84%}
+.bul{height:3.3em;display:flex;align-items:center;justify-content:center;width:100%;margin-bottom:8px}
+.bul span{position:relative;display:block;border:2px solid var(--champ);background:var(--carte);color:var(--texte);border-radius:10px;padding:.25em .3em;font-weight:700;white-space:nowrap}
+.bul span::after{content:"";position:absolute;left:50%;bottom:-7px;width:9px;height:9px;background:inherit;border:solid var(--champ);border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
+.bul .rep{border-color:var(--oui);background:var(--oui-fond);color:var(--oui);font-size:1.35em;padding:.1em .6em}
+.bul .rep::after{border-color:var(--oui)}
+.bil{margin-top:3px;background:#ffd982;color:#3b2a00;font-weight:800;border-radius:5px;padding:.12em .5em;border:1px dashed #8a6410;white-space:nowrap}
+.pers b{margin-top:2px}.pers i{font-style:normal;color:var(--doux);font-family:var(--mono);font-size:.95em}.pers.on i{color:var(--texte)}
+.arbo{width:min(100%,430px);display:grid;gap:3px;font-size:clamp(14px,3.8vw,17px)}
+.arbo div{display:flex;align-items:center;gap:.5em;padding:.22em .6em;border-radius:8px;border:2px solid transparent}
+.arbo svg{width:1.5em;flex:none}.arbo b{margin-left:auto;font-family:var(--mono);white-space:nowrap}
+.arbo .dos{font-weight:700}.arbo .on{border-color:var(--accent);background:var(--code-actif)}.arbo .su{border-color:var(--oui);background:var(--oui-fond)}
+.arbo em{font-style:normal;font-weight:400;font-size:.88em;color:var(--doux)}.arbo .on em{color:var(--texte)}
+.vue .appels{flex:1 1 280px;max-width:430px}
+.tabl{display:flex;justify-content:center;gap:.4rem;align-items:center;font-family:var(--mono)}
+.tabl span{border:2px solid var(--champ);border-radius:7px;min-width:3rem;text-align:center;background:var(--fond);font-weight:700;padding:.15rem .3rem}.tabl small{display:block;font-weight:400;color:var(--doux);font-size:.8rem}
+.haute{display:flex;flex-direction:column;gap:1rem;align-items:center;width:100%}
+.vue .bul span{font-size:.84em}.vue .bul .rep{font-size:1.25em}
+.plateau .pers[data-geste]{outline-offset:-3px;border-radius:12px}
+.tableau th:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="haut"><div><button class="outil" id="b-plan">Plan</button><div class="ou" id="ou"></div><button class="outil" id="b-reg">Réglages</button></div><div class="avance" id="avance" aria-hidden="true"></div></header>
+<main id="main"></main>
+<footer class="bas" id="bas"><div><button class="btn" id="b-prec">Précédent</button><span class="pos" id="pos" role="status"></span><button class="btn" id="b-suiv">Continuer</button></div></footer>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+
+<script id="cours">
+/* ---------- dessins ---------- */
+const GENS = [['Sami', 2, '#3f7f9f', '#3a2618', '#e0ab82'], ['Inès', 1, '#b5633a', '#1f1a1c', '#c98d64'], ['Hugo', 3, '#5d7a3a', '#a5672c', '#f0c4a0'], ['Toi', 2, '#8a3b56', '#4b2d20', '#d9a077']];
+const COUPE = ['M18 24a16 16 0 0 1 31-4q2 6-1 12-3-8-8-11-10 4-22 3z', 'M17 23a16 16 0 0 1 32-1l2 24q-6 3-9 0V25q-10-1-14-6-3 5-11 4z', 'M18 20q2-13 17-13 13 1 14 13l-2 9q-2-7-5-9-12 2-24 0z', 'M17 24a16 16 0 0 1 32-2q2 9-2 16-3-2-4-13-14 2-26-1z'];
+const personne = k => `<svg viewBox="0 0 66 92" aria-hidden="true"><path d="M8 92V68q0-18 18-20h14q18 2 18 20v24z" fill="${GENS[k][2]}"/><path d="M27 40h13v10q-6 6-13 0z" fill="${GENS[k][4]}"/><circle cx="33" cy="27" r="15" fill="${GENS[k][4]}"/><circle cx="24" cy="28" r="1.9" fill="#1b1b1b"/><circle cx="32" cy="28" r="1.9" fill="#1b1b1b"/><path d="M23 35q4 3 8 0" fill="none" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/><path d="${COUPE[k]}" fill="${GENS[k][3]}"/></svg>`;
+const guichet = '<svg viewBox="0 0 70 150" aria-hidden="true"><path d="M2 22L8 4h54l6 18z" fill="#8a3b56"/><path d="M13.500 22L17 4h9l-1.500 18zM36 22V4h9l1.500 18z" fill="#f6dfe5"/><rect x="7" y="22" width="56" height="126" rx="3" fill="#7a5744"/><rect x="14" y="34" width="42" height="48" rx="3" fill="#fbe7b8"/><path d="M20 82V74q0-10 10-11h9q10 1 10 11v8z" fill="#46566b"/><circle cx="35" cy="54" r="9" fill="#c98d64"/><path d="M26 53a9 9 0 0 1 18 0q-9-5-18 0z" fill="#2c2320"/><rect x="4" y="82" width="62" height="7" rx="2" fill="#5b3f30"/><text x="35" y="114" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">Billets</text></svg>';
+/* f : { q: ceux qui ont demandé et attendent, r: { numéro: réponse }, a: qui agit, num: montrer les numéros } */
+function file(f) {
+  const q = f.q || [], r = f.r || {};
+  return `<div class="file"><div class="gui">${guichet}</div>${GENS.map((g, k) => `<div class="pers${f.a === k ? ' on' : ''}" data-cle="p${k}" data-geste="p${k}" aria-label="${g[0]}, veut ${g[1]} billet${g[1] > 1 ? 's' : ''}"><div class="bul">${r[k] !== undefined ? `<span class="rep">${r[k]}</span>` : q.includes(k) ? '<span>Total ?</span>' : ''}</div>${personne(k)}<span class="bil">veut ${g[1]}</span><b>${g[0]}</b>${f.num ? `<i>i = ${k}</i>` : ''}</div>`).join('')}</div>`;
+}
+const IC = { d: '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M1 4q0-3 3-3h5l3 3h8q3 0 3 3v9q0 3-3 3H4q-3 0-3-3z" fill="#e0a83c" stroke="#8a6410"/></svg>', f: '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M6 1h8l5 5v13H6z" fill="#fff" stroke="#667"/><path d="M14 1v5h5" fill="none" stroke="#667"/></svg>' };
+/* d : { v: { dossier: taille trouvée }, a: dossier regardé, w: dossiers qui attendent } */
+function arbo(d) {
+  const L = [['Vacances', 0, 1], ['plan.pdf', 1, 0, 2], ['Photos', 1, 1], ['mer.jpg', 2, 0, 4], ['fort.jpg', 2, 0, 3], ['Vidéos', 1, 1], ['plage.mp4', 2, 0, 9]], v = d.v || {}, w = d.w || [];
+  return `<div class="arbo">${L.map(([n, niv, dos, t]) => `<div class="${dos ? 'dos' : ''}${v[n] !== undefined ? ' su' : d.a === n ? ' on' : ''}" data-cle="${n}" style="margin-left:${niv * 7}%">${dos ? IC.d : IC.f}<span>${n}</span>${w.includes(n) ? '<em>attend</em>' : ''}<b>${dos ? (v[n] !== undefined ? v[n] + ' Mo' : '?') : t + ' Mo'}</b></div>`).join('')}</div>`;
+}
+const tablo = t => `<div class="tabl">t =${t.map((x, k) => `<span>${x}<small>t[${k}]</small></span>`).join('')}</div>`;
+/* un appel de total : i, réponse reçue (avant), valeur rendue */
+const A = (i, o = {}) => ({ nom: `total(${i})`, vars: { i, ...(o.avant !== undefined ? { avant: o.avant } : {}) }, actif: o.actif, rend: o.rend, note: o.note, avant: o.avant });
+const W = i => A(i, { avant: '?' });
+function dessinCours(e) {
+  if (e.tab) return `<div class="haute">${tablo(e.tab)}${appels(e.ap, e.max || 3)}</div>`;
+  if (e.f && e.ap) return `<div class="vue">${file(e.f)}${appels(e.ap, e.max || 0)}</div>`;
+  if (e.ap) return appels(e.ap, e.max || 0);
+  if (e.d) return arbo(e.d);
+  return file(e.f);
+}
+
+/* ---------- le code, écrit une seule fois par langage ---------- */
+const DIT = {
+  sig: 'La fonction reçoit `t`, les billets voulus par chaque personne, et `i`, le numéro de la personne à qui on pose la question.',
+  si: 'Le cas de base : avant la personne 0, il n’y a plus personne à qui demander.',
+  ret0: 'Personne ne veut de billet, donc le total est 0. Aucun nouvel appel : la descente s’arrête ici.',
+  app: 'On pose la même question à la personne juste devant, `i - 1`. On attend sa réponse et on la garde dans `avant`.',
+  ret: 'On ajoute les billets de la personne `i` à la réponse reçue, et on répond à celui qui nous a appelés.',
+  tab: 'La file : Sami en veut 2, Inès 1, Hugo 3 et toi 2. Sami porte le numéro 0.',
+  aff: 'Tu portes le numéro 3. On pose la question à ta place, puis on affiche la réponse.' };
+const CODE = {
+  c: [
+    { id: 'inc', t: '#include <stdio.h>', dit: 'Donne accès à `printf`, pour afficher.' }, { id: 'v1', t: '', dit: '' },
+    { id: 'sig', t: 'int total(int t[], int i) {', dit: DIT.sig },
+    { id: 'si', t: '    if (i < 0) {', dit: DIT.si }, { id: 'ret0', t: '        return 0;', dit: DIT.ret0 }, { id: 'fsi', t: '    }', dit: '' },
+    { id: 'app', t: '    int avant = total(t, i - 1);', dit: DIT.app }, { id: 'ret', t: '    return avant + t[i];', dit: DIT.ret }, { id: 'fsig', t: '}', dit: '' }, { id: 'v2', t: '', dit: '' },
+    { id: 'main', t: 'int main(void) {', dit: 'Le programme commence ici.' }, { id: 'tab', t: '    int billets[] = {2, 1, 3, 2};', dit: DIT.tab },
+    { id: 'aff', t: '    printf("%d\\n", total(billets, 3));', dit: DIT.aff }, { id: 'r0', t: '    return 0;', dit: 'Dit au système que tout s’est bien passé.' }, { id: 'fmain', t: '}', dit: '' },
+    { id: 'si0', t: '    if (i == 0) {', dit: 'La première personne de la file n’a personne devant elle.' }, { id: 'retp', t: '        return t[0];', dit: 'Elle répond son propre nombre de billets, sans rien demander.' },
+    { id: 'appi', t: '    int avant = total(t, i);', dit: 'Regarde bien le numéro transmis.' },
+    { id: 'd1', t: 'int doubler(int x) {', dit: 'Une fonction qui reçoit un nombre, nommé `x`.' }, { id: 'd2', t: '    return 2 * x;', dit: 'Elle rend le double de ce nombre.' }, { id: 'd3', t: '}', dit: '' },
+    { id: 'd5', t: '    int a = doubler(4);', dit: 'On appelle `doubler`, on attend sa réponse, on la range dans `a`.' }, { id: 'd6', t: '    printf("%d\\n", a + 1);', dit: 'On continue avec la réponse reçue.' },
+    { id: 'b1', t: 'int total_boucle(int t[], int i) {', dit: 'Même question, avec une boucle.' }, { id: 'b2', t: '    int somme = 0;', dit: 'Le total, vide au départ.' }, { id: 'b3', t: '    for (int k = 0; k <= i; k++) {', dit: 'On passe devant chaque personne, de Sami jusqu’à la personne `i`.' }, { id: 'b4', t: '        somme = somme + t[k];', dit: 'On ajoute ses billets.' }, { id: 'b5', t: '    }', dit: '' }, { id: 'b6', t: '    return somme;', dit: 'On rend le total.' }, { id: 'b7', t: '}', dit: '' },
+    { id: 'c1', t: 'void compte(int n) {', dit: 'Une fonction qui affiche, mais ne rend rien.' }, { id: 'c2', t: '    if (n == 0) {', dit: 'Le cas de base.' }, { id: 'c3', t: '        printf("stop\\n");', dit: 'On l’affiche une seule fois, tout au fond.' }, { id: 'c4', t: '        return;', dit: 'On rend la main sans nouvel appel.' }, { id: 'c5', t: '    }', dit: '' }, { id: 'c6', t: '    printf("%d\\n", n);', dit: 'Affiché avant l’appel, donc pendant la descente.' }, { id: 'c7', t: '    compte(n - 1);', dit: 'On attend que tout cet appel soit terminé.' }, { id: 'c8', t: '    printf("%d\\n", n);', dit: 'Affiché après l’appel, donc pendant la remontée.' }, { id: 'c9', t: '}', dit: '' },
+    { id: 'f1', t: 'int fact(int n) {', dit: 'Doit rendre n × (n - 1) × … × 1.' }, { id: 'f2', t: '    if (n == 0) {', dit: 'Le cas de base.' }, { id: 'f3', t: '        return 0;', dit: 'La réponse donnée au fond.' }, { id: 'f3b', t: '        return 1;', dit: 'Multiplier par 1 ne change rien : c’est la bonne valeur de départ.' }, { id: 'f4', t: '    }', dit: '' }, { id: 'f5', t: '    return n * fact(n - 1);', dit: 'On demande la factorielle du nombre d’avant, puis on multiplie par `n`.' }, { id: 'f5p', t: '    return n + fact(n - 1);', dit: 'On ajoute au lieu de multiplier.' }, { id: 'f5n', t: '    return n * fact(n);', dit: 'On repose la même question.' }, { id: 'f6', t: '}', dit: '' } ],
+  py: [
+    { id: 'sig', t: 'def total(t, i):', dit: DIT.sig }, { id: 'si', t: '    if i < 0:', dit: DIT.si }, { id: 'ret0', t: '        return 0', dit: DIT.ret0 },
+    { id: 'app', t: '    avant = total(t, i - 1)', dit: DIT.app }, { id: 'ret', t: '    return avant + t[i]', dit: DIT.ret }, { id: 'v1', t: '', dit: '' },
+    { id: 'tab', t: 'billets = [2, 1, 3, 2]', dit: DIT.tab }, { id: 'aff', t: 'print(total(billets, 3))', dit: DIT.aff },
+    { id: 'si0', t: '    if i == 0:', dit: 'La première personne de la file n’a personne devant elle.' }, { id: 'retp', t: '        return t[0]', dit: 'Elle répond son propre nombre de billets, sans rien demander.' },
+    { id: 'appi', t: '    avant = total(t, i)', dit: 'Regarde bien le numéro transmis.' },
+    { id: 'd1', t: 'def doubler(x):', dit: 'Une fonction qui reçoit un nombre, nommé `x`.' }, { id: 'd2', t: '    return 2 * x', dit: 'Elle rend le double de ce nombre.' }, { id: 'd3', t: '', dit: '' },
+    { id: 'd5', t: 'a = doubler(4)', dit: 'On appelle `doubler`, on attend sa réponse, on la range dans `a`.' }, { id: 'd6', t: 'print(a + 1)', dit: 'On continue avec la réponse reçue.' },
+    { id: 'b1', t: 'def total_boucle(t, i):', dit: 'Même question, avec une boucle.' }, { id: 'b2', t: '    somme = 0', dit: 'Le total, vide au départ.' }, { id: 'b3', t: '    for k in range(i + 1):', dit: 'On passe devant chaque personne, de Sami jusqu’à la personne `i`.' }, { id: 'b4', t: '        somme = somme + t[k]', dit: 'On ajoute ses billets.' }, { id: 'b6', t: '    return somme', dit: 'On rend le total.' },
+    { id: 'c1', t: 'def compte(n):', dit: 'Une fonction qui affiche, mais ne rend rien d’utile.' }, { id: 'c2', t: '    if n == 0:', dit: 'Le cas de base.' }, { id: 'c3', t: '        print("stop")', dit: 'On l’affiche une seule fois, tout au fond.' }, { id: 'c4', t: '        return', dit: 'On rend la main sans nouvel appel.' }, { id: 'c6', t: '    print(n)', dit: 'Affiché avant l’appel, donc pendant la descente.' }, { id: 'c7', t: '    compte(n - 1)', dit: 'On attend que tout cet appel soit terminé.' }, { id: 'c8', t: '    print(n)', dit: 'Affiché après l’appel, donc pendant la remontée.' },
+    { id: 'f1', t: 'def fact(n):', dit: 'Doit rendre n × (n - 1) × … × 1.' }, { id: 'f2', t: '    if n == 0:', dit: 'Le cas de base.' }, { id: 'f3', t: '        return 0', dit: 'La réponse donnée au fond.' }, { id: 'f3b', t: '        return 1', dit: 'Multiplier par 1 ne change rien : c’est la bonne valeur de départ.' }, { id: 'f5', t: '    return n * fact(n - 1)', dit: 'On demande la factorielle du nombre d’avant, puis on multiplie par `n`.' }, { id: 'f5p', t: '    return n + fact(n - 1)', dit: 'On ajoute au lieu de multiplier.' }, { id: 'f5n', t: '    return n * fact(n)', dit: 'On repose la même question.' } ],
+};
+/* Java : les mêmes instructions que C, avec sa façon de déclarer et d'afficher. */
+CODE.java = CODE.c.filter(l => !['inc', 'v1', 'r0'].includes(l.id)).map(l => {
+  const chg = { sig: 'static int total(int[] t, int i) {', main: 'public static void main(String[] args) {', d1: 'static int doubler(int x) {', b1: 'static int totalBoucle(int[] t, int i) {', c1: 'static void compte(int n) {', f1: 'static int fact(int n) {', tab: '    int[] billets = {2, 1, 3, 2};' };
+  const t = (chg[l.id] || l.t).replace(/printf\("%d\\n", (.*)\);/, 'System.out.println($1);').replace('printf("stop\\n")', 'System.out.println("stop")');
+  return { ...l, t: t ? '    ' + t : '' };
+});
+CODE.java.unshift({ id: 'cls', t: 'public class Cinema {', dit: 'En Java, tout le code se range dans une classe. Son nom est aussi celui du fichier.' });
+CODE.java.push({ id: 'fcls', t: '}', dit: '' });
+
+const PROG = { c: ['inc', 'v1', 'sig', 'si', 'ret0', 'fsi', 'app', 'ret', 'fsig', 'v2', 'main', 'tab', 'aff', 'r0', 'fmain'], py: ['sig', 'si', 'ret0', 'app', 'ret', 'v1', 'tab', 'aff'], java: ['cls', 'sig', 'si', 'ret0', 'fsi', 'app', 'ret', 'fsig', 'v2', 'main', 'tab', 'aff', 'fmain', 'fcls'] };
+/* garder seulement les lignes qui existent dans ce langage (les accolades n'existent pas en Python) */
+const li = (L, s) => s.split(' ').filter(i => CODE[L].some(l => l.id === i));
+const txt = (L, s) => li(L, s).map(i => CODE[L].find(l => l.id === i).t).join('\n') + '\n';
+const F0 = 'sig si0 retp fsi app ret fsig', F1 = 'sig si ret0 fsi app ret fsig', FI = 'sig si0 retp fsi appi ret fsig';
+const PANNE = { c: 'Segmentation fault', py: 'RecursionError: maximum recursion depth exceeded', java: 'Exception in thread "main" java.lang.StackOverflowError' };
+const MSG = { c: undefined, py: 'RecursionError', java: 'StackOverflowError' };
+const PUIS = L => ({ c: ['int puissance(int x, int n) {', '    if (n == {0}) {', '        return {1};', '    }', '    return x * puissance(x, {2});', '}'], py: ['def puissance(x, n):', '    if n == {0}:', '        return {1}', '    return x * puissance(x, {2})'], java: ['static int puissance(int x, int n) {', '    if (n == {0}) {', '        return {1};', '    }', '    return x * puissance(x, {2});', '}'] }[L]);
+const remplir = (L, v) => PUIS(L).map(t => t.replace(/\{(\d)\}/g, (_, k) => v[k])).join('\n') + '\n';
+const CHIF = L => ({ c: ['int somme(int n) {', '    if (n < 10) {', '        return n;', '    }', '    int reste = somme(n / 10);', '    return reste + n % 10;', '}'], py: ['def somme(n):', '    if n < 10:', '        return n', '    reste = somme(n // 10)', '    return reste + n % 10'], java: ['    static int somme(int n) {', '        if (n < 10) {', '            return n;', '        }', '        int reste = somme(n / 10);', '        return reste + n % 10;', '    }'] }[L]);
+
+/* ---------- les preuves : de vrais programmes ---------- */
+function monter(L, nom, fonctions, corps) { /* corps : expressions à afficher, ou instructions déjà écrites après '!' */
+  const ins = corps.map(x => x[0] === '!' ? x.slice(1) + (L === 'py' ? '' : ';') : { c: `printf("%d\\n", ${x});`, py: `print(${x})`, java: `System.out.println(${x});` }[L]);
+  if (L === 'py') return fonctions + '\n' + ins.join('\n') + '\n';
+  if (L === 'c') return '#include <stdio.h>\n' + fonctions + 'int main(void) {\n' + ins.join('\n') + '\nreturn 0;\n}\n';
+  return `public class ${nom} {\n` + fonctions + 'public static void main(String[] args) {\n' + ins.join('\n') + '\n}\n}\n';
+}
+const TAB = (L, v) => ({ c: `!int t[] = {${v}}`, py: `!t = [${v}]`, java: `!int[] t = {${v}}` }[L]);
+function trace(L) { /* la même fonction, qui raconte chaque instruction exécutée */
+  const p = (f, ...a) => ({ c: `printf("${f}\\n"${a.map(x => ', ' + x).join('')});`, py: `print("${f}" % (${a.join(', ')},))`, java: `System.out.println(String.format("${f}", ${a.join(', ')}));` }[L]);
+  if (L === 'py') return ['def total(t, i):', '    ' + p('i=%d avant=?', 'i'), '    if i < 0:', '        ' + p('i=%d rend %d', 'i', 0), '        return 0', '    ' + p('i=%d avant=?', 'i - 1'), '    avant = total(t, i - 1)', '    ' + p('i=%d avant=%d', 'i', 'avant'), '    ' + p('i=%d rend %d', 'i', 'avant + t[i]'), '    return avant + t[i]', ''].join('\n');
+  return [L === 'c' ? 'int total(int t[], int i) {' : 'static int total(int[] t, int i) {', p('i=%d avant=?', 'i'), 'if (i < 0) {', p('i=%d rend %d', 'i', '0'), 'return 0;', '}', p('i=%d avant=?', 'i - 1'), 'int avant = total(t, i - 1);', p('i=%d avant=%d', 'i', 'avant'), p('i=%d rend %d', 'i', 'avant + t[i]'), 'return avant + t[i];', '}', ''].join('\n');
+}
+function preuves(L) {
+  let n = 0; const T = (nom, ecran, fon, corps, o) => { const N = 'Essai' + ++n; return { nom, ecran, fichier: N + '.' + { c: 'c', py: 'py', java: 'java' }[L], source: monter(L, N, fon, corps), ...o }; }, casse = { fin: 'plante', message: MSG[L] };
+  const V = '2, 1, 3, 2', mille = { c: '!int t[1000]; for (int k = 0; k < 1000; k++) t[k] = 1', py: '!t = [1] * 1000', java: '!int[] t = new int[1000]; for (int k = 0; k < 1000; k++) t[k] = 1' }[L], b = { c: 'total_boucle', py: 'total_boucle', java: 'totalBoucle' }[L];
+  return [
+    T('doubler', 'prerequis', txt(L, 'd1 d2 d3'), ['doubler(4) + 1'], { sortie: '9' }),
+    T('version 1, chaque personne', ['ecrire', 'pile'], txt(L, F0), [TAB(L, V), 'total(t, 0)', 'total(t, 1)', 'total(t, 2)', 'total(t, 3)'], { sortie: '2\n3\n6\n8' }),
+    T('même question reposée', 'oubli', txt(L, FI), [TAB(L, V), 'total(t, 3)'], casse),
+    T('file vide, version 1', 'casse', txt(L, F0), [TAB(L, V), 'total(t, -1)'], casse),
+    T('file vide, version 2', 'casse', txt(L, F1), [TAB(L, V), 'total(t, -1)', 'total(t, 0)', 'total(t, 3)'], { sortie: '0\n2\n8' }),
+    T('déroulé', 'pas', trace(L), [TAB(L, '4, 3'), '!total(t, 1)'], { suit: e => { const a = e.ap[e.ap.length - 1]; return a.rend !== undefined ? `i=${a.vars.i} rend ${a.rend}` : `i=${a.vars.i} avant=${a.vars.avant ?? '?'}`; }, tete: 1 }),
+    T('boucle et récursion', 'boucle', txt(L, F1) + txt(L, 'b1 b2 b3 b4 b5 b6 b7'), [TAB(L, V), 'total(t, 3)', b + '(t, 3)', b + '(t, -1)'], { sortie: '8\n8\n0' }),
+    T('mille personnes', 'cout', txt(L, F1), [mille, 'total(t, 999)'], L === 'py' ? casse : { sortie: '1000' }),
+    T('compte', 'suivre', txt(L, 'c1 c2 c3 c4 c5 c6 c7 c8 c9'), ['!compte(2)'], { sortie: '2\n1\nstop\n1\n2' }),
+    T('fact fautive', 'reparer', txt(L, 'f1 f2 f3 f4 f5 f6'), ['fact(3)', 'fact(4)'], { sortie: '0\n0' }),
+    T('fact avec 1', 'reparer', txt(L, 'f1 f2 f3b f4 f5 f6'), ['fact(3)', 'fact(4)', 'fact(0)'], { sortie: '6\n24\n1' }),
+    T('fact avec +', 'reparer', txt(L, 'f1 f2 f3 f4 f5p f6'), ['fact(3)', 'fact(4)'], { sortie: '6\n10' }),
+    T('fact sans avancer', 'reparer', txt(L, 'f1 f2 f3 f4 f5n f6'), ['fact(3)'], casse),
+    T('puissance juste', 'completer', remplir(L, ['0', '1', 'n - 1']), ['puissance(2, 3)', 'puissance(5, 0)'], { sortie: '8\n1' }),
+    T('puissance, base 1 et x', 'completer', remplir(L, ['1', 'x', 'n - 1']), ['puissance(2, 3)'], { sortie: '8' }),
+    T('puissance, base 1 et x, exposant 0', 'completer', remplir(L, ['1', 'x', 'n - 1']), ['puissance(5, 0)'], casse),
+  ];
+}
+
+const COURS = {
+  id: 'recursivite-cinema',
+  titre: 'La récursivité',
+  question: 'Au bout d’une file de cinéma, comment savoir s’il restera un billet pour toi, sans quitter ta place ?',
+  promesse: 'À la fin, tu sauras écrire une fonction qui s’appelle elle-même, dire ce qui se passe en mémoire et trouver pourquoi elle plante.',
+  duree: '1 h 15',
+  langages: { c: 'C', py: 'Python', java: 'Java' },
+  depart: { f: { q: [3] } },
+  dessiner: dessinCours,
+  code: CODE, programme: PROG,
+  lancer: { c: { fichier: 'cinema.c', commande: 'gcc -Wall -Wextra cinema.c -o cinema\n./cinema', sortie: '8' }, py: { fichier: 'cinema.py', commande: 'python3 cinema.py\n(sous Windows : py cinema.py)', sortie: '8' }, java: { fichier: 'Cinema.java', commande: 'javac Cinema.java\njava Cinema', sortie: '8' } },
+  tests: { c: preuves('c'), py: preuves('py'), java: preuves('java') },
+  attendu: L => ({
+    hugo: 'Il demande d’abord à Inès', envers: 'Personne n’obtient de réponse', basedossier: 'Un dossier sans sous-dossier',
+    prerequis: '9', combien: 'Quatre, un par appel', remonte: '3',
+    etapes: ['base', 'demander', 'ajouter', 'repondre'], oubli: 'Elle repose la même question jusqu’à une erreur',
+    pas: ['Non', '0', 'La ligne qui rend 0', '0', '4', '7'], boucle: 'Le nombre de `i` gardés en même temps',
+    suivre: ['1', 'stop', '1', 'compte(2)', '2'], reparer: 'Rendre 1 au lieu de 0 dans le cas de base', completer: [0, 0, 0],
+    convient: 'Afficher les nombres de 1 à 10', cout: 'Environ 1 000, un par personne' }),
+  sources: [
+    { t: 'F. Hivert, Récursivité (cours de L3, LRI)', lien: 'https://www.lri.fr/~hivert/COURS/CFA-L3/02-Recursivite.pdf', origine: 'source', pour: 'La définition, le cas d’arrêt, la pile d’exécution et ce qu’elle contient.' },
+    { t: 'EPFL, notes de cours sur la récursivité (semaine 6)', lien: 'https://moodle.epfl.ch/pluginfile.php/3493746/mod_resource/content/0/notes-semaine-6.pdf', origine: 'source', pour: 'La condition pour que les appels se terminent, et la comparaison avec les boucles.' },
+    { t: 'Documentation Python, module sys', lien: 'https://docs.python.org/3/library/sys.html#sys.setrecursionlimit', origine: 'source', pour: 'La limite du nombre d’appels en attente et sa raison.' },
+    { t: 'Oracle, The Java Virtual Machine Specification 21, chapitre 2', lien: 'https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html', origine: 'source', pour: 'Ce qui est créé à chaque appel, et l’erreur quand la pile est trop petite.' },
+    { t: 'La file de cinéma et les dossiers', origine: 'complement', pour: 'Exemples inventés pour ce cours. Les programmes ont été lancés avant publication.' } ],
+  competences: [
+    { nom: 'Trouver le cas de base et la question plus petite', scenes: ['envers', 'basedossier', 'etapes'], revoir: 'meme' },
+    { nom: 'Dire quels appels attendent en mémoire', scenes: ['combien', 'remonte', 'cout'], revoir: 'pile' },
+    { nom: 'Prévoir ce que fait une fonction récursive', scenes: ['pas', 'suivre'], revoir: 'pas' },
+    { nom: 'Trouver l’erreur d’une fonction récursive', scenes: ['oubli', 'reparer'], revoir: 'casse' },
+    { nom: 'Écrire une fonction récursive', scenes: ['completer', 'chiffres'], revoir: 'ecrire' },
+    { nom: 'Choisir entre récursivité et boucle', scenes: ['boucle', 'convient'], revoir: 'comparer' } ],
+  pieges: [
+    ['Oublier le cas de base', 'Les appels s’ajoutent jusqu’à l’erreur.', 'Commencer par écrire le plus petit cas.'],
+    ['Rappeler la fonction avec la même valeur', 'La question ne diminue jamais : même erreur.', 'Vérifier que la valeur transmise se rapproche du cas de base.'],
+    ['Rendre la mauvaise valeur au fond', 'Tout le résultat est faux, sans aucun message.', 'Calculer le plus petit cas à la main.'],
+    ['Croire que tous les appels partagent `i`', 'On prévoit mal la remontée.', 'Dessiner un cadre par appel, avec son propre `i`.'] ],
+  retenir: ['Une fonction récursive s’appelle elle-même, sur un problème plus petit.', 'Le cas de base répond sans nouvel appel. Sans lui, rien ne s’arrête.', 'Chaque appel garde ses propres variables et attend la réponse du suivant.', 'Les réponses remontent dans l’ordre inverse des appels.', 'Pour une simple suite de valeurs, une boucle suffit. Pour des choses emboîtées, la récursivité est naturelle.'],
+  reponse: 'Tu poses la question à la personne devant toi. Elle fait pareil, jusqu’à la première, qui répond tout de suite. Chacun ajoute ses billets et répond derrière lui : tu apprends que 8 billets seront vendus. S’il y en a au moins 8 au guichet, tu auras les tiens.',
+
+  parties: (L) => [
+    { nom: 'Découvrir', duree: '8 min', objectif: 'Trouver le total d’une file sans la voir en entier.', scenes: [
+      { id: 'avis', type: 'question', prediction: true, titre: 'Ton idée de départ', q: 'Tu veux savoir combien de billets seront vendus, les tiens compris. Tu restes à ta place et tu ne peux parler qu’à la personne juste devant. Que fais-tu ?', etat: { f: {} },
+        choix: [{ t: 'Je lui demande combien elle en veut, elle' }, { t: 'Je lui demande le total jusqu’à elle' }, { t: 'C’est impossible sans quitter ma place' }], apres: 'Ce qui marche : demander le total jusqu’à elle. C’est ta propre question, avec une personne de moins.' },
+      { id: 'jouer', type: 'manip', titre: 'Fais circuler la question', consigne: 'Touche une personne pour la faire parler : elle demande devant elle, ou elle répond. Commence par toi. C’est gagné quand tu connais le total.', depart: { f: { q: [], r: {} } },
+        agir: (e, g) => {
+          const k = +g[1], q = e.f.q, r = e.f.r, nom = GENS[k][0], dev = k && GENS[k - 1][0], S2 = (q2, r2, dit, o) => ({ etat: { f: { q: q2, r: r2, a: k } }, dit, ...o }), rate = dit => ({ etat: { f: { q, r, a: k } }, dit, rate: true });
+          if (r[k] !== undefined) return rate(`${nom} a déjà répondu ${r[k]}. C’est à la personne derrière d’utiliser cette réponse.`);
+          if (q.includes(k)) { if (r[k - 1] === undefined) return rate(k === 3 ? `Tu attends la réponse de ${dev}. Sans elle, tu ne connais que tes billets.` : `${nom} attend la réponse de ${dev}. Sans elle, impossible de donner le total.`);
+            const v = r[k - 1] + GENS[k][1], fin = k === 3; return S2(q.filter(x => x !== k), { ...r, [k]: v }, fin ? `${dev} t’a dit ${r[k - 1]}. Avec tes ${GENS[k][1]} billets : ${v}. Tu as le total sans avoir bougé.` : `${dev} a dit ${r[k - 1]}. ${nom} ajoute ${GENS[k][1]} et répond ${v}.`, { fini: fin }); }
+          if (k < 3 && !q.includes(k + 1)) return rate(`Personne n’a encore posé de question à ${nom}. La question part de toi.`);
+          if (k === 0) return S2(q, { ...r, 0: 2 }, 'Personne devant Sami. Sa réponse est donc immédiate : 2.');
+          return S2([...q, k], r, k === 3 ? 'Tu demandes à Hugo : « Combien de billets jusqu’à toi ? » Maintenant, tu attends.' : `${nom} ne sait pas encore. ${nom} pose la même question à ${dev}, et attend.`); },
+        solution: ['p3', 'p2', 'p1', 'p0', 'p1', 'p2', 'p3'], erreurs: [['p1'], ['p3', 'p3'], ['p3', 'p2', 'p1', 'p0', 'p2']],
+        bloque: ['Qui vient de recevoir une question, ou une réponse ?', 'La question avance jusqu’au guichet, puis les réponses reviennent vers toi.', 'Toi, Hugo, Inès, Sami. Puis Inès, Hugo et toi.'] },
+      { id: 'hugo', type: 'question', titre: 'Et si Hugo répondait trop vite ?', q: 'Tu viens de demander le total à Hugo. Que doit-il faire en premier ?', etat: { f: { q: [3], a: 2 } }, choix: [
+          { t: 'Il répond 3 tout de suite', dit: '3, ce sont seulement ses billets. Ceux d’Inès et de Sami manqueraient dans ton total.', etat: { f: { r: { 2: 3 }, a: 2 } } },
+          { t: 'Il demande d’abord à Inès', ok: 1, dit: 'Il lui manque une information, et seule la personne devant lui peut l’obtenir.', etat: { f: { q: [3, 2], a: 1 } } },
+          { t: 'Il te demande combien tu en veux', dit: 'Tes billets, tu les connais déjà. Ce qui manque se trouve devant lui, pas derrière.', etat: { f: { q: [3], a: 3 } } }],
+        pourquoi: { q: 'Quelle question pose-t-il exactement à Inès ?', choix: [
+          { t: '« Combien de billets jusqu’à toi ? »', ok: 1, dit: 'La même que la tienne. Retiens-le : tout le cours est là.' },
+          { t: '« Combien de billets veux-tu ? »', dit: 'Inès répondrait 1, et les billets de Sami seraient oubliés.' },
+          { t: '« Quelle est ta place dans la file ? »', dit: 'Une place ne dit pas combien de billets sont demandés.' }] },
+        bloque: ['Que sait Hugo tout seul ?', 'Il connaît ses 3 billets. Il lui manque ceux des personnes devant.', 'Il demande à Inès le total jusqu’à elle.'] } ] },
+
+    { nom: 'Comprendre', duree: '10 min', objectif: 'Reconnaître les deux ingrédients de la récursivité.', scenes: [
+      { id: 'meme', type: 'demo', titre: 'Une seule question, posée plusieurs fois', temps: [
+        { dit: 'Tu demandes à Hugo : « Combien de billets jusqu’à toi ? » Il y a trois personnes à compter, de Sami à Hugo.', etat: { f: { q: [3], a: 2 } } },
+        { dit: 'Hugo ne sait pas. Il pose la même question à Inès. Mais cette fois, il n’y a plus que deux personnes à compter.', etat: { f: { q: [3, 2], a: 1 } }, autrement: 'Mets un cache sur la fin de la file. Pour Inès, la file s’arrête à elle. C’est une file plus courte, avec la même question.' },
+        { dit: 'Même question, file plus courte. Inès demande à Sami, et il ne reste qu’une personne à compter. La question rétrécit à chaque fois.', etat: { f: { q: [3, 2, 1], a: 0 } } },
+        { dit: 'Sami n’a personne devant lui. Sa réponse est 2, sans rien demander. C’est grâce à lui que la question arrête d’avancer.', etat: { f: { q: [3, 2, 1], r: { 0: 2 }, a: 0 } }, predire: { q: 'La question arrive à Sami. Que se passe-t-il ?', choix: [{ t: 'Il répond tout de suite', ok: 1 }, { t: 'Il demande au guichet' }, { t: 'Il te renvoie la question' }] } },
+        { dit: 'Maintenant, les réponses reviennent. Inès ajoute son billet : 2 + 1 = 3.', etat: { f: { q: [3, 2], r: { 0: 2, 1: 3 }, a: 1 } } },
+        { dit: 'Hugo ajoute ses trois billets : 3 + 3 = 6. Il a attendu tout ce temps, sans oublier ce qu’il voulait.', etat: { f: { q: [3], r: { 0: 2, 1: 3, 2: 6 }, a: 2 } } },
+        { dit: 'Tu ajoutes tes deux billets : 6 + 2 = 8. Résoudre un problème en reposant la même question sur un problème plus petit, ça s’appelle la **récursivité**.', etat: { f: { r: { 0: 2, 1: 3, 2: 6, 3: 8 }, a: 3 } } },
+        { dit: 'Et la situation de Sami, où l’on répond sans rien demander, a un nom aussi : le **cas de base**. On dit parfois cas d’arrêt.', etat: { f: { r: { 0: 2 }, a: 0 } } } ] },
+      { id: 'envers', type: 'question', titre: 'Une question qui n’avance pas', q: 'Au lieu de demander à Inès, Hugo te renvoie la question. Toi, tu demandes toujours à Hugo. Que se passe-t-il ?', etat: { f: { q: [3], a: 2 } }, choix: [
+          { t: 'La réponse arrive, mais plus tard', dit: 'Pour répondre, il faudrait que quelqu’un sache quelque chose sans demander. Ni toi ni Hugo n’êtes dans ce cas.', etats: [{ f: { q: [3], a: 2 } }, { f: { q: [3, 2], a: 3 } }, { f: { q: [3, 2], a: 2 } }, { f: { q: [3, 2], a: 3 } }] },
+          { t: 'Personne n’obtient de réponse', ok: 1, dit: 'Il existe bien un cas de base, Sami. Mais la question ne se rapproche plus de lui, donc elle ne l’atteint jamais.' , etat: { f: { q: [3, 2], a: 2 } } },
+          { t: 'Sami finit par répondre', dit: 'Sami répond seulement si la question arrive jusqu’à lui. Ici, elle tourne entre Hugo et toi.', etat: { f: { q: [3, 2], a: 0 } } }],
+        bloque: ['À qui la question est-elle posée, à chaque tour ?', 'Suis-la : toi, Hugo, toi, Hugo…', 'Elle n’arrive jamais à Sami, donc personne ne répond.'] },
+      { id: 'definition', type: 'cours', titre: 'La récursivité, précisément', blocs: [
+        { titre: 'L’intuition', texte: ['On ne résout pas le problème d’un coup. On suppose que quelqu’un sait résoudre le même problème, un peu plus petit. On prend sa réponse, et on la complète.'] },
+        { titre: 'Le raisonnement', texte: ['Pour que cela marche, il faut deux ingrédients. D’abord, un cas si petit que l’on connaît la réponse sans rien demander : c’est le cas de base. Ensuite, une façon de passer du problème à un problème plus proche de ce cas.', 'S’il manque le cas de base, personne ne répond en premier. S’il existe mais que l’on ne s’en rapproche pas, on ne l’atteint jamais. Tu viens de le voir avec Hugo.'] },
+        { titre: 'La définition exacte', def: true, source: 0, texte: 'En programmation, une fonction est récursive quand elle contient un appel à elle-même. Il faut toujours prévoir au moins un cas d’arrêt, dans lequel elle ne s’appelle pas.' },
+        { titre: 'La condition pour que ça se termine', def: true, source: 1, texte: 'Chaque suite d’appels doit finir par arriver à un cas de base. C’est pourquoi au moins une valeur transmise change à chaque appel, dans la bonne direction.' },
+        { titre: 'Ce que la définition ne dit pas', texte: ['Récursif ne veut pas dire rapide, ni meilleur qu’une boucle. C’est une façon de découper un problème. On comparera les deux à la fin de la partie Coder.'] } ] },
+      { id: 'dossiers', type: 'demo', titre: 'Même règle, autre décor', genre: 'Un vrai usage', temps: [
+        { dit: 'Quittons le cinéma. Ton ordinateur doit afficher la taille du dossier Vacances. Il contient un fichier de 2 Mo et deux dossiers dont on ignore la taille.', etat: { d: { a: 'Vacances' } } },
+        { dit: 'Pour connaître Vacances, il faut connaître Photos. C’est la même question, sur un dossier plus petit. Vacances attend.', etat: { d: { a: 'Photos', w: ['Vacances'] } }, predire: { q: 'De quoi a-t-on besoin pour connaître la taille de Vacances ?', choix: [{ t: 'De la taille de chaque dossier à l’intérieur', ok: 1 }, { t: 'Seulement de la taille de `plan.pdf`' }, { t: 'Du nombre de fichiers' }] } },
+        { dit: 'Photos ne contient que des fichiers : 4 + 3 = 7 Mo. On répond sans interroger d’autre dossier.', etat: { d: { v: { Photos: 7 }, w: ['Vacances'] } } },
+        { dit: 'Vacances attend encore une réponse, celle de Vidéos. Là aussi, un seul fichier : 9 Mo.', etat: { d: { v: { Photos: 7, 'Vidéos': 9 }, w: ['Vacances'] } } },
+        { dit: 'Vacances peut enfin répondre : 2 + 7 + 9 = 18 Mo. Une seule différence avec la file : ici, on pose la question une fois par sous-dossier.', etat: { d: { v: { Photos: 7, 'Vidéos': 9, Vacances: 18 } } }, autrement: 'Dans la file, chacun a une seule personne devant lui. Un dossier peut en contenir plusieurs : il les interroge l’un après l’autre, puis il additionne.' } ] },
+      { id: 'basedossier', type: 'question', titre: 'Retrouve le cas de base', q: 'Dans l’exemple des dossiers, qui joue le rôle de Sami ?', etat: { d: {} }, choix: [
+          { t: 'Le dossier Vacances', dit: 'Vacances est le point de départ, comme toi au bout de la file. Il doit attendre deux réponses.', etat: { d: { a: 'Vacances' } } },
+          { t: 'Un dossier sans sous-dossier', ok: 1, dit: 'Il additionne ses fichiers et répond sans interroger d’autre dossier. Ici, il y en a deux : Photos et Vidéos.', etat: { d: { v: { Photos: 7, 'Vidéos': 9 } } } },
+          { t: 'Le fichier le plus léger', dit: 'La taille d’un fichier est écrite d’avance. Ce qui compte, c’est la question posée à un dossier, et le moment où elle s’arrête.', etat: { d: {} } }],
+        bloque: ['Que fait Sami de différent des autres ?', 'Il répond sans poser de question. Quel dossier peut faire pareil ?', 'Un dossier qui ne contient aucun autre dossier.'] } ] },
+
+    { nom: 'La mémoire', duree: '12 min', objectif: 'Dire quels appels attendent, et avec quelles valeurs.', scenes: [
+      { id: 'prerequis', type: 'question', siFaux: 'appel', titre: 'Vérifions un point utile', q: 'Une fonction ordinaire, sans récursivité. Que s’affiche-t-il ?', code: { lignes: li(L, L === 'py' ? 'd1 d2 d3 d5 d6' : 'd1 d2 d3 main d5 d6 r0 fmain') }, choix: [
+          { t: '8', dit: '8 est ce que rend `doubler(4)`. Mais le programme n’est pas fini : il reprend et ajoute 1.' },
+          { t: '9', ok: 1, dit: '`doubler(4)` rend 8. Le programme reprend là où il attendait, range 8 dans `a`, puis affiche 8 + 1.' },
+          { t: '5', dit: 'Ce serait 4 + 1. La valeur 4 est donnée à `doubler`, mais `a` reçoit ce que la fonction rend.' }] },
+      { id: 'rappelappel', type: 'demo', rappel: 'appel', titre: 'Appeler, attendre, reprendre', temps: [
+        { dit: 'Le programme principal s’exécute. Il a besoin du double de 4, donc il appelle `doubler`.', etat: { ap: [{ nom: 'programme', vars: { a: '?' }, actif: 1 }], max: 2 }, code: { lignes: li(L, L === 'py' ? 'd1 d2 d3 d5 d6' : 'd1 d2 d3 main d5 d6 r0 fmain'), actif: 'd5' } },
+        { dit: 'Il s’arrête à cette ligne et attend. `doubler` travaille avec sa propre variable `x`, qui vaut 4.', etat: { ap: [{ nom: 'programme', vars: { a: '?' } }, { nom: 'doubler(4)', vars: { x: 4 }, actif: 1 }], max: 2 }, code: { lignes: li(L, L === 'py' ? 'd1 d2 d3 d5 d6' : 'd1 d2 d3 main d5 d6 r0 fmain'), actif: 'd1' } },
+        { dit: '`doubler` rend 8. Sa variable `x` ne sert plus.', etat: { ap: [{ nom: 'programme', vars: { a: '?' } }, { nom: 'doubler(4)', vars: { x: 4 }, rend: 8 }], max: 2 }, code: { lignes: li(L, L === 'py' ? 'd1 d2 d3 d5 d6' : 'd1 d2 d3 main d5 d6 r0 fmain'), actif: 'd2' } },
+        { dit: 'Le programme reprend exactement où il attendait. Il range 8 dans `a`, puis il continue.', etat: { ap: [{ nom: 'programme', vars: { a: 8 }, actif: 1 }], max: 2 }, code: { lignes: li(L, L === 'py' ? 'd1 d2 d3 d5 d6' : 'd1 d2 d3 main d5 d6 r0 fmain'), actif: 'd5' } } ] },
+      { id: 'pile', type: 'demo', titre: 'Une personne, un appel', temps: [
+        { dit: 'Remplaçons les personnes par des appels de fonction. On donne un numéro à chacun, `i`, en partant du guichet : Sami est le 0, et toi le 3.', etat: { f: { num: 1 }, ap: [], max: 4 } },
+        { dit: 'Appelons la fonction `total`. `total(3)` veut dire : « Combien de billets jusqu’à la personne 3 ? » L’appel a une variable à lui, `i`, qui vaut 3.', etat: { f: { num: 1, a: 3 }, ap: [A(3, { actif: 1 })], max: 4 } },
+        { dit: 'Il lui faut le total des personnes devant. Il appelle donc `total(2)` et attend. La réponse ira dans une variable, `avant`. Pour l’instant, on n’a rien : `?`.', etat: { f: { num: 1, q: [3], a: 2 }, ap: [W(3), A(2, { actif: 1 })], max: 4 } },
+        { dit: '`total(2)` fait pareil, puis `total(1)`. Trois appels attendent, chacun avec son propre `i`. Aucun n’est terminé.', etat: { f: { num: 1, q: [3, 2, 1], a: 0 }, ap: [W(3), W(2), W(1), A(0, { actif: 1 })], max: 4 }, autrement: 'C’est la même fonction, mais pas la même feuille de brouillon. Chaque appel reçoit une feuille neuve, et y écrit son `i` à lui.' },
+        { dit: '`total(0)` est le cas de base : il rend 2 tout de suite. La réponse va à celui qui l’attendait, `total(1)`.', etat: { f: { num: 1, q: [3, 2, 1], r: { 0: 2 }, a: 0 }, ap: [W(3), W(2), W(1), A(0, { rend: 2 })], max: 4 }, predire: { q: 'Quel appel va se terminer en premier ?', choix: [{ t: '`total(0)`, le dernier appelé', ok: 1 }, { t: '`total(3)`, le premier appelé' }, { t: 'Les quatre en même temps' }] } },
+        { dit: 'L’appel terminé disparaît, avec ses variables. `total(1)` reprend : `avant` vaut 2, il ajoute 1 et rend 3.', etat: { f: { num: 1, q: [3, 2], r: { 1: 3 }, a: 1 }, ap: [W(3), W(2), A(1, { avant: 2, rend: 3 })], max: 4 } },
+        { dit: 'Même geste pour `total(2)` : 3 reçu, 3 ajoutés, 6 rendus.', etat: { f: { num: 1, q: [3], r: { 2: 6 }, a: 2 }, ap: [W(3), A(2, { avant: 3, rend: 6 })], max: 4 } },
+        { dit: 'Et `total(3)` rend 8. Le dernier appel ouvert est toujours le premier refermé. Cet empilement d’appels en attente s’appelle la **pile d’exécution**.', etat: { f: { num: 1, r: { 3: 8 }, a: 3 }, ap: [A(3, { avant: 6, rend: 8 })], max: 4 } } ] },
+      { id: 'combien', type: 'question', titre: 'Combien de `i` ?', q: 'On a lancé `total(3)`. En ce moment, `total(0)` travaille. Combien de variables `i` existent ?', etat: { f: { num: 1, q: [3, 2, 1], a: 0 } }, choix: [
+          { t: 'Une seule, qui vaut 0', dit: 'S’il n’y en avait qu’une, Hugo aurait oublié son numéro. Au retour, il ne saurait plus quels billets ajouter.', etat: { f: { num: 1, a: 0 } } },
+          { t: 'Quatre, un par appel', ok: 1, dit: 'Elles portent le même nom, mais chaque appel a la sienne : 3, 2, 1 et 0.', etat: { ap: [W(3), W(2), W(1), A(0, { actif: 1 })], max: 4 } },
+          { t: 'Aucune, les appels sont finis', dit: 'Trois appels attendent encore leur réponse et un travaille. Leurs variables sont toujours là.', etat: { ap: [W(3), W(2), W(1), A(0, { actif: 1 })], max: 4 } }],
+        pourquoi: { q: 'À quoi servira le `i` de Hugo, plus tard ?', choix: [
+          { t: 'À retrouver ses billets à ajouter', ok: 1, dit: 'Au retour, `total(2)` doit lire les billets de la personne 2. Son `i` n’a pas bougé.' },
+          { t: 'À rappeler Inès une seconde fois', dit: 'Chaque appel pose sa question une seule fois, puis il attend.' },
+          { t: 'À rien, on pourrait l’effacer', dit: 'Sans lui, on ne saurait plus de quelle personne ajouter les billets.' }] },
+        bloque: ['Quels appels ne sont pas encore terminés ?', 'Trois attendent, un travaille. Chacun a sa feuille de brouillon.', 'Quatre variables `i`, de valeurs 3, 2, 1 et 0.'] },
+      { id: 'image', type: 'cours', titre: 'De la file au programme', blocs: [
+        { titre: 'Ce que devient chaque élément', table: [['Dans la file', 'Dans le programme'], ['Une personne interrogée', 'Un appel de la fonction `total`'], ['Son numéro', 'La variable `i` de cet appel'], ['Les billets voulus', 'Un tableau (ou une liste) `t` : la personne `i` veut `t[i]` billets'], ['La réponse entendue', 'La variable `avant`'], ['Répondre à la personne derrière', 'L’instruction `return`'], ['Sami, qui n’a personne devant lui', 'Le cas de base']] },
+        { titre: 'Ce que garde l’ordinateur', def: true, source: 0, texte: 'La pile d’exécution est une zone de mémoire. Pour chaque appel en cours, on y range ses paramètres, ses variables et l’endroit où reprendre ensuite. Sa taille est limitée.' },
+        { titre: 'Ce que l’image montre mal', texte: ['Dans la file, les quatre personnes sont là dès le départ. Dans le programme, un appel n’existe pas avant d’être lancé, et il disparaît quand il rend sa réponse.', 'Dans la vie, Sami voit le guichet et s’arrête tout seul. Un programme, lui, ne s’arrête que si on a écrit le test.', L === 'java' ? 'Nos dessins mettent l’appel le plus ancien en haut et ne montrent que l’essentiel. En Java, chaque appel crée un cadre (en anglais, frame), détruit quand la méthode se termine.' : 'Nos dessins mettent l’appel le plus ancien en haut et ne montrent que l’essentiel. D’autres cours le mettent en bas : c’est la même chose.'] } ] },
+      { id: 'remonte', type: 'question', titre: 'Pendant la remontée', q: '`total(1)` vient de recevoir la réponse 2. Inès, la personne 1, veut 1 billet. Que rend `total(1)` ?', etat: { ap: [W(3), W(2), A(1, { avant: 2, actif: 1 })], max: 3 }, choix: [
+          { t: '2', dit: 'Ce serait répéter la réponse de Sami en oubliant le billet d’Inès.', etat: { ap: [W(3), W(2), A(1, { avant: 2, actif: 1 })], max: 3 } },
+          { t: '3', ok: 1, dit: 'La réponse reçue, 2, plus son propre billet, 1.', etat: { ap: [W(3), W(2), A(1, { avant: 2, rend: 3 })], max: 3 } },
+          { t: '8', dit: '8 est le total de toute la file. `total(1)` s’occupe seulement des personnes 0 et 1.', etat: { ap: [W(3), W(2), A(1, { avant: 2, actif: 1 })], max: 3 } }],
+        bloque: ['Que sait déjà cet appel ?', '`avant` vaut 2. Que reste-t-il à ajouter ?', '2 + 1 = 3.'] } ] },
+
+    { nom: 'Coder', duree: '20 min', objectif: 'Écrire la fonction ligne par ligne, puis l’exécuter à la main.', scenes: [
+      { id: 'etapes', type: 'ordre', titre: 'D’abord en français', consigne: 'Chaque personne suit la même règle. Remets-la dans l’ordre. Une étape est de trop.', lignes: { ajouter: 'Ajouter mes billets à la réponse reçue', base: 'Si je suis la première personne, répondre mon nombre de billets et m’arrêter là', piege: 'Interroger une par une toutes les personnes devant', repondre: 'Répondre à la personne derrière', demander: 'Demander le total à la personne juste devant' },
+        tester: s => { const p = x => s.indexOf(x);
+          if (p('piege') >= 0) return { dit: 'De ta place, tu ne parles qu’à la personne juste devant. C’est elle qui s’occupe du reste.' };
+          if (p('demander') < 0) return { dit: 'Personne ne demande rien : chacun ne connaîtrait que ses propres billets.' };
+          if (p('base') < 0) return { dit: 'Arrivée à Sami, la règle lui dit encore de demander devant. Mais il n’y a personne.' };
+          if (p('base') > p('demander')) return { dit: 'Sami demanderait devant lui avant de vérifier s’il y a quelqu’un. La vérification vient trop tard.' };
+          if (p('ajouter') < 0) return { dit: 'La réponse de Sami, 2, serait répétée jusqu’à toi sans que personne n’ajoute ses billets.' };
+          if (p('ajouter') < p('demander')) return { dit: 'On ne peut rien ajouter à une réponse que l’on n’a pas encore reçue.' };
+          if (p('repondre') < 0) return { dit: 'Le calcul est fait, mais la personne derrière attend toujours sa réponse.' };
+          if (p('repondre') < p('ajouter')) return { dit: 'Répondre avant d’avoir ajouté ses billets donnerait un total trop petit.' };
+          return { ok: 1, dit: 'On vérifie si on peut répondre tout de suite. Sinon : demander, ajouter, répondre. Le code sera la traduction de ces quatre lignes.' }; },
+        bloque: ['Que doit vérifier une personne avant de parler ?', 'S’il y a quelqu’un devant elle. Sinon, elle répond tout de suite.', 'Vérifier le cas de Sami, demander, ajouter, répondre.'], corrige: 'Le test vient en premier, car il décide s’il faut demander. Ensuite, on ne peut ajouter qu’après avoir reçu, et répondre qu’après avoir ajouté.' },
+      { id: 'ecrire', type: 'demo', titre: 'On écrit la fonction ensemble', temps: [
+        { dit: 'De quoi a besoin une personne pour répondre ? De son numéro, `i`, et des billets de chacun, `t`. Ce sont les deux informations que la fonction reçoit.', etat: { f: { num: 1, a: 3 }, ap: [A(3, { actif: 1 })], max: 2 }, code: { lignes: ['sig'], actif: 'sig' }, autrement: { c: '`int t[]` est un tableau de nombres entiers. Le premier `int` annonce que la fonction rendra un entier.', py: '`def` annonce une fonction. `t` sera une liste de nombres, `i` un numéro.', java: '`static` permet d’appeler la fonction sans créer d’objet. `int[] t` est un tableau d’entiers, et le premier `int` annonce le type de la réponse.' }[L] },
+        { dit: 'Commençons par le cas facile, celui de Sami. Comment le reconnaître ? C’est la personne numéro 0.', etat: { f: { num: 1, a: 0 }, ap: [A(0, { actif: 1 })], max: 2 }, code: { lignes: ['sig', 'si0'], actif: 'si0' } },
+        { dit: 'Sami répond son propre nombre de billets, rangé dans `t[0]`. `return` rend la réponse et termine l’appel : la suite ne sera pas lue.', etat: { f: { num: 1, r: { 0: 2 }, a: 0 }, ap: [A(0, { rend: 2 })], max: 2 }, code: { lignes: li(L, 'sig si0 retp fsi'), actif: 'retp' } },
+        { dit: 'Pour les autres, il faut demander devant. La personne devant `i` porte le numéro `i - 1`. On appelle donc la fonction qu’on est en train d’écrire, avec ce numéro.', etat: { f: { num: 1, q: [3], a: 2 }, ap: [W(3), A(2, { actif: 1 })], max: 2 }, code: { lignes: li(L, 'sig si0 retp fsi app'), actif: 'app' }, predire: { q: 'Tu es la personne `i`. À quel numéro poses-tu la question ?', choix: [{ t: '`i - 1`', ok: 1 }, { t: '`i`' }, { t: '`i + 1`' }] }, autrement: 'Appeler une fonction pas encore terminée semble bizarre. Mais quand le programme se lancera, elle sera entièrement écrite. Fais comme si elle marchait déjà pour les files plus courtes.' },
+        { dit: 'La réponse arrive : 6, rangée dans `avant`. Il reste à ajouter les billets de la personne `i`, donc `t[i]`, et à rendre le résultat.', etat: { f: { num: 1, r: { 3: 8 }, a: 3 }, ap: [A(3, { avant: 6, rend: 8 })], max: 2 }, code: { lignes: li(L, F0), actif: 'ret' } } ] },
+      { id: 'oubli', type: 'question', titre: 'Un petit oubli', q: 'Quelqu’un a écrit `total(t, i)` au lieu de `total(t, i - 1)`. Que fait `total(t, 3)` ?', etat: { ap: [A(3, { actif: 1 })], max: 4 }, code: { lignes: li(L, FI), actif: 'appi' }, choix: [
+          { t: 'Elle rend quand même 8', dit: 'Il faudrait atteindre la personne 0. Or le numéro reste 3 à chaque appel.', etat: { ap: [W(3), W(3), A(3, { actif: 1 })], max: 4 } },
+          { t: 'Elle repose la même question jusqu’à une erreur', ok: 1, dit: `Chaque appel en ouvre un autre, avec le même numéro 3. La pile a une taille limitée, et le programme finit par s’arrêter. Lancé en vrai, il a donné : \`${PANNE[L]}\`.`, etats: [{ ap: [A(3, { actif: 1 })], max: 4 }, { ap: [W(3), A(3, { actif: 1 })], max: 4 }, { ap: [W(3), W(3), A(3, { actif: 1 })], max: 4 }, { ap: [W(3), W(3), W(3), A(3, { note: 'et ainsi de suite' })], max: 4 }] },
+          { t: 'Elle rend 2, tes billets', dit: 'Pour rendre une valeur, il faut arriver à la dernière ligne. L’appel attend une réponse qui ne vient jamais.', etat: { ap: [W(3), W(3), A(3, { actif: 1 })], max: 4 } }],
+        bloque: ['Que vaut `i` dans le deuxième appel ?', 'Il vaut encore 3. Et dans le troisième ?', 'Toujours 3 : le cas de base n’est jamais atteint, les appels s’empilent jusqu’à l’erreur.'] },
+      { id: 'casse', type: 'demo', titre: 'Et si la file est vide ?', temps: [
+        { dit: 'Notre fonction marche pour la personne 0 et pour les suivantes. Testons un cas plus petit encore : une file vide. La dernière personne serait la numéro -1.', etat: { ap: [A(-1, { actif: 1 })], max: 4 }, code: { lignes: li(L, F0), actif: 'sig' }, autrement: 'Avec quatre personnes, la dernière porte le numéro 3. Avec une seule, le numéro 0. Avec aucune, on continue la série : -1.' },
+        { dit: 'Est-ce que -1 vaut 0 ? Non. On demande donc à la personne -2, puis -3. On s’éloigne de 0 au lieu de s’en approcher.', etat: { ap: [W(-1), W(-2), W(-3), A(-4, { note: 'et ainsi de suite' })], max: 4 }, code: { lignes: li(L, F0), actif: ['si0', 'app'] }, predire: { q: 'Que va faire `total(t, -1)` ?', choix: [{ t: 'Rendre 0, puisqu’il n’y a personne' }, { t: 'Descendre sans jamais rencontrer 0', ok: 1 }, { t: 'Rendre les billets de Sami' }] } },
+        { dit: { c: 'La pile déborde. Sur la machine où ce cours a été testé, le système arrête le programme avec `Segmentation fault`. En C, rien ne garantit ce message : le comportement peut changer ailleurs.', py: 'Python compte les appels en attente et refuse d’aller trop loin. Il arrête le programme avec `RecursionError: maximum recursion depth exceeded`.', java: 'La pile est pleine. Java arrête le programme avec `java.lang.StackOverflowError`. En français : débordement de pile.' }[L] },
+        { dit: 'Cherchons mieux. S’il n’y a personne, combien de billets ? Zéro. Le plus petit cas n’est donc pas une file d’une personne, c’est une file de zéro personne.', etat: { ap: [A(-1, { rend: 0 })], max: 4 }, code: { lignes: li(L, 'sig si ret0 fsi'), actif: ['si', 'ret0'] } },
+        { dit: 'Sami devient alors une personne comme les autres : il reçoit 0, ajoute 2 et rend 2. La file vide marche, et le reste de la fonction n’a pas changé.', etat: { ap: [A(0, { avant: 0, rend: 2 })], max: 4 }, code: { lignes: li(L, F1), actif: ['app', 'ret'] } } ] },
+      { id: 'pas', type: 'pas', titre: 'À toi d’être l’ordinateur', consigne: 'Nouvelle file, deux personnes seulement : 4 billets, puis 3. On a lancé `total(t, 1)`. La ligne marquée va s’exécuter : prévois ce qui change.', depart: { tab: [4, 3], ap: [A(1, { actif: 1 })] }, lignes: li(L, F1), etapes: [
+          { actif: 'si', q: 'Le test `i < 0` est-il vrai ?', choix: [{ t: 'Oui' }, { t: 'Non', ok: 1 }], etat: { tab: [4, 3], ap: [A(1, { actif: 1 })] }, dit: '1 n’est pas plus petit que 0. On saute la ligne qui rend 0.' },
+          { actif: 'app', q: 'Un nouvel appel s’ouvre. Que vaut `i` dans ce nouvel appel ?', r: '0', etat: { tab: [4, 3], ap: [W(1), A(0, { actif: 1 })] }, dit: '`i - 1` vaut 0. Le premier appel garde son `i` à lui, qui vaut toujours 1, et il attend.' },
+          { actif: 'si', etat: { tab: [4, 3], ap: [W(1), A(0, { actif: 1 })] }, dit: 'On relit la fonction depuis le début, pour le nouvel appel. 0 n’est pas plus petit que 0 : on continue.' },
+          { actif: 'app', etat: { tab: [4, 3], ap: [W(1), W(0), A(-1, { actif: 1 })] }, dit: 'Troisième appel, avec `i` égal à -1. Deux appels attendent.' },
+          { actif: 'si', q: 'Quelle ligne vient juste après ce test ?', choix: [{ t: 'La ligne qui rend 0', ok: 1 }, { t: 'La ligne qui appelle `total`' }], etat: { tab: [4, 3], ap: [W(1), W(0), A(-1, { actif: 1 })] }, dit: '-1 est plus petit que 0. Le test est vrai : on est au cas de base.' },
+          { actif: 'ret0', etat: { tab: [4, 3], ap: [W(1), W(0), A(-1, { rend: 0 })] }, dit: 'Cet appel rend 0 et se termine. Aucun autre appel n’est ouvert : la remontée commence.' },
+          { actif: 'app', q: 'On revient dans `total(0)`, qui attendait. Que vaut `avant` ?', r: '0', etat: { tab: [4, 3], ap: [W(1), A(0, { avant: 0, actif: 1 })] }, dit: 'La réponse 0 est rangée dans `avant`. La ligne commencée tout à l’heure est enfin terminée.' },
+          { actif: 'ret', q: 'Que rend `total(0)` ?', r: '4', etat: { tab: [4, 3], ap: [W(1), A(0, { avant: 0, rend: 4 })] }, dit: '`avant + t[0]`, donc 0 + 4.' },
+          { actif: 'app', etat: { tab: [4, 3], ap: [A(1, { avant: 4, actif: 1 })] }, dit: 'Le premier appel reprend à son tour. Son `avant` reçoit 4, et son `i` vaut toujours 1.' },
+          { actif: 'ret', q: 'Que rend `total(1)` ?', r: '7', etat: { tab: [4, 3], ap: [A(1, { avant: 4, rend: 7 })] }, dit: '`avant + t[1]`, donc 4 + 3 = 7. Tous les appels sont terminés.' } ],
+        bloque: ['Quel appel est en train de travailler ?', 'Regarde le dernier cadre : c’est son `i` à lui qui compte, pas celui des autres.', 'Descente : `i` vaut 1, puis 0, puis -1. Remontée : 0, puis 4, puis 7.'] },
+      { id: 'programme', type: 'programme', titre: 'Le programme entier', dit: 'Tu connais déjà toutes les lignes de la fonction. Autour, il y a seulement la file et l’affichage.' },
+      { id: 'labo', type: 'labo', titre: 'Change une ligne', consigne: 'La file contient 2, 1, 3 et 2 billets. Pour chaque changement, écris ta prévision avant de comparer.', essais: [
+          { t: 'Poser la question à Inès, la personne 1', ligne: 'aff', par: { c: '    printf("%d\\n", total(billets, 1));', py: 'print(total(billets, 1))', java: '        System.out.println(total(billets, 1));' }[L], sortie: '3', dit: 'Seulement Sami et Inès : 2 + 1. Hugo et toi n’êtes jamais interrogés.' },
+          { t: 'Ajouter 1 au lieu de `t[i]`', ligne: 'ret', par: { c: '    return avant + 1;', py: '    return avant + 1', java: '        return avant + 1;' }[L], sortie: '4', dit: 'Chaque personne ajoute 1 : la fonction compte maintenant les personnes, pas les billets.' },
+          { t: 'Rendre `avant` sans rien ajouter', ligne: 'ret', par: { c: '    return avant;', py: '    return avant', java: '        return avant;' }[L], sortie: '0', dit: 'Le 0 du cas de base remonte tel quel jusqu’en haut. C’est la dernière ligne qui construit le résultat.' },
+          { t: 'Mettre un test toujours faux', ligne: 'si', par: { c: '    if (0) {', py: '    if False:', java: '        if (false) {' }[L], plante: PANNE[L], message: MSG[L], dit: 'Le cas de base existe dans le texte, mais il n’est jamais atteint. Les appels s’empilent jusqu’à l’erreur.' } ] },
+      { id: 'boucle', type: 'question', titre: 'La même chose avec une boucle', q: 'Cette version rend exactement les mêmes totaux. Qu’est-ce qui change vraiment ?', code: { lignes: li(L, 'b1 b2 b3 b4 b5 b6 b7') }, choix: [
+          { t: 'Le nombre de billets additionnés', dit: 'Les deux versions lisent chaque personne une fois, et font autant d’additions utiles.' },
+          { t: 'Le nombre de `i` gardés en même temps', ok: 1, dit: 'La boucle garde un seul `i`, un seul `k` et une seule somme. La version récursive garde un appel en attente par personne.' },
+          { t: 'Le résultat pour une file vide', dit: 'Avec `i` égal à -1, la boucle ne fait aucun tour et rend 0, comme notre fonction corrigée.' }],
+        bloque: ['Que garde chaque version en mémoire au milieu du calcul ?', 'Dans la boucle, une même variable change de valeur. Dans l’autre version ?', 'Chaque appel en attente garde son propre `i`. La boucle n’en a qu’un.'] },
+      { id: 'comparer', type: 'cours', titre: 'Quand choisir la récursivité ?', blocs: [
+        { titre: 'Pour la file, la boucle gagne', texte: 'Disons-le franchement : pour additionner une suite de nombres, la boucle est aussi courte, et elle n’empile rien. La file nous a servi à comprendre, pas à montrer le meilleur usage.' },
+        { titre: 'Pour les dossiers, la récursivité gagne', texte: 'Un dossier contient des dossiers, qui en contiennent d’autres. On ne sait pas d’avance sur combien de niveaux. Avec une boucle, il faudrait noter soi-même ce qui reste à visiter. Avec la récursivité, les appels en attente s’en souviennent pour nous.' },
+        { titre: 'La limite à connaître', def: true, source: { c: 0, py: 2, java: 3 }[L], texte: { c: 'La pile a une taille fixée, qui dépend du système. Trop d’appels en attente la font déborder.', py: 'Python limite le nombre d’appels en attente pour éviter de planter. La fonction `sys.getrecursionlimit()` donne cette limite : 1 000 sur la machine où ce cours a été testé.', java: 'Chaque appel crée un cadre sur la pile. Quand le calcul demande une pile plus grande que ce qui est permis, Java lance `StackOverflowError`.' }[L] },
+        { titre: 'D’un langage à l’autre', texte: 'Le raisonnement est le même en C, en Python et en Java. Ce qui change, c’est la panne. Python et Java signalent une erreur qui porte un nom. C ne promet rien : souvent, le système arrête le programme.' } ] },
+      { id: 'cout', type: 'question', titre: 'Une file de 1 000 personnes', q: 'Avec 10 personnes, une dizaine d’appels attendent au plus profond. Et avec 1 000 personnes ?', choix: [
+          { t: 'Une dizaine aussi', dit: 'Chaque personne ajoute un appel en attente. La profondeur suit donc la longueur de la file.' },
+          { t: 'Environ 1 000, un par personne', ok: 1, dit: { c: 'Exactement 1 000 en attente, pendant que le cas de base répond. Lancé en vrai, le programme y arrive. Avec des millions de personnes, la pile pourrait déborder.', py: 'Et là, surprise : lancé en vrai avec les réglages habituels, le programme s’arrête avec `RecursionError`. La limite de Python est à 1 000, et elle est dépassée.', java: 'Exactement 1 000 en attente, pendant que le cas de base répond. Lancé en vrai, le programme y arrive. Avec des millions de personnes, la pile pourrait déborder.' }[L] },
+          { t: 'Environ un million, 1 000 fois 1 000', dit: 'Chaque personne pose la question une seule fois. Personne n’interroge toute la file.' }],
+        bloque: ['Combien d’appels ajoute une personne de plus ?', 'Un seul. Et 990 personnes de plus ?', 'Un appel par personne : environ 1 000.'] } ] },
+
+    { nom: 'S’entraîner', duree: '12 min', objectif: 'Suivre, réparer et compléter des fonctions récursives.', scenes: [
+      { id: 'suivre', type: 'tableau', titre: 'Avant ou après l’appel ?', consigne: 'On lance `compte(2)`. Remplis le tableau dans l’ordre où les choses s’affichent.', code: { lignes: li(L, 'c1 c2 c3 c4 c5 c6 c7 c8 c9') }, entetes: ['N°', 'Appel qui affiche', 'Affiché'],
+        lignes: [['1', '`compte(2)`', '2'], ['2', '`compte(1)`', { r: '1', dit: 'Cet appel a reçu `n` égal à 1, et il affiche `n` avant d’appeler plus loin.' }], ['3', '`compte(0)`', { r: 'stop', dit: 'Avec `n` égal à 0, le test est vrai : c’est le cas de base qui affiche.' }], ['4', '`compte(1)`', { r: '1', dit: 'Cet appel reprend après `compte(0)`. Son `n` n’a pas changé.' }], ['5', { r: 'compte(2)', dit: 'Quel appel attend encore ? Le tout premier, qui se termine en dernier.' }, { r: '2', dit: 'Le premier appel a gardé son `n` d’origine.' }]],
+        bravo: 'Ce qui est écrit avant l’appel s’affiche pendant la descente. Ce qui est écrit après s’affiche pendant la remontée, dans l’ordre inverse.', bloque: ['Quand s’exécute la ligne écrite après l’appel ?', 'Seulement quand l’appel suivant est entièrement terminé.', 'L’affichage est 2, 1, stop, 1, 2.'], corrige: 'Descente : 2, puis 1. Au fond : stop. Remontée : `compte(1)` reprend et affiche 1, puis `compte(2)` reprend et affiche 2.' },
+      { id: 'reparer', type: 'question', defi: 'Réparer une fonction', revoir: 'casse', titre: 'Elle rend toujours 0', q: '`fact(3)` devrait valoir 3 × 2 × 1 = 6, et `fact(4)` devrait valoir 24. La fonction rend 0 à chaque fois. Que faut-il changer ?', code: { lignes: li(L, 'f1 f2 f3 f4 f5 f6') }, choix: [
+          { t: 'Rendre 1 au lieu de 0 dans le cas de base', ok: 1, dit: 'Avec 0 au fond, chaque multiplication donne 0. Avec 1, on obtient 6 et 24.', code: { lignes: li(L, 'f1 f2 f3b f4 f5 f6'), actif: 'f3b' } },
+          { t: 'Remplacer `*` par `+`', dit: 'Piège : `fact(3)` vaut bien 6, car 3 + 2 + 1 = 6. Mais `fact(4)` vaut 10 au lieu de 24. Un seul test réussi ne prouve pas grand-chose.', code: { lignes: li(L, 'f1 f2 f3 f4 f5p f6'), actif: 'f5p' } },
+          { t: 'Appeler `fact(n)` au lieu de `fact(n - 1)`', dit: 'La question ne diminue plus : les appels s’empilent jusqu’à l’erreur.', code: { lignes: li(L, 'f1 f2 f3 f4 f5n f6'), actif: 'f5n' } }],
+        pourquoi: { q: 'Comment trouver la bonne valeur du cas de base ?', choix: [
+          { t: 'Prendre toujours 1', dit: 'Pour `total`, le cas de base rendait 0, et c’était juste. Cela dépend de l’opération.' },
+          { t: 'Vérifier à la main le cas juste au-dessus', ok: 1, dit: '`fact(1)` doit valoir 1. Or `fact(1)` vaut 1 × `fact(0)`. Il faut donc que `fact(0)` vaille 1.' },
+          { t: 'Prendre toujours 0', dit: 'C’est justement ce qui cassait cette fonction : multiplier par 0 efface tout.' }] },
+        bloque: ['Que vaut `fact(1)`, calculé à la main avec ce code ?', '1 × `fact(0)`, donc 1 × 0. Le problème vient du fond.', 'Le cas de base doit rendre 1, qui ne change pas une multiplication.'] },
+      { id: 'completer', type: 'completer', defi: 'Compléter une fonction', revoir: 'ecrire', titre: 'La puissance', consigne: '`puissance(2, 3)` doit rendre 2 × 2 × 2 = 8. `puissance(5, 0)` doit rendre 1. Complète.', code: { lignes: PUIS(L).map(t => ({ t })) }, trous: [['0', '1'], ['1', '0', 'x'], ['n - 1', 'n', 'n + 1']],
+        tester: v => {
+          const calc = (x, n) => { const b = [0, 1][v[0]], r = [1, 0, x][v[1]], f = (n, d) => d > 60 ? NaN : n === b ? r : x * f(n + [-1, 0, 1][v[2]], d + 1), y = f(n, 0); return Number.isNaN(y) ? 'erreur, pile pleine' : String(y); }, a = calc(2, 3), z = calc(5, 0), ok = a === '8' && z === '1';
+          return { ok, tests: [['`puissance(2, 3)`', '8', a], ['`puissance(5, 0)`', '1', z]], dit: ok ? 'Un nombre multiplié zéro fois par lui-même : on part de 1. Puis chaque appel multiplie une fois par `x`.' : v[2] ? 'L’exposant ne descend pas vers le cas de base : les appels peuvent s’empiler jusqu’à l’erreur.' : v[0] === 1 && v[1] === 2 ? 'Presque : s’arrêter à 1 marche pour `puissance(2, 3)`. Mais avec un exposant 0, on passe à côté du cas de base.' : v[1] === 1 ? 'Le cas de base rend 0, et 0 efface toutes les multiplications.' : 'Compte les multiplications par `x` : ce n’est pas le bon nombre, ou le plus petit exposant est oublié.' }; },
+        bloque: ['Quel est le plus petit exposant demandé, et sa réponse ?', '`puissance(5, 0)` doit rendre 1. C’est ton cas de base.', 'Tester `n` égal à 0, rendre 1, et appeler avec `n - 1`.'], corrige: 'Le plus petit cas est l’exposant 0, qui vaut 1. Sinon, 2 puissance 3 est 2 fois « 2 puissance 2 » : la même question, avec un exposant de moins.', corrigeCode: remplir(L, ['0', '1', 'n - 1']).trimEnd().split('\n').map((t, k) => ({ t, dit: ['Reçoit le nombre et l’exposant.', 'Le plus petit exposant possible.', 'La valeur qui ne change pas une multiplication.'][k] || (/puissance\(x/.test(t) ? 'On demande la puissance juste en dessous, puis on multiplie une fois par `x`.' : '') })) } ] },
+
+    { nom: 'Seul', duree: '15 min', objectif: 'Résoudre un problème nouveau et expliquer la notion.', scenes: [
+      { id: 'convient', type: 'question', defi: 'Reconnaître la notion', revoir: 'comparer', titre: 'Où est-elle inutile ?', q: 'Pour laquelle de ces tâches la récursivité n’apporte-t-elle rien ?', choix: [
+          { t: 'Chercher un fichier dans un dossier et tous ses sous-dossiers', dit: 'Des dossiers dans des dossiers, sans connaître le nombre de niveaux : c’est là qu’elle est utile.' },
+          { t: 'Afficher les nombres de 1 à 10', ok: 1, dit: 'On connaît le nombre d’étapes, et rien n’est emboîté. Une boucle suffit, sans empiler d’appels.' },
+          { t: 'Lister toute la descendance d’une personne', dit: 'Chaque enfant peut avoir des enfants. La même question se pose à chaque génération.' },
+          { t: 'Calculer une expression avec des parenthèses dans des parenthèses', dit: 'Chaque parenthèse contient une expression plus petite, à calculer de la même façon.' }],
+        bloque: ['Dans quelles tâches trouve-t-on la même chose en plus petit ?', 'Dossiers, familles et parenthèses s’emboîtent. Qu’est-ce qui ne s’emboîte pas ?', 'Compter de 1 à 10 : une boucle suffit.'] },
+      { id: 'chiffres', type: 'ecrire', defi: 'Écrire une fonction', revoir: 'ecrire', titre: 'La somme des chiffres', consigne: `Écris une fonction récursive \`somme(n)\` qui additionne les chiffres d’un entier positif ou nul. Par exemple, 472 donne 4 + 7 + 2 = 13. Deux outils : \`n % 10\` donne le dernier chiffre, et \`${L === 'py' ? 'n // 10' : 'n / 10'}\` donne le nombre sans lui (472 donne 47).`,
+        fichier: { c: 'chiffres.c', py: 'chiffres.py', java: 'Chiffres.java' }[L], debut: { c: 'int somme(int n) {\n    \n}', py: 'def somme(n):\n    ', java: '    static int somme(int n) {\n        \n    }' }[L],
+        avant: { c: '#include <stdio.h>\n\n', py: '', java: 'public class Chiffres {\n' }[L], apres: { c: '\nint main(void) {\n    printf("%d\\n", somme(472));\n    printf("%d\\n", somme(7));\n    printf("%d\\n", somme(0));\n    return 0;\n}\n', py: '\nprint(somme(472))\nprint(somme(7))\nprint(somme(0))\n', java: '\n    public static void main(String[] args) {\n        System.out.println(somme(472));\n        System.out.println(somme(7));\n        System.out.println(somme(0));\n    }\n}\n' }[L],
+        sortie: '13\n7\n0', bravo: 'Tu as trouvé le plus petit cas et la question plus petite. C’est exactement cela, penser récursivement.', verifier: `Si tu vois \`${{ c: 'Segmentation fault', py: 'RecursionError', java: 'StackOverflowError' }[L]}\`, cherche du côté du cas de base ou du nombre transmis. Si les nombres sont faux, calcule \`somme(47)\` à la main avec ton code.`,
+        bloque: ['Pour quels nombres connais-tu la réponse sans calcul ?', 'Un nombre d’un seul chiffre est sa propre somme. Sinon, enlève le dernier chiffre et pose la même question.', 'Si `n` est plus petit que 10, rendre `n`. Sinon, rendre la somme du nombre raccourci, plus le dernier chiffre.'],
+        corrige: 'Le plus petit cas : un nombre à un chiffre, comme 7, a pour somme 7. Sinon, je sépare 472 en 47 et 2. Je demande la somme de 47, qui est un problème plus petit, puis j’ajoute 2. À chaque appel, le nombre perd un chiffre : on arrive forcément sous 10.',
+        corrigeCode: CHIF(L).map(t => ({ t, dit: /somme\(int n\)|def/.test(t) ? 'Reçoit le nombre à découper.' : /< 10/.test(t) ? 'Le cas de base : il ne reste qu’un chiffre.' : /return n;?$/.test(t) ? 'Ce chiffre est la réponse.' : /reste =/.test(t) ? 'La même question, sur le nombre sans son dernier chiffre.' : /reste \+/.test(t) ? 'On ajoute le chiffre mis de côté.' : '' })) },
+      { id: 'expliquer', type: 'dire', titre: 'Explique-le à quelqu’un', consigne: 'Une personne de ta classe te demande : « Comment une fonction peut-elle s’appeler elle-même sans tourner pour toujours ? » Réponds en quelques phrases.', modele: 'Elle s’appelle sur un problème plus petit à chaque fois. Quand le problème est tout petit, elle répond sans s’appeler : c’est le cas de base. En attendant, chaque appel garde ses variables sur la pile. Ensuite, les réponses remontent une par une et chacun complète la sienne.', idees: ['Le problème devient plus petit à chaque appel', 'Le cas de base répond sans nouvel appel', 'Chaque appel attend, avec ses propres variables', 'Les réponses remontent en ordre inverse'] },
+      { id: 'bilan', type: 'bilan', titre: 'Ce que tu sais faire maintenant' } ] } ]
+};
+</script>
+
+<script id="moteur">
+/* ===== MOTEUR : ne pas modifier ===== */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ech = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const md = s => String(s ?? '').split(/(`[^`]+`)/).map(x => x[0] === '`' && x.length > 2 ? `<code>${ech(x.slice(1, -1))}</code>` : ech(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')).join('');
+const nu = s => String(s ?? '').replace(/[`*]/g, '');
+function el(t, a = {}, ...k) { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (v == null || v === false) continue; if (n === 'html') e.innerHTML = v; else if (n.startsWith('on')) e.addEventListener(n.slice(2), v); else e.setAttribute(n, v === true ? '' : v); } e.append(...k.flat().filter(x => x != null && x !== false)); return e; }
+/* Aide au dessin : cases de mémoire. {cle, nom, valeur, note, vers, actif, vide, erreur, geste} */
+function memoire(cs) { return `<div class="memoire">${cs.map(c => `<div class="case${c.actif ? ' actif' : ''}${c.vide ? ' vide' : ''}${c.erreur ? ' erreur' : ''}" data-cle="${ech(c.cle ?? c.nom)}"${c.vers ? ` data-vers="${ech(c.vers)}"` : ''}${c.geste ? ` data-geste="${ech(c.geste)}"` : ''}><small>${ech(c.nom)}${c.adresse !== undefined ? ` <i>@${ech(c.adresse)}</i>` : ''}</small><span>${ech(c.valeur)}</span>${c.note ? `<em>${ech(c.note)}</em>` : ''}</div>`).join('')}</div>`; }
+
+/* Aide au dessin : appels de fonction en attente, le plus ancien en haut. {nom, vars: {n: 3}, note, actif, rend, erreur}. max : nombre d'appels au plus haut, pour garder la place. */
+function appels(l, max = 0) { return `<div class="appels"${max ? ` style="min-height:${max * 3.15}rem"` : ''}>${l.map((a, i) => `<div class="appel${a.erreur ? ' erreur' : a.rend !== undefined ? ' rend' : a.actif ? ' actif' : ''}" data-cle="appel${i}"><b>${ech(a.nom)}</b>${Object.entries(a.vars || {}).map(([k, v]) => `<span>${ech(k)} = ${ech(v)}</span>`).join('')}<em>${ech(a.note ?? (a.rend !== undefined ? 'rend ' + a.rend : a.actif ? 'travaille' : 'attend'))}</em></div>`).join('')}</div>`; }
+
+const CLE = 'cours-' + COURS.id, LGS = Object.keys(COURS.langages), GENRE = { demo: 'Le cours', manip: 'À toi de jouer', question: 'Question', ordre: 'À toi de jouer', completer: 'À toi de jouer', dire: 'Avec tes mots', programme: 'Le programme', bilan: 'Bilan', cours: 'Le cours, en détail', tableau: 'À toi de jouer', labo: 'Expérience', ecrire: 'À toi d’écrire', pas: 'Exécute avec l’ordinateur' };
+const neuf = () => ({ lang: LGS[0], theme: 'clair', taille: 'm', mode: 'pas', vit: 1, voix: false, id: null, t: 0, faits: {}, res: {}, pris: {}, rappels: {} });
+let S = neuf(), TEST = false; try { S = { ...S, ...JSON.parse(localStorage.getItem(CLE) || '{}') }; } catch (e) { }
+if (!LGS.includes(S.lang)) S.lang = LGS[0];
+const garder = () => { if (!TEST) try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } };
+const doux = () => TEST || matchMedia('(prefers-reduced-motion:reduce)').matches;
+let PARTIES, TOUT; function charger() { PARTIES = COURS.parties(S.lang); TOUT = PARTIES.flatMap((p, i) => p.scenes.map(s => ({ ...s, partie: i }))); }
+const visibles = () => TOUT.filter(s => !s.rappel || S.rappels[s.rappel] || s.id === S.id);
+const act = () => TOUT.find(s => s.id === S.id);
+let V = {}; /* scène affichée : plateau, code, fait… */
+
+/* ---------- plateau ---------- */
+function poser(etat, sc) {
+  const P = V.plateau; if (!P || etat === undefined) return; V.etat = etat;
+  const av = {}; $$('[data-cle]', P).forEach(e => av[e.dataset.cle] = e.getBoundingClientRect());
+  const d = $('.dessin', P), f = document.activeElement?.dataset?.geste, r = (sc.dessiner || COURS.dessiner)(etat, { L: S.lang, etroit: innerWidth < 560 });
+  if (typeof r === 'string') d.innerHTML = r; else d.replaceChildren(r);
+  const agit = sc.type === 'manip';
+  $$('[data-geste]', d).forEach(e => { if (!agit) { e.removeAttribute('data-geste'); return; } if (e.tagName !== 'BUTTON') { e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); } });
+  if (f) $$('[data-geste]', d).find(e => e.dataset.geste === f)?.focus({ preventScroll: true });
+  if (!doux()) $$('[data-cle]', d).forEach(e => { const a = av[e.dataset.cle], n = e.getBoundingClientRect(), o = { duration: 520 / S.vit, easing: 'cubic-bezier(.3,.7,.2,1)' }; if (!a) { if (Object.keys(av).length) e.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], o); return; } const x = a.left - n.left, y = a.top - n.top; if (Math.abs(x) + Math.abs(y) > 2 && !e.parentElement.closest('[data-cle]')) e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], o); });
+  const fin = performance.now() + (doux() ? 0 : 600 / S.vit); (function suivre() { flecher(P); if (performance.now() < fin) requestAnimationFrame(suivre); })();
+}
+function flecher(P) {
+  $('svg.fleches', P)?.remove(); const src = $$('[data-vers]', P); if (!src.length) return;
+  const b = P.getBoundingClientRect(); let s = '';
+  src.forEach(e => { const c = $$('[data-cle]', P).find(x => x.dataset.cle === e.dataset.vers); if (!c) return; const A = e.getBoundingClientRect(), B = c.getBoundingClientRect(), ax = b.left + P.clientLeft, ay = b.top + P.clientTop; let x1, y1, x2, y2, k;
+    if (e === c) { x1 = A.right - 8; y1 = A.top; x2 = A.left + 8; y2 = A.top; k = `C${x1 - ax + 10} ${y1 - ay - 34} ${x2 - ax - 10} ${y2 - ay - 34}`; }
+    else if (B.left >= A.right - 4 && B.top < A.bottom - 4 && B.bottom > A.top + 4) { x1 = A.right + 2; y1 = A.top + A.height / 2; x2 = B.left - 4; y2 = B.top + B.height / 2; const m = Math.max(12, (x2 - x1) / 2); k = `C${x1 - ax + m} ${y1 - ay} ${x2 - ax - m} ${y2 - ay}`; }
+    else if (B.top >= A.bottom - 4 || B.bottom <= A.top + 4) { const bas = B.top >= A.bottom - 4; x1 = A.left + A.width / 2; y1 = bas ? A.bottom + 2 : A.top - 2; x2 = B.left + B.width / 2; y2 = bas ? B.top - 4 : B.bottom + 4; const m = (y2 - y1) / 2; k = `C${x1 - ax} ${y1 - ay + m} ${x2 - ax} ${y2 - ay - m}`; }
+    else { x1 = A.left + A.width / 2; y1 = A.bottom + 2; x2 = B.left + B.width / 2; y2 = B.bottom + 4; k = `C${x1 - ax} ${y1 - ay + 34} ${x2 - ax} ${y2 - ay + 34}`; }
+    s += `<path d="M${x1 - ax} ${y1 - ay}${k} ${x2 - ax} ${y2 - ay}" fill="none" stroke="currentColor" stroke-width="2.6" marker-end="url(#pte)"/>`; });
+  P.insertAdjacentHTML('beforeend', `<svg class="fleches" aria-hidden="true"><defs><marker id="pte" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>${s}</svg>`);
+}
+/* ---------- code ---------- */
+const MOTS = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#\w+|\b(?:typedef|struct|int|bool|char|float|double|void|return|if|else|elif|while|for|const|true|false|True|False|None|NULL|null|class|def|self|this|not|and|or|in|is|raise|public|private|static|final|boolean|throw|new|String|import|from|interface|implements|extends|abstract)\b)/g;
+const lie = t => ech(t).replace(/\w+(?:-&gt;\w+)+/g, '<span class="lie">$&</span>');
+function color(t) { let o = '', i = 0; t.replace(MOTS, (m, c, k, p) => { o += lie(t.slice(i, p)) + `<span class="${c ? 'ch' : 'mot'}">${ech(m)}</span>`; i = p + m.length; return m; }); return o + lie(t.slice(i)); }
+const ligne = x => typeof x === 'string' ? (COURS.code[S.lang] || []).find(l => l.id === x) || { t: '⚠ ligne inconnue : ' + x } : x;
+function tracer(c, o = {}) {
+  const Z = V.code; if (Z) Z.hidden = !c; if (!Z || !c) return; const base = Math.min(...c.lignes.map(x => ligne(x).t).filter(t => t.trim()).map(t => t.match(/^ */)[0].length)); const ac = [c.actif].flat().filter(Boolean), av = new Set(V.vus || []);
+  Z.replaceChildren(...c.lignes.map(x => { const l = ligne(x), n = Math.max(0, l.t.match(/^ */)[0].length - base), id = l.id || l.t, on = ac.includes(l.id); const pre = el('pre', { html: o.trou ? o.trou(l.t.trimStart()) : color(l.t.trimStart()) || '&nbsp;' });
+    const p = l.dit && el('p', { html: md(l.dit) }); if (p && !o.tout) p.hidden = true;
+    const ouvrable = p && !o.tout && !(o.trou && /\{\d\}/.test(l.t)); const d = el(ouvrable ? 'button' : 'div', { class: 'l' + (on ? ' actif' : '') + (V.vus && !av.has(id) ? ' neuf' : ''), style: `--n:${n}`, ...(ouvrable ? { type: 'button', 'aria-expanded': 'false', title: 'Pourquoi cette ligne ?', onclick: () => { p.hidden = !p.hidden; d.setAttribute('aria-expanded', String(!p.hidden)); } } : {}) }, pre, p); if (on) d.setAttribute('aria-current', 'step'); return d; }));
+  V.vus = c.lignes.map(x => ligne(x).id || ligne(x).t); const a = $('.actif', Z); if (a && Z.scrollHeight > Z.clientHeight + 4) Z.scrollTop = a.offsetTop - Z.offsetTop - Z.clientHeight / 3;
+}
+/* ---------- progression ---------- */
+function noter(id, r) { const a = S.res[id]; if (r === 'faux') S.pris[id] = 1; else if (a !== 'seul') S.res[id] = r === 'ok' ? (S.pris[id] ? 'aide' : 'seul') : r; garder(); }
+function fini() { V.fait = true; S.faits[S.id] = 1; garder(); barre(); }
+function barre() {
+  const s = act(), vis = visibles(), ac = !s; document.body.classList.toggle('au-debut', ac); $('#bas').hidden = ac; $('#avance').hidden = false; $('#b-plan').hidden = false;
+  $('#ou').innerHTML = ac ? `<b>${ech(COURS.titre)}</b>` : `<b>${ech(PARTIES[s.partie].nom)}</b><span>Partie ${s.partie + 1} sur ${PARTIES.length}</span>`;
+  $('#avance').innerHTML = PARTIES.map((p, i) => { const l = vis.filter(x => x.partie === i); return `<i style="--p:${l.length ? 100 * l.filter(x => S.faits[x.id]).length / l.length : 0}%"></i>`; }).join('');
+  if (ac) return; const l = vis.filter(x => x.partie === s.partie), k = l.findIndex(x => x.id === s.id), dern = vis.at(-1).id === s.id, demo = s.type === 'demo' && S.mode === 'pas';
+  $('#pos').textContent = `${innerWidth < 560 ? '' : 'Étape '}${k + 1} sur ${l.length}`; $('#pos').setAttribute('aria-label', `Étape ${k + 1} sur ${l.length}`);
+  const b = $('#b-suiv'), reste = demo && S.t < s.temps.length - 1, pret = reste || V.fait || ['demo', 'cours', 'programme', 'bilan'].includes(s.type);
+  b.textContent = dern ? 'Terminé' : V.attend ? 'Voir la suite' : pret ? 'Continuer' : 'Passer'; b.classList.toggle('p', !!pret && !dern); b.disabled = dern;
+}
+function aller(id, t = 0) { arreter(); S.id = id; S.t = t; if (id) S.dernier = id; garder(); afficher(); scrollTo(0, 0); $('#main h2,#main h1')?.focus({ preventScroll: true }); }
+function suivant() { const s = act(); if (!s) return; if (V.attend) return V.attend(); if (s.type === 'demo' && S.mode === 'pas' && S.t < s.temps.length - 1) { S.t++; garder(); V.montrer(); scrollTo(0, 0); return; } const v = visibles(), n = v[v.findIndex(x => x.id === s.id) + 1]; if (n) aller(n.id); }
+function precedent() { const s = act(); if (!s) return; if (s.type === 'demo' && S.mode === 'pas' && S.t > 0) { S.t--; garder(); V.montrer(); scrollTo(0, 0); return; } const v = visibles(), p = v[v.findIndex(x => x.id === s.id) - 1]; if (!p) aller(null); else aller(p.id, p.type === 'demo' ? p.temps.length - 1 : 0); }
+/* ---------- voix et lecture automatique ---------- */
+let minut = null, joue = false; const VOIX = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang)) : null;
+function dire(t, apres) { if (!('speechSynthesis' in window)) return false; speechSynthesis.cancel(); const v = VOIX(); if (!v || TEST) return false; const u = new SpeechSynthesisUtterance(nu(t)); u.voice = v; u.lang = v.lang; u.rate = S.vit < 1 ? .8 : S.vit > 1 ? 1.2 : 1; if (apres) u.onend = apres; speechSynthesis.speak(u); return true; }
+function arreter() { clearTimeout(minut); joue = false; if ('speechSynthesis' in window) speechSynthesis.cancel(); V.bJoue && (V.bJoue.textContent = 'Lecture auto'); }
+function boucle() { const s = act(); clearTimeout(minut); if (!joue || !s) return; const x = s.temps[S.t], suite = () => { if (!joue) return; if (S.t >= s.temps.length - 1) return arreter(); S.t++; garder(); V.montrer(); }; if (!(S.voix && dire(x.dit, () => minut = setTimeout(suite, 500)))) minut = setTimeout(suite, Math.max(2600, nu(x.dit).split(/\s+/).length * 390) / S.vit); }
+
+/* ---------- briques communes ---------- */
+function cadre(s, o = {}) {
+  const genre = s.rappel ? 'Rappel facultatif' : s.defi ? 'Défi' : s.prediction ? 'Ton avis' : s.genre || GENRE[s.type]; const Z = el('section', { class: `scene ${s.type} ${['manip', 'question', 'ordre', 'completer', 'dire', 'tableau', 'labo', 'ecrire', 'pas'].includes(s.type) ? 'agir' : ''} ${o.large ? 'large' : ''}` }, el('div', { class: 'tete' }, el('span', { class: 'genre' }, genre), el('h2', { tabindex: '-1', html: md(s.titre) }))); const pa = PARTIES[s.partie]; if (pa.objectif && TOUT.find(x => x.partie === s.partie).id === s.id) $('.tete', Z).append(el('p', { class: 'objectif', html: '<b>Objectif de cette partie :</b> ' + md(pa.objectif) + (pa.duree ? ` Environ ${ech(pa.duree)}.` : '') })); $('#main').append(Z); return Z;
+}
+function espace(Z, s, etat, code) { const E = el('div', { class: 'espace' + (code && etat !== undefined ? ' code-et' : '') }); if (code) E.append(V.code = el('div', { class: 'code', 'aria-label': 'Code' })); if (etat !== undefined) E.append(V.plateau = el('div', { class: 'plateau' }, el('div', { class: 'dessin' }))); if (E.children.length) Z.append(E); return E; }
+function colonnes(Z, E) { if (!E.children.length) return Z; const c = el('div', { class: 'cote' }); const d = el('div', { class: 'duo' }); E.replaceWith(d); d.append(E, c); Z.classList.add('large'); return c; }
+function retour(zone, ok, t, neutre) { zone.replaceChildren(el('div', { class: 'retour ' + (neutre ? '' : ok ? 'oui' : 'non') }, !neutre && el('b', { class: 't' }, ok ? '✓ Oui' : '✗ Pas encore'), el('span', { html: md(t) }))); if (!TEST) zone.scrollIntoView({ block: 'nearest', behavior: doux() ? 'auto' : 'smooth' }); }
+function bloque(Z, s) { if (!s.bloque) return; const N = ['Une question pour t’aider', 'Un indice', 'La réponse, expliquée'], z = el('div', { class: 'choix', 'aria-live': 'polite' }); let k = 0; const b = el('button', { class: 'btn', type: 'button', 'data-role': 'bloque', onclick: () => { if (k >= s.bloque.length) return; z.append(el('div', { class: 'aide' }, el('b', {}, N[k]), el('span', { html: md(s.bloque[k]) }))); k++; noter(s.id, 'faux'); b.textContent = k >= s.bloque.length ? 'Plus d’aide' : 'Je bloque encore'; b.disabled = k >= s.bloque.length; } }, 'Je bloque'); Z.append(z, V.outils = el('div', { class: 'outils' }, b)); }
+const melange = (l, g) => { let h = 7; for (const c of g) h = (h * 31 + c.charCodeAt(0)) >>> 0; return l.map((x, i) => [x, (h = (h * 1103515245 + 12345) >>> 0) >>> 8]).sort((a, b) => a[1] - b[1]).map(x => x[0]); };
+
+/* Déroule plusieurs dessins à la suite, avec pause et retour au début. */
+function film(etats, s, zone) {
+  if (TEST) { etats.forEach(e => poser(e, s)); return; } clearTimeout(minut); let i = 0, va = true; const b = el('button', { class: 'outil', type: 'button', onclick: () => { if (i >= etats.length) { i = 0; va = true; } else va = !va; b.textContent = va ? 'Pause' : 'Reprendre'; va ? pas() : clearTimeout(minut); } }, 'Pause'), n = el('span', { class: 'genre' });
+  const pas = () => { if (!b.isConnected) return; poser(etats[i++], s); n.textContent = `Image ${i} sur ${etats.length}`; if (i >= etats.length) { b.textContent = 'Revoir'; return; } if (va) minut = setTimeout(pas, 1300 / S.vit); };
+  zone.append(el('div', { class: 'outils' }, b, n)); pas();
+}
+/* ---------- scènes ---------- */
+const SCENES = {
+  demo(s) {
+    const code = s.temps.some(t => t.code), des = s.temps.some(t => t.etat !== undefined), Z = cadre(s, { large: code && des }); let E, C; const jusque = (k, t) => { for (let i = t; i >= 0; i--) if (s.temps[i][k] !== undefined) return s.temps[i][k]; };
+    const par = el('div', { class: 'parole', 'aria-live': 'polite' }); Z.append(par); E = espace(Z, s, des ? null : undefined, code);
+    const bl = el('div', { class: 'commandes' }), autre = el('button', { class: 'outil', type: 'button', onclick: () => { const x = s.temps[S.t]; par.append(el('p', { html: '<b>Autrement dit :</b> ' + md(x.autrement) })); autre.hidden = true; } }, 'Explique autrement');
+    V.bJoue = el('button', { class: 'outil', type: 'button', onclick: () => { if (joue) { arreter(); document.getAnimations().forEach(a => a.pause()); } else { document.getAnimations().forEach(a => a.play()); if (S.t >= s.temps.length - 1) { S.t = 0; } joue = true; V.bJoue.textContent = 'Pause'; V.montrer(); } } }, 'Lecture auto');
+    const vt = () => ({ .5: 'Vitesse : lente', 1: 'Vitesse : normale', 1.5: 'Vitesse : rapide' }[S.vit]), bv = el('button', { class: 'outil', type: 'button', onclick: () => { S.vit = S.vit === 1 ? .5 : S.vit === .5 ? 1.5 : 1; garder(); bv.textContent = vt(); if (joue) boucle(); } }, vt());
+    bl.append(autre, V.bJoue, el('button', { class: 'outil', type: 'button', onclick: () => { arreter(); S.t = Math.max(0, S.t); if (S.t) { const x = S.t; S.t = x - 1; V.montrer(1); S.t = x; setTimeout(() => V.montrer(), 350); } else V.montrer(); } }, 'Revoir'), bv); if (s.temps.length > 1) Z.append(bl); else if (s.temps[0].autrement) Z.append(el('div', { class: 'commandes' }, autre));
+    const deja = new Set(); V.montrer = muet => { const x = s.temps[S.t] || s.temps[S.t = 0]; V.attend = null;
+      if (x.predire && !deja.has(S.t) && S.mode === 'pas' && !muet) { if (joue) arreter(); const k = S.t, avant = Math.max(0, k - 1), ouvrir = c => { deja.add(k); V.montrer(); if (c) par.prepend(el('p', { class: 'genre', html: `Tu avais prévu : ${md(c.t)} ${c.ok ? '✓' : '. Compare avec ce qui se passe.'}` })); };
+        tracer(jusque('code', x.predire.code ? k : avant)); poser(jusque('etat', avant), s); autre.hidden = true; par.replaceChildren(el('p', { html: '<b>Avant de continuer :</b> ' + md(x.predire.q) }), el('div', { class: 'choix', style: 'margin-top:.7rem' }, melange(x.predire.choix, s.id + k).map(c => el('button', { type: 'button', 'data-role': 'predire', onclick: () => ouvrir(c) }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), el('span', { html: md(c.t) }))))); V.attend = () => ouvrir(); barre(); return; }
+      if (S.mode === 'tout') { par.replaceChildren(el('ol', { class: 'tous' }, s.temps.map((t, i) => el('li', {}, el('button', { type: 'button', 'aria-current': i === S.t && 'step', onclick: () => { S.t = i; V.montrer(); }, html: md(t.dit) }))))); } else par.innerHTML = `<p>${md(x.dit)}</p>`;
+      autre.hidden = !x.autrement; tracer(jusque('code', S.t)); poser(jusque('etat', S.t), s); if (S.t >= s.temps.length - 1 || S.mode === 'tout') fini(); else barre(); if (muet) return; if (joue) boucle(); else if (S.voix) dire(x.dit); };
+    V.montrer();
+  },
+  manip(s) {
+    const Z = cadre(s), init = JSON.stringify(s.depart); let e = s.depart, h = []; const msg = el('div', { 'aria-live': 'polite' }), bt = el('div', { class: 'commandes' });
+    Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); const C = colonnes(Z, espace(Z, s, s.depart)); C.append(msg, bt);
+    const maj = () => { poser(e, s); bt.replaceChildren(...(s.boutons ? s.boutons(e, S.lang) : []).map(b => el('button', { class: 'btn', type: 'button', 'data-geste': b.geste, disabled: b.inactif }, b.t)), el('button', { class: 'outil', type: 'button', disabled: !h.length, onclick: () => { e = h.pop(); msg.replaceChildren(); maj(); } }, 'Annuler'), el('button', { class: 'outil', type: 'button', disabled: !h.length, onclick: () => { e = JSON.parse(init); h = []; msg.replaceChildren(); maj(); } }, 'Recommencer')); };
+    V.agir = g => { const r = s.agir(e, g, S.lang); if (!r) return; h.push(e); e = r.etat ?? e; maj(); if (r.rate) noter(s.id, 'faux'); if (r.dit) retour(msg, r.fini, r.dit, !r.fini && !r.rate); V.dernier = r; if (r.fini) { noter(s.id, 'ok'); fini(); } };
+    Z.addEventListener('click', ev => { const g = ev.target.closest('[data-geste]'); if (g && !g.disabled) V.agir(g.dataset.geste); }); Z.addEventListener('keydown', ev => { const g = ev.target.closest('[data-geste]'); if (g && g.tagName !== 'BUTTON' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); V.agir(g.dataset.geste); } });
+    maj(); bloque(C, s);
+  },
+  question(s) {
+    const Z = cadre(s, { large: s.code && s.etat !== undefined }), fb = el('div', { 'aria-live': 'polite' }), liste = el('div', { class: 'choix' }); Z.append(el('p', { class: 'consigne', html: md(s.q) })); const C = colonnes(Z, espace(Z, s, s.etat, s.code)); if (s.code) tracer(s.code); if (s.etat !== undefined) poser(s.etat, s);
+    melange(s.choix.map((c, i) => ({ c, i })), s.id).forEach(({ c, i }) => { const g = el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), b = el('button', { type: 'button', 'data-i': i, onclick: () => {
+      if (s.prediction) { $$('button', liste).forEach(x => { x.className = ''; $('.signe', x).textContent = '○'; }); b.className = 'pris'; g.textContent = '●'; S.pris['p-' + s.id] = nu(c.t); garder(); retour(fb, 1, s.garde || 'Réponse gardée. On la relira à la fin, quand tu en sauras plus.', 1); return fini(); }
+      b.classList.add(c.ok ? 'oui' : 'non'); g.textContent = c.ok ? '✓' : '✗'; b.disabled = true; if (c.etat !== undefined) poser(c.etat, s); clearTimeout(minut); if (c.code) tracer(c.code);
+      retour(fb, c.ok, c.dit + (c.ok ? '' : ' Essaie une autre réponse.')); if (c.etats) film(c.etats, s, fb); if (c.ok) { $$('button', liste).forEach(x => x.disabled = true); if (s.pourquoi) justifier(); else { noter(s.id, 'ok'); fini(); } } else { noter(s.id, 'faux'); if (s.siFaux) { S.rappels[s.siFaux] = 1; garder(); barre(); } } } }, g, el('span', { html: md(c.t) })); if (s.prediction && S.pris['p-' + s.id] === nu(c.t)) { b.className = 'pris'; g.textContent = '●'; V.fait = true; } liste.append(b); });
+    const justifier = () => { const l = el('div', { class: 'choix' }), f = el('div', { 'aria-live': 'polite' }); fb.append(el('div', { class: 'pourquoi' }, el('p', { class: 'consigne', html: md(s.pourquoi.q || 'Qu’est-ce qui le prouve ?') }), l, f)); melange(s.pourquoi.choix.map((c, i) => ({ c, i })), s.id + 'p').forEach(({ c, i }) => { const g = el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), b = el('button', { type: 'button', 'data-p': i, onclick: () => { b.classList.add(c.ok ? 'oui' : 'non'); g.textContent = c.ok ? '✓' : '✗'; b.disabled = true; retour(f, c.ok, c.dit); if (c.ok) { $$('button', l).forEach(x => x.disabled = true); noter(s.id, 'ok'); fini(); } else noter(s.id, 'faux'); } }, g, el('span', { html: md(c.t) })); l.append(b); }); };
+    if (s.siFaux) liste.append(el('button', { type: 'button', 'data-role': 'nsp', onclick: () => { noter(s.id, 'faux'); S.rappels[s.siFaux] = 1; retour(fb, 1, 'Aucun souci. Un court rappel t’attend juste après.', 1); fini(); } }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), el('span', {}, 'Je ne sais pas encore')));
+    C.append(liste, fb); bloque(C, s);
+  },
+  ordre(s) {
+    const Z = cadre(s, { large: true }), k = s.enCode ? ' k' : ''; let q = []; const dispo = el('div', { class: 'lignes', 'aria-label': 'Lignes disponibles' }), ma = el('div', { class: 'lignes ma', 'aria-label': 'Ta réponse' }), fb = el('div', { 'aria-live': 'polite' }); const ids = melange(Object.keys(s.lignes), s.id);
+    Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); espace(Z, s, s.etat, s.code); if (s.code) tracer(s.code); if (s.etat !== undefined) poser(s.etat, s);
+    const aff = id => s.enCode ? color(s.lignes[id]) : md(s.lignes[id]); const maj = () => { dispo.replaceChildren(...ids.filter(i => !q.includes(i)).map(i => el('button', { type: 'button', class: k, 'data-l': i, onclick: () => { q.push(i); maj(); } }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '+'), el('span', { html: aff(i) })))); ma.replaceChildren(...(q.length ? q.map((i, n) => el('button', { type: 'button', class: k, 'data-r': i, onclick: () => { q = q.filter(x => x !== i); maj(); } }, el('span', { class: 'signe' }, n + 1 + '.'), el('span', { html: aff(i) }))) : [el('p', { class: 'genre' }, 'Touche une ligne pour la placer ici. Touche-la encore pour l’enlever.')])); };
+    V.vider = () => { q = []; maj(); fb.replaceChildren(); };
+    Z.append(el('div', { class: 'deux' }, el('div', {}, el('h3', {}, 'À placer'), dispo), el('div', {}, el('h3', {}, 'Ta réponse'), ma)), el('div', { class: 'commandes', style: 'margin-left:0' }, el('button', { class: 'btn p', type: 'button', 'data-role': 'tester', onclick: () => { if (!q.length) return retour(fb, 0, 'Place au moins une ligne.', 1); rendu(s, fb, s.tester([...q], S.lang)); } }, s.defi && s.enCode ? 'Tester mon code' : 'Vérifier')), fb); maj(); bloque(Z, s); corrige(Z, s);
+  },
+  completer(s) {
+    const Z = cadre(s), sel = [], fb = el('div', { 'aria-live': 'polite' }); Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); espace(Z, s, s.etat, s.code); if (s.etat !== undefined) poser(s.etat, s);
+    tracer(s.code, { trou: t => t.split(/(\{\d\})/).map(x => /^\{\d\}$/.test(x) ? `<select data-trou="${x[1]}" aria-label="Trou ${+x[1] + 1}"><option value="">à compléter</option>${melange(s.trous[x[1]].map((o, i) => [o, i]), s.id + x).map(([o, i]) => `<option value="${i}">${ech(o)}</option>`).join('')}</select>` : color(x)).join('') });
+    Z.append(el('div', {}, el('button', { class: 'btn p', type: 'button', 'data-role': 'tester', onclick: () => { const v = s.trous.map((_, i) => $(`[data-trou="${i}"]`, Z).value); if (v.includes('')) return retour(fb, 0, 'Remplis d’abord tous les trous.', 1); rendu(s, fb, s.tester(v.map(Number), S.lang)); } }, 'Tester')), fb); bloque(Z, s); corrige(Z, s);
+  },
+  dire(s) {
+    const Z = cadre(s), t = el('textarea', { 'aria-label': 'Ton explication' }), m = el('div', { 'aria-live': 'polite', class: 'choix' }); t.value = S.pris['t-' + s.id] || ''; t.oninput = () => { S.pris['t-' + s.id] = t.value; garder(); }; Z.append(el('p', { class: 'consigne', html: md(s.consigne) }), t, el('div', {}, el('button', { class: 'btn p', type: 'button', 'data-role': 'comparer', onclick: () => { if (!t.value.trim() && !TEST) return retour(m, 0, 'Écris d’abord une phrase, même maladroite.', 1); m.replaceChildren(el('div', { class: 'retour' }, el('b', { class: 't' }, 'Une réponse possible'), el('span', { html: md(s.modele) })), el('p', { class: 'consigne' }, 'Coche les idées que tu avais :'), ...s.idees.map(i => el('label', {}, el('input', { type: 'checkbox', style: 'width:22px;height:22px;vertical-align:middle;margin-right:.6rem' }), el('span', { html: md(i) })))); fini(); } }, 'Comparer')), m);
+  },
+  cours(s) {
+    const Z = cadre(s, { large: s.etat !== undefined }), F = el('div', { class: 'fiche' }, s.blocs.map(b => el('div', { class: b.def ? 'def' : '' }, el('h3', { html: md(b.titre) }), [b.texte].flat().filter(Boolean).map(t => el('p', { html: md(t) })), b.source !== undefined && lienSource(b.source), b.table && el('table', {}, b.table.map((l, i) => el('tr', {}, l.map(c => el(i ? 'td' : 'th', { html: md(c) })))))))); if (s.etat !== undefined) { const E = espace(Z, s, s.etat), C = colonnes(Z, E); C.append(F); poser(s.etat, s); } else Z.append(F); fini();
+  },
+  tableau(s) {
+    const Z = cadre(s, { large: !!s.code }), fb = el('div', { 'aria-live': 'polite' }), net = v => String(v).replace(/\s+/g, '').replace(/[’`"']/g, '').toLowerCase(); Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); const C = colonnes(Z, espace(Z, s, s.etat, s.code)); if (s.code) tracer(s.code); if (s.etat !== undefined) poser(s.etat, s); let n = 0; const cases = [];
+    C.append(el('table', {}, el('tr', {}, s.entetes.map(h => el('th', { html: md(h) }))), s.lignes.map((l, i) => el('tr', {}, l.map((c, j) => { if (typeof c !== 'object') return el('td', { html: md(c) }); const x = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-n': n++, 'aria-label': `${nu(s.entetes[j])}, ligne ${i + 1}` }); cases.push([x, c, i]); return el('td', {}, x); })))), el('div', {}, el('button', { class: 'btn p', type: 'button', 'data-role': 'tester', onclick: () => { if (cases.some(([x]) => !x.value.trim())) return retour(fb, 0, 'Remplis toutes les cases, même si tu hésites. Écris `?` si tu ne sais pas.', 1); let faux = null; cases.forEach(([x, c, i]) => { const ok = [c.r, ...(c.aussi || [])].some(v => net(v) === net(x.value)); x.className = ok ? 'oui' : 'non'; x.setAttribute('aria-invalid', String(!ok)); if (!ok && !faux) faux = [c, i, x]; }); V.dernier = { ok: !faux }; if (faux) { noter(s.id, 'faux'); retour(fb, 0, `La première case à revoir est ligne ${faux[1] + 1}. ${faux[0].dit}`); } else { retour(fb, 1, s.bravo); noter(s.id, 'ok'); V.ouvrir?.(); fini(); } } }, 'Vérifier')), fb); bloque(C, s); corrige(C, s);
+  },
+  pas(s) {
+    const Z = cadre(s, { large: true }), fb = el('div', { 'aria-live': 'polite' }), zone = el('div', { class: 'choix' }), pos = el('span', { class: 'genre' }), net = v => String(v).replace(/\s+/g, '').replace(/[’`"']/g, '').toLowerCase(); let k = 0, faux = 0; const rep = []; Z.append(el('p', { class: 'consigne', html: md(s.consigne) }));
+    const E = espace(Z, s, s.depart, true), C = el('div', { class: 'cote' }, pos, zone, fb); E.className = 'espace trio'; E.append(C); Z.classList.add('large'); const n = s.etapes.length, der = i => { for (let j = i; j >= 0; j--) if (s.etapes[j].etat !== undefined) return s.etapes[j].etat; return s.depart; };
+    const marquer = (i, fait) => { tracer({ lignes: s.etapes[i].lignes || s.lignes, actif: fait ? s.etapes[i].actif : null }); if (!fait) { const ids = (s.etapes[i].lignes || s.lignes).map(x => ligne(x).id), j = ids.indexOf(s.etapes[i].actif); $$('.l', V.code)[j]?.classList.add('va'); } };
+    const reveler = (e, donne, ok) => { if (e.q) { rep[k] = [donne, ok]; if (!ok) { faux++; noter(s.id, 'faux'); } } marquer(k, 1); if (e.etat !== undefined) poser(e.etat, s); V.dernier = { ok }; const suite = el('button', { class: 'btn p', type: 'button', 'data-role': 'pas-suite', onclick: () => { k++; montrer(); } }, 'Instruction suivante'), dernier = k === n - 1; zone.replaceChildren(el('div', { class: 'outils' }, !dernier && suite, recul())); if (e.q) retour(fb, ok, (ok ? '' : donne === null ? `C’était \`${e.r ?? e.choix.find(c => c.ok).t}\`. ` : `Tu avais prévu \`${donne}\`, l’ordinateur obtient \`${e.r ?? nu(e.choix.find(c => c.ok).t)}\`. `) + e.dit); else retour(fb, 1, e.dit, 1); if (dernier) { fb.append(el('p', { class: 'consigne' }, faux ? 'Exécution terminée. Recommence-la : tu peux la prévoir sans erreur.' : 'Exécution terminée. Tu as tout prévu comme l’ordinateur.')); if (!faux) delete S.pris[s.id]; noter(s.id, 'ok'); fini(); } else if (!TEST) suite.focus({ preventScroll: true }); };
+    const recul = () => el('span', { class: 'outils' }, el('button', { class: 'outil', type: 'button', disabled: !k, onclick: () => { k--; montrer(); } }, 'Revenir d’une instruction'), el('button', { class: 'outil', type: 'button', disabled: !k, onclick: () => { k = 0; faux = 0; montrer(); } }, 'Recommencer'));
+    const montrer = () => { const e = s.etapes[k]; fb.replaceChildren(); pos.textContent = `Instruction ${k + 1} sur ${n}`; marquer(k); poser(k ? der(k - 1) : s.depart, s);
+      if (!e.q) return zone.replaceChildren(el('div', { class: 'outils' }, el('button', { class: 'btn p', type: 'button', 'data-role': 'executer', onclick: () => reveler(e) }, 'Exécuter la ligne'), recul()));
+      const q = el('p', { class: 'consigne', html: md(e.q) }), nsp = el('button', { class: 'outil', type: 'button', 'data-role': 'pas-nsp', onclick: () => reveler(e, null, false) }, 'Je ne sais pas, montre-moi');
+      if (e.choix) return zone.replaceChildren(q, ...melange(e.choix.map((c, i) => ({ c, i })), s.id + k).map(({ c, i }) => el('button', { type: 'button', 'data-v': i, onclick: () => reveler(e, nu(c.t), !!c.ok) }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), el('span', { html: md(c.t) }))), el('div', { class: 'outils' }, nsp, recul()));
+      const x = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-v': 'texte', 'aria-label': nu(e.q) }), go = () => { if (!x.value.trim()) return x.focus(); reveler(e, x.value.trim(), [e.r, ...(e.aussi || [])].some(v => net(v) === net(x.value))); }; x.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+      zone.replaceChildren(q, el('div', { class: 'pre-exec' }, x, el('button', { class: 'btn p', type: 'button', 'data-role': 'executer', onclick: go }, 'Exécuter et comparer')), el('div', { class: 'outils' }, nsp, recul())); };
+    montrer(); if (s.bloque) bloque(C, s); C.append(el('p', { class: 'honnete' }, 'Les valeurs viennent d’une vraie exécution, faite avant de te donner le cours. La page elle-même n’exécute pas le code.'));
+  },
+  labo(s) {
+    const Z = cadre(s, { large: true }), ids = COURS.programme[S.lang], fb = el('div', { 'aria-live': 'polite' }), ess = el('div', { class: 'choix' }); Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); const C = colonnes(Z, espace(Z, s, undefined, true)); const vu = new Set(), vue = x => ({ lignes: (s.lignes || ids).map(i => x && i === x.ligne ? { id: i, t: x.par } : i), actif: x && x.ligne }); tracer(vue());
+    s.essais.forEach((x, i) => { const b = el('button', { type: 'button', 'data-e': i, onclick: () => { $$('button', ess).forEach(y => y.className = ''); b.className = 'pris'; tracer(vue(x)); const rep = el('textarea', { rows: 2, style: 'min-height:4em', 'aria-label': 'Ta prévision' }), note = el('span', { role: 'status', class: 'genre' }); fb.replaceChildren(el('p', { class: 'consigne' }, 'Que va afficher ce programme ? Écris ta prévision.'), rep, el('div', { class: 'outils' }, el('button', { class: 'btn p', type: 'button', 'data-role': 'voir', onclick: () => { if (!rep.value.trim() && !TEST) return note.textContent = 'Écris d’abord ta prévision.'; vu.add(i); g.textContent = '✓'; fb.replaceChildren(el('div', { class: 'deux' }, el('div', {}, el('h3', {}, 'Ta prévision'), el('div', { class: 'ecran' }, rep.value || ' ')), el('div', {}, el('h3', {}, 'Résultat enregistré'), el('div', { class: 'ecran' }, x.plante ? (x.sortie ? x.sortie + '\n' : '') + x.plante : x.sortie))), el('p', { html: md(x.dit) }), el('p', { class: 'honnete' }, 'Cette page n’exécute pas le code. Le résultat vient d’une vraie exécution, faite avant de te donner le cours. Pour le vérifier, copie le programme et lance-le sur ton ordinateur.'), el('div', { class: 'outils' }, copier(ids.map(j => j === x.ligne ? x.par : ligne(j).t).join('\n') + '\n'))); if (vu.size === s.essais.length) fini(); } }, 'Comparer'), note)); } }, null, el('span', { html: md(x.t) })), g = el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'); b.prepend(g); ess.append(b); });
+    C.append(ess, fb);
+  },
+  ecrire(s) {
+    const Z = cadre(s), t = el('textarea', { class: 'code-a', spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Ton code' }), z = el('div', { class: 'outils' }); t.value = S.pris['t-' + s.id + S.lang] ?? s.debut; t.oninput = () => { S.pris['t-' + s.id + S.lang] = t.value; garder(); }; t.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey && !V.sortir) { e.preventDefault(); t.setRangeText('    ', t.selectionStart, t.selectionEnd, 'end'); t.oninput(); } if (e.key === 'Escape') V.sortir = 1; });
+    Z.append(el('p', { class: 'consigne', html: md(s.consigne) }), t, el('div', { class: 'outils' }, copier(() => (s.avant || '') + t.value + '\n' + (s.apres || ''), 'Copier avec le programme de test')), el('p', { class: 'honnete', html: md(`Cette page ne peut pas exécuter ton code. Copie-le, lance-le sur ton ordinateur (fichier \`${s.fichier}\`), puis compare. Un code juste affiche :`) }), el('div', { class: 'ecran' }, s.sortie), el('h3', {}, 'Alors, sur ton ordinateur ?'), z, V.fb = el('div', { 'aria-live': 'polite' }));
+    z.append(el('button', { class: 'btn', type: 'button', 'data-role': 'marche', onclick: () => { S.res[s.id] = S.pris[s.id] ? 'declare-aide' : 'declare'; garder(); retour(V.fb, 1, s.bravo); V.ouvrir?.(); fini(); } }, 'J’obtiens cet affichage'), el('button', { class: 'btn', type: 'button', 'data-role': 'marchepas', onclick: () => { noter(s.id, 'faux'); retour(V.fb, 0, s.verifier); } }, 'Pas encore')); bloque(Z, s); corrige(Z, s);
+  },
+  programme(s) {
+    const Z = cadre(s, { large: true }), l = COURS.lancer[S.lang], ids = COURS.programme[S.lang], note = el('span', { role: 'status', class: 'genre' }); if (s.dit) Z.append(el('p', { class: 'parole', html: md(s.dit) })); let tout = true; const b = el('button', { class: 'outil', type: 'button', onclick: () => { tout = !tout; b.textContent = tout ? 'Masquer les explications' : 'Montrer les explications'; tracer({ lignes: ids }, { tout }); } }, 'Masquer les explications');
+    Z.append(el('div', { class: 'commandes', style: 'margin-left:0' }, el('button', { class: 'btn p', type: 'button', onclick: async () => { const x = source(S.lang); let ok = true; try { await navigator.clipboard.writeText(x); } catch (e) { const a = el('textarea'); a.value = x; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (z) { ok = false; } a.remove(); } note.textContent = ok ? `Copié. À enregistrer sous le nom ${l.fichier}.` : 'Copie refusée : sélectionne le code à la main.'; } }, 'Copier le programme'), b, note)); espace(Z, s, undefined, true); tracer({ lignes: ids }, { tout: true });
+    Z.append(el('div', { class: 'deux' }, el('div', {}, el('h3', {}, `Pour le lancer (${l.fichier})`), el('div', { class: 'ecran' }, l.commande)), el('div', {}, el('h3', {}, 'Ce qui s’affiche'), el('div', { class: 'ecran' }, l.sortie)))); fini();
+  },
+  bilan(s) {
+    const Z = cadre(s), N = { seul: '✓ Réussi seul', aide: '~ Réussi avec de l’aide', revoir: '↺ À revoir', declare: '✓ Réussi, d’après toi', 'declare-aide': '~ Réussi avec de l’aide, d’après toi' }, pr = TOUT.find(x => x.prediction), ds = TOUT.filter(x => x.defi), p = pr && S.pris['p-' + pr.id];
+    Z.append(el('div', {}, el('h3', { html: md(COURS.question) }), el('p', { class: 'parole', html: md(COURS.reponse) }))); if (pr) Z.append(el('div', {}, el('h3', {}, 'Ta première idée'), el('p', { html: md(pr.q) }), el('p', { html: p ? `Tu avais répondu : <b>${ech(p)}</b>. ${md(pr.apres || '')}` : 'Tu n’avais pas répondu. ' + md(pr.apres || '') })));
+    const fin = () => { if (COURS.sources || COURS.sansSource) Z.append(el('div', {}, el('h3', {}, 'D’où vient ce cours'), COURS.sources && el('ul', { class: 'retenir' }, COURS.sources.map((x, i) => el('li', {}, lienSource(i), x.pour && el('span', { html: md(x.pour) })))), COURS.sansSource && el('p', { class: 'honnete', html: md(COURS.sansSource) }))); };
+    if (COURS.competences) Z.append(el('div', {}, el('h3', {}, 'Ce que tu maîtrises'), el('p', { class: 'honnete' }, 'Avancer dans le cours ne suffit pas : ce tableau compte seulement tes réponses aux exercices.'), el('table', { class: 'e' }, COURS.competences.map(c => { const l = c.scenes.filter(i => TOUT.some(x => x.id === i)), bons = l.filter(i => /^(seul|declare)$/.test(S.res[i])), a = l.find(i => !bons.includes(i)); return el('tr', {}, el('td', { html: md(c.nom) }), el('td', {}, bons.length === l.length ? '✓ Acquis' : l.some(i => S.res[i] || S.pris[i]) ? `~ À consolider (${bons.length} sur ${l.length})` : 'Pas encore travaillé'), el('td', {}, a && el('button', { class: 'outil', type: 'button', onclick: () => aller(S.res[a] || S.pris[a] ? c.revoir || a : a) }, S.res[a] || S.pris[a] ? 'Réviser' : 'S’entraîner'))); }))));
+    if (ds.length) Z.append(el('div', {}, el('h3', {}, 'Tes défis'), el('table', { class: 'e' }, ds.map(d => el('tr', {}, el('td', {}, d.defi), el('td', {}, N[S.res[d.id]] || 'Pas encore fait'), el('td', {}, S.res[d.id] === 'seul' ? '' : el('button', { class: 'outil', type: 'button', onclick: () => aller(S.res[d.id] && d.revoir ? d.revoir : d.id) }, S.res[d.id] && d.revoir ? 'Revoir le cours' : 'Y aller')))))));
+    Z.append(el('div', {}, el('h3', {}, 'À retenir'), el('ol', { class: 'retenir' }, COURS.retenir.map(x => el('li', { html: md(x) }))))); if (COURS.pieges) Z.append(el('div', {}, el('h3', {}, 'Les erreurs fréquentes'), el('table', { class: 'e' }, el('tr', {}, ['Erreur', 'Ce qui arrive', 'Le bon réflexe'].map(x => el('th', {}, x))), COURS.pieges.map(p => el('tr', {}, p.map(x => el('td', { html: md(x) }))))))); fin(); fini();
+  }
+};
+const ORIGINE = { cours: 'Ton cours', source: 'Source consultée', complement: 'Complément, sans source' };
+function lienSource(i) { const x = (COURS.sources || [])[i]; return x && el('p', { class: 'source' }, `${ORIGINE[x.origine]} : `, x.lien ? el('a', { href: x.lien, target: '_blank', rel: 'noopener' }, x.t) : x.t); }
+function copier(x, nom = 'Copier ce programme') { const n = el('span', { role: 'status', class: 'genre' }); return el('span', { class: 'outils' }, el('button', { class: 'btn', type: 'button', onclick: async () => { const v = typeof x === 'function' ? x() : x; let ok = true; try { await navigator.clipboard.writeText(v); } catch (e) { const a = el('textarea'); a.value = v; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (z) { ok = false; } a.remove(); } n.textContent = ok ? 'Copié.' : 'Copie refusée : sélectionne le code à la main.'; } }, nom), n); }
+function rendu(s, fb, r) { retour(fb, r.ok, r.dit); if (r.tests) fb.append(el('table', {}, el('tr', {}, ['Test', 'Attendu', 'Obtenu'].map(x => el('th', {}, x))), r.tests.map(t => el('tr', {}, t.map((x, i) => el('td', { html: md(x) + (i === 2 ? (String(t[1]) === String(t[2]) ? ' ✓' : ' ✗') : '') })))))); if (r.etat !== undefined) poser(r.etat, s); if (r.etats) film(r.etats, s, fb); V.dernier = r; if (r.ok) { noter(s.id, 'ok'); V.ouvrir?.(); fini(); } else noter(s.id, 'faux'); }
+function corrige(Z, s) { if (!s.corrige) return; const z = el('div', { class: 'choix' }); const b = el('button', { class: 'outil', type: 'button', 'data-role': 'corrige', onclick: () => { noter(s.id, 'revoir'); V.ouvrir(); fini(); } }, 'Voir le corrigé'); V.ouvrir = () => { b.hidden = true; z.replaceChildren(el('h3', {}, 'Le raisonnement'), el('p', { html: md(s.corrige) })); if (s.corrigeCode) { const g = V.code, u = V.vus; V.code = el('div', { class: 'code' }); V.vus = null; z.append(V.code); tracer({ lignes: s.corrigeCode }, { tout: true }); V.code = g; V.vus = u; } }; V.outils ? V.outils.append(b) : Z.append(b); Z.append(z); }
+const source = L => { const a = S.lang; S.lang = L; const t = COURS.programme[L].map(i => ligne(i).t).join('\n') + '\n'; S.lang = a; return t; };
+function langues() { return el('div', { class: 'langues', role: 'group', 'aria-label': 'Langage du code' }, LGS.map(l => el('button', { type: 'button', 'aria-pressed': String(S.lang === l), onclick: e => { S.lang = l; garder(); charger(); $$('button', e.currentTarget.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); if (S.id && !TOUT.some(s => s.id === S.id)) S.id = TOUT[0].id; if (S.id) { arreter(); afficher(); } } }, COURS.langages[l]))); }
+function afficher() {
+  const s = act(); V = {}; $('#main').replaceChildren(); if (s && S.res[s.id]) delete S.pris[s.id]; document.title = s ? `${nu(s.titre)} · ${COURS.titre}` : COURS.titre;
+  if (!s) { S.id = null; const vu = S.dernier, der = TOUT.find(x => x.id === S.dernier) || TOUT[0], P = el('div', { class: 'plateau' }, el('div', { class: 'dessin' })); V.plateau = P;
+    $('#main').append(el('section', { class: 'scene accueil' }, el('div', { class: 'choix', style: 'gap:1.1rem' }, el('h1', { tabindex: '-1' }, COURS.titre), el('p', { class: 'q', html: md(COURS.question) }), el('p', { html: md(COURS.promesse) }), LGS.length > 1 ? el('div', {}, el('h3', { style: 'margin-bottom:.4rem' }, 'Le langage de ton cours'), langues()) : null, el('div', { class: 'outils' }, el('button', { class: 'btn p', type: 'button', id: 'commencer', onclick: () => aller(der.id) }, vu ? 'Reprendre le cours' : 'Commencer')), el('p', { class: 'mode', html: md(`${PARTIES.length} séances courtes, environ ${COURS.duree} en tout. Avance avec le bouton **Continuer**, en bas de l’écran. Tu peux revenir en arrière ou t’arrêter : ta place est gardée.`) })), P, el('button', { class: 'lien', type: 'button', onclick: () => controle(true) }, 'Contrôler ce site'))); poser(COURS.depart, { type: 'accueil' }); barre(); return; }
+  if (S.faits[s.id] && !['question', 'manip', 'ordre', 'completer', 'tableau', 'labo', 'pas'].includes(s.type)) V.fait = true; SCENES[s.type](s); barre();
+}
+/* ---------- fenêtres ---------- */
+function fenetre(t, corps, xl) { const d = $('#dlg'); d.className = xl ? 'xl' : ''; d.replaceChildren(el('div', { class: 'dt' }, el('h2', { id: 'dlg-t' }, t), el('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Fermer')), corps); if (!d.open) d.showModal(); }
+function plan() { const z = el('div', { class: 'plan' }, el('button', { class: 's', type: 'button', onclick: () => { $('#dlg').close(); aller(null); } }, 'Accueil')); PARTIES.forEach((p, i) => { z.append(el('h3', {}, `${i + 1}. ${p.nom}`), p.objectif ? el('p', { class: 'objectif', html: md(p.objectif) + (p.duree ? ` (${ech(p.duree)})` : '') }) : ''); TOUT.filter(s => s.partie === i).forEach(s => z.append(el('button', { class: 's', type: 'button', 'aria-current': s.id === S.id && 'step', onclick: () => { $('#dlg').close(); aller(s.id); } }, el('span', { class: 'signe' }, S.faits[s.id] ? '✓' : ''), el('span', { html: md(s.titre) + `<br><small class="genre">${s.rappel ? 'Rappel facultatif' : s.defi ? 'Défi' : s.prediction ? 'Ton avis' : ech(s.genre || GENRE[s.type])}${/seul|declare$/.test(S.res[s.id]) ? ', réussi seul' : S.res[s.id] || S.pris[s.id] ? ', à revoir' : ''}</small>` })))); }); fenetre('Plan du cours', z); $('[aria-current]', z)?.scrollIntoView({ block: 'center' }); }
+function reglages() {
+  const z = el('div'), G = (t, k, o, f) => z.append(el('fieldset', { class: 'reglage' }, el('legend', {}, t), el('div', {}, o.map(([v, n]) => el('button', { type: 'button', 'aria-pressed': String(S[k] === v), onclick: e => { S[k] = v; garder(); $$('button', e.currentTarget.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); f && f(); } }, n)))));
+  G('Taille du texte', 'taille', [['m', 'Normale'], ['g', 'Grande'], ['t', 'Très grande']], habiller); G('Couleurs', 'theme', [['clair', 'Clair'], ['sombre', 'Sombre'], ...(COURS.ambiance ? [['ambiance', COURS.ambiance]] : [])], habiller); G('Les explications', 'mode', [['pas', 'Une phrase à la fois'], ['tout', 'Tout le texte d’un coup']], () => S.id && afficher()); G('Vitesse des animations', 'vit', [[.5, 'Lente'], [1, 'Normale'], [1.5, 'Rapide']], () => S.id && act().type === 'demo' && afficher());
+  if (VOIX()) G('Lire les explications à voix haute', 'voix', [[false, 'Non'], [true, 'Oui']]); if (LGS.length > 1) z.append(el('fieldset', { class: 'reglage' }, el('legend', {}, 'Langage du code'), langues()));
+  z.append(el('button', { class: 'outil', type: 'button', onclick: e => { const b = e.currentTarget; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Confirmer : tout effacer'; return; } const { lang, theme, taille, mode, vit, voix } = S; S = { ...neuf(), lang, theme, taille, mode, vit, voix }; $('#dlg').close(); aller(null); } }, 'Effacer ma progression')); arreter(); fenetre('Réglages', z);
+}
+function habiller() { document.documentElement.dataset.theme = S.theme; document.documentElement.dataset.taille = S.taille; if (V.plateau) requestAnimationFrame(() => flecher(V.plateau)); }
+
+/* ---------- contrôle intégré ---------- */
+async function controle(montrer) {
+  arreter(); const sauve = JSON.stringify(S), R = []; TEST = true; const pb = (L, id, t) => R.push({ langage: L, scene: id, probleme: t }), err = e => pb(S.lang, S.id, 'erreur JavaScript : ' + e.message); addEventListener('error', err); let n = 0; const mots = t => nu(t).split(/\s+/).filter(Boolean).length;
+  try {
+    for (const L of LGS) { S = { ...neuf(), lang: L }; charger(); const att = typeof COURS.attendu === 'function' ? COURS.attendu(L) : COURS.attendu || {}, vus = new Set();
+      for (const s of TOUT) { n++; if (vus.has(s.id)) pb(L, s.id, 'identifiant en double'); vus.add(s.id); const P = t => pb(L, s.id, t); try {
+        S.rappels[s.rappel] = 1; aller(s.id); await 0; const large = () => { if (document.documentElement.scrollWidth > innerWidth + 1) P(`${document.documentElement.dataset.taille === 't' ? 'avec le très grand texte, ' : ''}déborde : ${document.documentElement.scrollWidth} px pour un écran de ${innerWidth} px`); $$('.plateau', $('#main')).forEach(p => { if (p.scrollWidth > p.clientWidth + 2) P('le dessin déborde de son cadre'); }); }; large();
+        if (s.type === 'demo' && s.temps.some(t => t.predire)) { for (let i = 0; i < s.temps.length; i++) { S.t = i; V.montrer(); large(); if (s.temps[i].predire) { const b = $$('[data-role=predire]'); if (b.length !== s.temps[i].predire.choix.length) P(`prévision du temps ${i + 1} non affichée`); b[0]?.click(); if (!$('.parole').textContent.includes(nu(s.temps[i].dit).slice(0, 12))) P(`prévision du temps ${i + 1} : la suite n’apparaît pas`); } } }
+        if (s.type === 'demo') s.temps.forEach((t, i) => { S.t = i; V.montrer(1); large(); if (t.predire) { if (t.predire.choix.filter(c => c.ok).length !== 1) P(`prévision du temps ${i + 1} : il faut exactement une bonne réponse`); if (!i) P('une prévision ne peut pas être au premier temps : rien n’est encore dessiné'); } if (mots(t.dit) > 45) P(`explication trop longue au temps ${i + 1} : ${mots(t.dit)} mots`); });
+        if (s.type === 'question' && !s.prediction) { const bons = s.choix.filter(c => c.ok); if (bons.length !== 1) P('il faut exactement une bonne réponse'); else if (att[s.id] === undefined) P('bonne réponse absente de COURS.attendu'); else if (nu(att[s.id]) !== nu(bons[0].t)) P('la bonne réponse diffère de COURS.attendu'); if (new Set(s.choix.map(c => c.dit)).size !== s.choix.length || s.choix.some(c => !c.dit)) P('deux réponses ont la même explication, ou une explication manque'); s.choix.map((c, i) => i).sort((a, b) => (s.choix[a].ok ? 1 : 0) - (s.choix[b].ok ? 1 : 0)).forEach(i => { $(`.choix button[data-i="${i}"]`).click(); large(); if (!!$('.retour.oui') !== !!s.choix[i].ok) P(`la réponse « ${nu(s.choix[i].t)} » est mal jugée`); }); if (s.pourquoi) { const c = s.pourquoi.choix; if (V.fait) P('la question se termine avant la justification'); if (c.filter(x => x.ok).length !== 1 || c.some(x => !x.dit)) P('justification : une seule bonne réponse, et une explication pour chacune'); c.map((x, i) => i).sort((a, b) => (c[a].ok ? 1 : 0) - (c[b].ok ? 1 : 0)).forEach(i => { $(`[data-p="${i}"]`).click(); large(); }); } if (!V.fait) P('la bonne réponse ne termine pas la question'); }
+        if (s.type === 'manip') { const joue1 = (seq, ok) => { aller(s.id); let raté = false; for (const g of seq) { const b = $$('[data-geste]', $('#main')).find(x => x.dataset.geste === g); if (!b || b.disabled) { P(`geste introuvable : ${g}`); return; } b.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (V.dernier?.rate) raté = true; large(); } if (ok && !V.fait) P('la solution prévue ne termine pas l’activité'); if (!ok && (V.fait || !raté)) P(`l’erreur ${seq.join(' puis ')} n’est pas signalée`); }; if (!s.solution) P('solution manquante'); else joue1(s.solution, true); (s.erreurs || []).forEach(q => joue1(q, false)); }
+        if (s.type === 'ordre') { const essai = q => { V.vider(); q.forEach(i => $(`[data-l="${i}"]`).click()); V.dernier = null; $('[data-role=tester]').click(); large(); return !!V.dernier?.ok; }; const bon = att[s.id]; if (!bon) P('réponse absente de COURS.attendu'); else { const autres = [[...bon].reverse(), bon.slice(1), bon.slice(0, -1), ...bon.slice(1).map((_, i) => { const q = [...bon]; [q[i], q[i + 1]] = [q[i + 1], q[i]]; return q; })]; for (const q of autres) if (q.length && q.join() !== bon.join() && !(s.aussi || []).some(a => a.join() === q.join()) && essai(q)) P(`réponse fausse acceptée : ${q.join(', ')}`); (s.aussi || []).forEach(q => { if (!essai(q)) P(`ordre annoncé juste mais refusé : ${q.join(', ')}`); }); if (!essai(bon)) P('la bonne réponse est refusée'); } }
+        if (s.type === 'completer') { const bon = att[s.id], essai = v => { aller(s.id); v.forEach((x, i) => $(`[data-trou="${i}"]`).value = x); $('[data-role=tester]').click(); large(); return !!V.dernier?.ok; }; if (!bon) P('réponse absente de COURS.attendu'); else { s.trous.forEach((o, i) => o.forEach((_, j) => { if (j !== bon[i]) { const v = [...bon]; v[i] = j; if (essai(v)) P(`trou ${i + 1} : « ${o[j]} » est accepté à tort`); } })); if (!essai(bon)) P('la bonne réponse est refusée'); } }
+        if (s.type === 'cours') { const m = s.blocs.reduce((a, b) => a + mots([b.texte].flat().join(' ')), 0); if (m > 320) P(`page de cours trop longue : ${m} mots`); }
+        if (s.type === 'tableau') { const bon = att[s.id], ca = s.lignes.flat().filter(c => typeof c === 'object'), essai = v => { aller(s.id); $$('input[data-n]').forEach((x, i) => x.value = v[i]); V.dernier = null; $('[data-role=tester]').click(); large(); return !!V.dernier?.ok; }; if (!bon) P('réponse absente de COURS.attendu'); else { if (bon.length !== ca.length) P(`COURS.attendu donne ${bon.length} valeurs pour ${ca.length} cases`); if (ca.some(c => !c.dit)) P('une case à remplir n’a pas d’explication'); bon.forEach((_, i) => { const v = [...bon]; v[i] = 'zzz'; if (essai(v)) P(`case ${i + 1} : une valeur fausse est acceptée`); }); if (!essai(bon)) P('les bonnes valeurs sont refusées'); } }
+        if (s.type === 'pas') { const bon = att[s.id], qs = s.etapes.filter(e => e.q), jouer = v => { aller(s.id); let q = 0, juste = true; for (const e of s.etapes) { if (e.q) { const x = v[q++]; if (e.choix) { const i = e.choix.findIndex(c => nu(c.t) === nu(x)); $(`button[data-v="${i < 0 ? e.choix.findIndex(c => !c.ok) : i}"]`).click(); } else { $('[data-v=texte]').value = x; $('[data-role=executer]').click(); } if (!V.dernier.ok) juste = false; } else $('[data-role=executer]').click(); large(); $('[data-role=pas-suite]')?.click(); } return juste; };
+          if (!bon) P('réponse absente de COURS.attendu'); else if (bon.length !== qs.length) P(`COURS.attendu donne ${bon.length} réponses pour ${qs.length} questions`); else { if (qs.length < s.etapes.length / 3) P('trop peu de prévisions : au moins une instruction sur trois'); s.etapes.forEach((e, i) => { if (!e.dit) P(`instruction ${i + 1} sans explication`); if (!(e.lignes || s.lignes).some(x => ligne(x).id === e.actif)) P(`instruction ${i + 1} : ligne « ${e.actif} » introuvable`); }); bon.forEach((_, i) => { const v = [...bon]; v[i] = 'zzz'; if (jouer(v)) P(`prévision ${i + 1} : une réponse fausse est acceptée`); }); if (!jouer(bon)) P('les bonnes prévisions sont refusées'); if (!V.fait) P('l’exécution ne termine pas l’écran'); } }
+        if (s.type === 'cours') s.blocs.forEach(b => { if (b.def && !(COURS.sources || [])[b.source]) P(`définition « ${b.titre} » sans source : indiquer source, même pour dire que c’est un complément`); });
+        if (/\b(première|deuxième|troisième|dernière|1re|2e|3e) (idée|réponse|proposition)/i.test([s.apres, ...(s.choix || []).map(c => c.dit), ...(s.bloque || [])].join(' '))) P('le texte cite une réponse par son rang, alors que les choix sont mélangés');
+        if (innerWidth >= 900 && innerHeight >= 780 && ['demo', 'pas'].includes(s.type) && V.plateau) { scrollTo(0, 0); const c = V.plateau.getBoundingClientRect().bottom - (innerHeight - $('#bas').offsetHeight); if (c > 25) P(`le dessin est caché en bas sur ${Math.round(c)} px : l’alléger ou réduire sa hauteur`); }
+        if (s.type === 'labo') { s.essais.forEach((x, i) => { $(`[data-e="${i}"]`).click(); large(); $('[data-role=voir]').click(); large(); if (!COURS.programme[L].includes(x.ligne)) P(`expérience ${i + 1} : ligne absente du programme`); }); if (!V.fait) P('les expériences ne terminent pas l’écran'); }
+        if (s.type === 'ecrire') { $('[data-role=marchepas]').click(); large(); $('[data-role=marche]').click(); large(); if (!s.corrige || !s.corrigeCode) P('corrigé manquant'); }
+        if (s.type === 'dire') $('[data-role=comparer]').click();
+        const b = $('[data-role=bloque]'); if (b) { if (s.bloque.length !== 3) P('« Je bloque » doit donner trois aides'); while (!b.disabled) b.click(); large(); } else if (s.defi || s.type === 'manip' || (s.type === 'question' && !s.prediction && !s.siFaux)) P('bouton « Je bloque » manquant');
+        document.documentElement.dataset.taille = 't'; large(); document.documentElement.dataset.taille = S.taille;
+        if (/⚠ ligne inconnue|undefined|\[object Object\]|NaN/.test($('#main').innerText)) P('texte cassé à l’écran');
+      } catch (e) { P('erreur : ' + e.message); } }
+      TOUT.forEach(s => { if (s.siFaux && !TOUT.some(x => x.rappel === s.siFaux)) pb(L, s.id, 'rappel introuvable : ' + s.siFaux); if (s.revoir && !vus.has(s.revoir)) pb(L, s.id, 'étape à revoir introuvable : ' + s.revoir); });
+      if (!COURS.competences) pb(L, 'bilan', 'COURS.competences manque'); (COURS.competences || []).forEach(c => { if (!c.scenes.some(i => vus.has(i))) pb(L, 'bilan', 'compétence sans exercice : ' + c.nom); if (c.revoir && !vus.has(c.revoir)) pb(L, 'bilan', 'compétence, étape à revoir introuvable : ' + c.revoir); }); if (!COURS.sources?.length && !COURS.sansSource) pb(L, 'bilan', 'COURS.sources manque, ou COURS.sansSource pour dire qu’aucune source n’a pu être consultée'); (COURS.sources || []).forEach(x => { if (!ORIGINE[x.origine]) pb(L, 'bilan', 'source sans origine valable : ' + x.t); if (x.origine === 'source' && !/^https:/.test(x.lien || '')) pb(L, 'bilan', 'source sans lien : ' + x.t); }); PARTIES.forEach(p => { if (!p.duree) pb(L, p.nom, 'durée de la séance manquante'); if (!p.objectif) pb(L, p.nom, 'objectif de la partie manquant'); });
+      for (const i of COURS.programme[L]) { const l = ligne(i); if (l.t.trim() && !/^\s*[})\];]+\s*$/.test(l.t) && !l.dit) pb(L, 'programme', 'ligne sans explication : ' + l.t.trim()); } }
+    const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, t = el('i'); document.body.append(t);
+    for (const th of ['clair', 'sombre', ...(COURS.ambiance ? ['ambiance'] : [])]) { document.documentElement.dataset.theme = th; for (const [a, b] of [['texte', 'fond'], ['texte', 'carte'], ['doux', 'fond'], ['doux', 'carte'], ['accent', 'fond'], ['accent', 'carte'], ['sur-accent', 'accent'], ['texte', 'code-fond'], ['doux', 'code-fond'], ['mot', 'code-fond'], ['chaine', 'code-fond'], ['mot', 'code-actif'], ['chaine', 'code-actif'], ['texte', 'code-actif'], ['doux', 'code-actif'], ['oui', 'oui-fond'], ['non', 'non-fond'], ['texte', 'accent-clair']]) { t.style.cssText = `color:var(--${a});background:var(--${b})`; const c = getComputedStyle(t), x = lum(c.color), y = lum(c.backgroundColor), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 4.5) pb('', 'thème ' + th, `contraste ${a}/${b} de ${k.toFixed(1)}, minimum 4,5`); } } t.remove();
+  } finally { removeEventListener('error', err); TEST = false; S = { ...neuf(), ...JSON.parse(sauve) }; charger(); habiller(); afficher(); }
+  const U = [...new Map(R.map(r => [JSON.stringify(r), r])).values()], res = { ok: !U.length, etapes: n, largeur: innerWidth, problemes: U };
+  if (montrer) fenetre('Contrôle du site', el('div', {}, el('p', { html: U.length ? `<b>${U.length} problème(s)</b> sur ${n} étapes jouées.` : `<b>✓ Aucun problème</b> sur ${n} étapes jouées, avec de bonnes et de mauvaises réponses.` }), U.length ? el('table', {}, el('tr', {}, ['Langage', 'Étape', 'Problème'].map(x => el('th', {}, x))), U.map(r => el('tr', {}, el('td', {}, r.langage), el('td', {}, r.scene), el('td', {}, r.probleme)))) : '', el('p', { style: 'margin-top:1rem' }, `Largeur testée : ${innerWidth} px. Ce contrôle ne compile pas le code. Il ne juge ni les images, ni la clarté des explications.`)), true); return res;
+}
+/* ---------- démarrage ---------- */
+$('#b-plan').onclick = () => { arreter(); plan(); }; $('#b-reg').onclick = reglages; $('#b-suiv').onclick = () => { if (joue) arreter(); suivant(); }; $('#b-prec').onclick = () => { if (joue) arreter(); precedent(); };
+document.addEventListener('keydown', e => { if ($('#dlg').open || /TEXTAREA|SELECT|INPUT/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { arreter(); suivant(); } if (e.key === 'ArrowLeft') { arreter(); precedent(); } });
+addEventListener('resize', () => V.plateau && flecher(V.plateau)); if ('speechSynthesis' in window) speechSynthesis.getVoices();
+charger(); if (S.id && !act()) S.id = null; const reprise = S.id; S.id = null; habiller(); afficher(); if (reprise && location.hash === '#suite') aller(reprise);
+</script>
+</body>
+</html>

@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="fr" data-th="pois">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les piles</title>
+<style>
+*{box-sizing:border-box}
+:root{--r:18px;--f:"Trebuchet MS","Segoe UI",ui-rounded,system-ui,sans-serif;--ft:Georgia,"Iowan Old Style",serif;--mono:Consolas,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;
+--bg:#2b1d1a;--pan:#3a2925;--pan2:#4a3530;--tx:#f8ece6;--mu:#dcc3b9;--ac:#e8aeb0;--at:#2b1d1a;--li:#7d5d54;--ok:#bfe0ae;--ko:#ffbda3;--co:#211411;--fond:radial-gradient(circle,rgba(232,174,176,.08) 5px,transparent 5.6px);--fs:34px 34px;--bois:#a8715a}
+[data-th=projection]{--r:4px;--f:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--ft:var(--f);--bg:#fff;--pan:#f3f5f8;--pan2:#e4e9f0;--tx:#14171c;--mu:#475060;--ac:#1f4fa3;--at:#fff;--li:#a9b3c2;--ok:#155f35;--ko:#a3291a;--co:#fafbfc;--fond:none;--bois:#8b95a5}
+[data-th=plan]{--r:0px;--f:var(--mono);--ft:var(--mono);--bg:#0c2a4d;--pan:#113660;--pan2:#1a4677;--tx:#edf6ff;--mu:#bad4ee;--ac:#ffd65c;--at:#0c2a4d;--li:#6694c4;--ok:#a4efc0;--ko:#ffc0ad;--co:#08213e;--fond:linear-gradient(rgba(150,200,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(150,200,255,.11) 1px,transparent 1px);--fs:26px 26px;--bois:#6694c4}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tx);background:var(--bg);background-image:var(--fond);background-size:var(--fs);font:17px/1.55 var(--f)}
+[data-th=projection] body{font-size:18px}[data-th=plan] body{font-size:16px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--ft);line-height:1.18;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,4.6vw,3.1rem)}h2{font-size:clamp(1.5rem,3vw,2.1rem)}h3{font-size:1.25rem;margin-bottom:.5rem}
+p{margin:0 0 .8rem;max-width:62ch}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+code{font-family:var(--mono);font-size:.92em;background:var(--pan2);padding:.05em .32em;border-radius:min(var(--r),5px);overflow-wrap:anywhere}
+.btn{min-height:44px;padding:.5rem 1rem;border:2px solid var(--li);border-radius:var(--r);background:var(--pan2)}
+.btn:hover:not(:disabled){border-color:var(--ac)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:var(--at);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:2px solid var(--li)}
+.barre{max-width:1180px;margin:auto;padding:.45rem 1rem;display:flex;gap:.5rem .9rem;align-items:center;flex-wrap:wrap}
+nav{display:flex;gap:.25rem;flex:1;min-width:0;overflow-x:auto;padding:4px}
+nav button{white-space:nowrap;border:0;background:none;min-height:44px;padding:.3rem .65rem;border-radius:var(--r);color:var(--mu)}
+nav button[aria-current]{background:var(--pan2);color:var(--tx);font-weight:700;box-shadow:inset 0 -3px var(--ac)}
+.seg{display:flex;border:2px solid var(--li);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:none;min-height:40px;padding:0 .75rem}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--at);font-weight:700}
+.amb{position:relative}
+.amb>div{position:absolute;right:0;top:calc(100% + 6px);background:var(--pan);border:2px solid var(--li);border-radius:var(--r);padding:.5rem;display:grid;gap:.35rem;width:230px}
+.amb>div button{text-align:left}
+.amb [aria-pressed=true]::after{content:" (choisie)"}
+main{max-width:1180px;margin:auto;padding:1.4rem 1rem 5rem}
+.cherche{border-left:5px solid var(--ac);padding:.1rem 0 .1rem .8rem;margin:.6rem 0 1.3rem;color:var(--mu)}
+.cherche b{color:var(--tx)}
+.bloc{background:var(--pan);border:2px solid var(--li);border-radius:var(--r);padding:1.1rem;margin:0 0 1.2rem;min-width:0}
+[data-th=plan] .bloc{border-style:dashed}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.duo>*{min-width:0}
+.fin{border:2px solid var(--ac);border-radius:var(--r);padding:1rem;margin-top:1.4rem;background:var(--pan)}
+.rang{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:.6rem 0}
+/* questions */
+.opts{display:grid;gap:.5rem;margin:.6rem 0}
+.opt{text-align:left;min-height:46px;padding:.55rem .85rem;border:2px solid var(--li);border-radius:var(--r);background:var(--bg);overflow-wrap:anywhere}
+.opt.k{font-family:var(--mono);font-size:.92em}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.non{border-style:dashed;border-color:var(--ko)}.opt.oui{border-color:var(--ok);border-width:3px;font-weight:700}
+.opt.non::before{content:"✗ Non : ";color:var(--ko)}.opt.oui::before{content:"✓ Oui : ";color:var(--ok)}
+.fb{border-left:4px solid var(--li);padding:.15rem 0 .15rem .75rem;margin:.6rem 0;max-width:64ch}
+.fb.oui{border-color:var(--ok)}.fb.non{border-color:var(--ko)}
+/* assiettes */
+.table{overflow:clip;background:var(--bg);border:2px solid var(--li);border-radius:var(--r);padding:.8rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem;min-width:0}
+.table.seule{grid-template-columns:minmax(0,1fr)}
+.zone{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.zone small,.cap{color:var(--mu);font-size:.86rem;text-align:center;margin-top:.35rem}
+.reserve{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:flex-end;min-height:190px}
+.pile{container-type:inline-size;position:relative;height:215px;border-bottom:12px solid var(--bois)}
+.as{position:relative;display:block;width:min(100%,212px);padding:0;border:0;background:none;touch-action:manipulation;line-height:0;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.as svg{width:100%;height:auto;overflow:visible}
+.pile .as{position:absolute;left:50%;translate:-50% 0}
+button.as:hover{filter:drop-shadow(0 5px 5px rgba(0,0,0,.4)) brightness(1.06)}
+.as.cassee{filter:saturate(.7) brightness(.9)}
+.mission>:nth-child(2){grid-row:1/span 2;grid-column:2}.mission{grid-template-rows:auto 1fr}
+.sc{display:grid;gap:.7rem;grid-template-columns:minmax(120px,.8fr) minmax(0,1fr);align-items:end}
+.sc .pile{height:190px}
+.mem{display:grid;gap:4px;font-family:var(--mono);font-size:.9rem}
+.cell{display:grid;grid-template-columns:4.6em 3.4em 1fr;gap:.4em;align-items:center}
+.cell i{font-style:normal;color:var(--mu);font-size:.82rem;text-align:right}
+.cell b{border:2px solid var(--li);background:var(--co);text-align:center;padding:.2rem;min-height:2rem;border-radius:min(var(--r),6px)}
+.cell.reste b{border-style:dashed;font-weight:400;color:var(--mu)}
+.cell em{font-style:normal;font-size:.78rem;color:var(--mu)}
+.cell.lib em{color:var(--ac)}
+.vars{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem;font-family:var(--mono);font-size:.9rem}
+.vars span{border:2px solid var(--li);padding:.1rem .5rem;border-radius:min(var(--r),6px);background:var(--co)}
+.alerte{color:var(--ko);font-weight:700;margin:.6rem 0 0}
+.ecran{background:var(--co);border:2px solid var(--li);padding:.5rem .7rem;font:.92rem/1.5 var(--mono);white-space:pre-wrap;margin:.6rem 0;border-radius:min(var(--r),8px);min-height:2.4rem}
+/* code */
+.code{background:var(--co);border:2px solid var(--li);border-radius:min(var(--r),10px);padding:.4rem 0;min-width:0}
+.lg{padding:.18rem .8rem;border-left:5px solid transparent}
+.lg pre{margin:0;font:.95rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.lg pre select{max-width:100%;min-height:38px;background:var(--pan2);border:2px solid var(--ac);border-radius:6px;font-family:var(--mono);font-size:1rem}
+.lg p{margin:.1rem 0 .55rem;font-size:.92rem;line-height:1.48;color:var(--mu);max-width:66ch}
+.lg p code{color:var(--tx)}
+.lg.on{border-left-color:var(--ac);background:var(--pan2)}
+.lg.on pre::before{content:"▶ ";color:var(--ac)}
+.lg.vid{min-height:.8rem}
+.kw{color:var(--ac);font-weight:700}
+.trou{border:2px dashed var(--ac);padding:0 .8em;color:var(--ac)}
+.colle{position:sticky;top:76px}
+.act{font:.92rem/1.45 var(--mono);background:var(--pan2);border-left:5px solid var(--ac);padding:.4rem .6rem;margin:.7rem 0 .3rem;overflow-wrap:anywhere;min-height:2.3rem}
+.puces{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.puces button{min-height:42px;padding:.3rem .8rem;border:2px solid var(--li);background:none;border-radius:var(--r)}
+.puces [aria-current]{background:var(--ac);border-color:var(--ac);color:var(--at);font-weight:700}
+.voc{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;margin:.8rem 0}
+.voc dt{font-weight:700;color:var(--ac)}.voc dd{margin:0}
+.texte{background:var(--co);border:2px solid var(--li);border-radius:min(var(--r),10px);min-height:104px;display:grid;place-items:center;padding:.7rem;text-align:center;font-size:1.35rem}
+.hist{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;min-height:190px;border-bottom:12px solid var(--bois);padding-bottom:4px}
+.hist div{border:2px solid var(--li);background:var(--pan2);padding:.25rem .6rem;text-align:center;border-radius:min(var(--r),8px)}
+.hist div:first-child:not(.v){border-color:var(--ac);font-weight:700}
+.lie{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.5rem;align-items:center;margin:.45rem 0}
+.lie select{min-height:44px;width:100%;background:var(--bg);border:2px solid var(--li);border-radius:min(var(--r),10px);padding:.3rem}
+.lie .fb{grid-column:1/-1;margin:.1rem 0 .4rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--li);vertical-align:top}
+details{margin:.8rem 0}summary{cursor:pointer;min-height:36px}
+.jauge{height:16px;background:var(--co);border:2px solid var(--li);margin:.3rem 0 .8rem}.jauge i{display:block;height:100%;background:var(--ac)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:.6rem 1.8rem;align-items:start}
+#hero .obj{grid-column:2;grid-row:1/span 2}
+.quest{font:italic 1.28rem/1.35 var(--ft);margin:.7rem 0}
+[data-th=plan] .quest,[data-th=projection] .quest{font-style:normal}
+@media(max-width:820px){
+ body,[data-th=projection] body{font-size:16px}
+ .duo,#hero{grid-template-columns:minmax(0,1fr)}#hero .obj{grid-column:1;grid-row:auto}
+ h1{font-size:1.8rem}.quest{font-size:1.1rem;margin:.35rem 0}main{padding-top:.8rem}
+ nav{order:3;flex-basis:100%}.barre{gap:.2rem .5rem;justify-content:space-between;padding:.3rem .7rem}
+ .seg button{padding:0 .6rem}.colle{position:static}.mission>:nth-child(2){grid-row:auto;grid-column:auto}.bloc{padding:.8rem}
+ .table{padding:.55rem;gap:.5rem}.pile{height:180px}.reserve{min-height:160px}
+ .cell{grid-template-columns:4em 3em 1fr}.sc{grid-template-columns:minmax(0,.75fr) minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="barre">
+<nav id="nav" aria-label="Étapes"></nav>
+<div class="seg" id="lang" role="group" aria-label="Langage du cours"></div>
+<div class="amb"><button class="btn" id="amb" type="button" aria-expanded="false">Ambiance</button><div id="themes" hidden></div></div>
+</div></header>
+<main></main>
+<noscript>Cette page a besoin de JavaScript pour fonctionner.</noscript>
+<script>
+/* ===== CONTENU : une ligne de code = [code, explication] ===== */
+const LANGS = { c: "C", py: "Python", java: "Java" };
+
+/* ---------- C ---------- */
+const C = {};
+C.entete = [
+  ["#include <stdio.h>", "Donne accès à `printf`, qui affiche du texte. Sans elle, le compilateur ne connaît pas cette fonction."],
+  ["#include <stdbool.h>", "Donne accès au type `bool` et aux mots `true` et `false`. On s'en sert pour répondre « ça a marché » ou « impossible »."],
+  ["", ""]
+];
+C.type = [
+  ["#define MAX 4", "Donne un nom au nombre de places. Avant de compiler, chaque `MAX` est remplacé par 4. Pour agrandir la pile, tu ne changeras que cette ligne."],
+  ["", ""],
+  ["typedef struct {", "Commence un nouveau type qui regroupe plusieurs variables. Sans lui, il faudrait donner séparément les cases et le compteur à chaque fonction, au risque de les mélanger."],
+  ["    int cases[MAX];", "Les cases où l'on range les valeurs, numérotées de 0 à 3. La case 0 est le bas de la pile."],
+  ["    int nb;", "Le nombre de valeurs rangées. C'est aussi le numéro de la prochaine case libre : avec 3 valeurs, les cases 0, 1 et 2 sont prises, donc la suivante est la 3."],
+  ["} Pile;", "Termine le type et lui donne son nom. On peut maintenant écrire `Pile p;` comme on écrit `int x;`."],
+  ["", ""],
+  ["void initialiser(Pile *p) {", "`Pile *p` veut dire que `p` contient l'adresse d'une pile. La fonction travaille ainsi sur la vraie pile. Sans l'étoile, elle recevrait une copie et la pile de départ ne changerait pas."],
+  ["    p->nb = 0;", "La flèche `->` veut dire « dans la pile dont `p` donne l'adresse ». En C, une variable locale contient au départ n'importe quoi. Sans cette ligne, `nb` pourrait valoir 32761 dans une pile pourtant vide."],
+  ["}", ""]
+];
+C.push1 = [
+  ["void empiler(Pile *p, int valeur) {", "La fonction reçoit l'adresse de la pile à modifier et la valeur à poser. `void` veut dire qu'elle ne renvoie rien."],
+  ["    p->cases[p->nb] = valeur;", "`nb` donne le numéro de la première case libre, donc on range la valeur là. Avec 12 et 7 dans la pile, `nb` vaut 2 et 25 va dans la case 2, juste au-dessus de 7."],
+  ["    p->nb = p->nb + 1;", "On vient de remplir une case, donc `nb` passe de 2 à 3. Sans cette ligne, l'ajout suivant écraserait la valeur qu'on vient de ranger."],
+  ["}", ""]
+];
+C.push2 = [
+  ["bool empiler(Pile *p, int valeur) {", "`bool` remplace `void` : la fonction répond maintenant `true` si la valeur est posée, `false` si c'est impossible. Le programme qui l'appelle peut donc savoir ce qui s'est passé."],
+  ["    if (p->nb == MAX) {", "Les cases vont de 0 à `MAX - 1`. Quand `nb` vaut `MAX`, la « prochaine case libre » n'existe pas. On le vérifie avant d'écrire, car après il est trop tard."],
+  ["        return false;", "On répond que c'est impossible et on quitte la fonction tout de suite. Les lignes suivantes ne sont pas exécutées, donc rien n'est écrit hors des cases."],
+  ["    }", ""],
+  ["    p->cases[p->nb] = valeur;", "Si on arrive ici, il reste de la place. La valeur va dans la première case libre, celle dont `nb` donne le numéro."],
+  ["    p->nb = p->nb + 1;", "Une case de plus est prise. Sans cette ligne, l'ajout suivant écraserait la valeur qu'on vient de ranger."],
+  ["    return true;", "On répond que la valeur est bien posée. Sans cette réponse, celui qui appelle ne pourrait pas distinguer un ajout réussi d'un refus."],
+  ["}", ""]
+];
+C.pop1 = [
+  ["int depiler(Pile *p) {", "La fonction reçoit l'adresse de la pile, car elle va la modifier. Elle renvoie un `int` : la valeur retirée."],
+  ["    p->nb = p->nb - 1;", "Il y a une valeur de moins. Avec trois valeurs, `nb` passe de 3 à 2, et 2 est justement le numéro de la case du sommet. La case redevient libre pour le prochain ajout."],
+  ["    return p->cases[p->nb];", "On renvoie le contenu de la case du sommet. La valeur reste écrite en mémoire, mais `nb` dit qu'elle ne compte plus. Le prochain ajout la remplacera."],
+  ["}", ""]
+];
+C.vide = [
+  ["bool est_vide(const Pile *p) {", "Répond à une question par oui ou non. `const` promet que la fonction regarde la pile sans la modifier : le compilateur refuserait une ligne qui change `nb` ici."],
+  ["    return p->nb == 0;", "`==` compare et donne `true` ou `false`. On renvoie directement ce résultat. Avec un seul `=`, on demanderait de mettre `nb` à 0."],
+  ["}", ""]
+];
+C.pop2 = [
+  ["bool depiler(Pile *p, int *valeur) {", "La réponse oui ou non passe par `return`. La valeur retirée passe par un autre chemin : `int *valeur` est l'adresse d'une variable de l'appelant, où l'on ira l'écrire."],
+  ["    if (est_vide(p)) {", "On vérifie qu'il y a quelque chose à retirer. `p` est déjà une adresse, donc on la donne telle quelle à `est_vide`."],
+  ["        return false;", "On répond « rien à retirer » et on sort. Ni la pile ni la variable de l'appelant ne changent."],
+  ["    }", ""],
+  ["    p->nb = p->nb - 1;", "Une valeur de moins. `nb` devient le numéro de la case du sommet. Sans cette ligne, on lirait la case au-dessus, et la pile ne diminuerait jamais."],
+  ["    *valeur = p->cases[p->nb];", "`*valeur` veut dire « la variable dont `valeur` donne l'adresse ». On y copie le sommet. Sans l'étoile, on changerait l'adresse elle-même et l'appelant ne recevrait rien."],
+  ["    return true;", "On répond qu'une valeur a bien été retirée. L'appelant sait qu'il peut utiliser sa variable."],
+  ["}", ""]
+];
+C.main = [
+  ["int main(void) {", "Le programme commence ici. `void` indique qu'il ne reçoit rien au lancement."],
+  ["    Pile p;", "Réserve la place d'une pile : quatre cases et un compteur. Leur contenu est encore quelconque."],
+  ["    int valeur = 0;", "La variable où `depiler` écrira chaque valeur retirée."],
+  ["    initialiser(&p);", "`&p` donne l'adresse de `p`. Après cette ligne, `nb` vaut 0 : la pile est vide et utilisable."],
+  ["    empiler(&p, 12);", "Pose 12 dans la case 0. Il y a quatre places pour trois valeurs, donc on se permet de ne pas regarder la réponse de `empiler`."],
+  ["    empiler(&p, 7);", "Pose 7 dans la case 1, au-dessus de 12."],
+  ["    empiler(&p, 25);", "Pose 25 dans la case 2. C'est maintenant le sommet."],
+  ["    while (!est_vide(&p)) {", "Le `!` veut dire « non ». La boucle continue tant que la pile n'est pas vide, sans avoir besoin de savoir combien de valeurs elle contient."],
+  ["        depiler(&p, &valeur);", "Retire le sommet et l'écrit dans `valeur`. La boucle vient de vérifier que la pile n'est pas vide, donc le retrait réussit."],
+  ['        printf("Je retire %d\\n", valeur);', "Affiche la valeur. `%d` est remplacé par le nombre et `\\n` passe à la ligne."],
+  ["    }", ""],
+  ["    return 0;", "Indique au système que le programme s'est terminé normalement."],
+  ["}", ""]
+];
+const VIDE = [["", ""]];
+C.prog = [...C.entete, ...C.type, ...VIDE, ...C.push2, ...VIDE, ...C.vide, ...VIDE, ...C.pop2, ...VIDE, ...C.main];
+C.fichier = "pile.c";
+C.commande = "gcc -Wall -Wextra pile.c -o pile\n./pile";
+
+/* ---------- Python ---------- */
+const PY = {};
+PY.type = [
+  ["class Pile:", "Commence un nouveau type d'objet nommé `Pile`. Les fonctions écrites en retrait dessous lui appartiennent."],
+  ["    def __init__(self):", "Python appelle cette fonction tout seul quand on écrit `Pile()`. `self` désigne la pile en cours de création."],
+  ["        self.cases = []", "Crée une liste vide et la garde dans la pile. La fin de la liste sera le sommet. Pas besoin de compteur : `len(self.cases)` donne toujours le nombre de valeurs. Sans cette ligne, le premier ajout échouerait, car `cases` n'existerait pas."]
+];
+PY.push1 = [
+  ["    def empiler(self, valeur):", "`self` est la pile à modifier, `valeur` ce qu'on pose dessus. Quand on écrit `p.empiler(25)`, `self` est `p`."],
+  ["        self.cases.append(valeur)", "`append` ajoute à la fin de la liste, donc au sommet. La liste trouve elle-même la place et sa longueur passe de 2 à 3. Aucune valeur déjà rangée ne change de numéro."]
+];
+PY.push2 = PY.push1;
+PY.pop1 = [
+  ["    def depiler(self):", "On n'a besoin que de la pile : on ne choisit pas la valeur à retirer, c'est toujours le sommet."],
+  ["        return self.cases.pop()", "`pop()` sans rien entre parenthèses retire la dernière valeur de la liste et la donne. `return` la transmet à celui qui a appelé. Sans `return`, la valeur serait retirée puis perdue."]
+];
+PY.vide = [
+  ["    def est_vide(self):", "Répond à une question par oui ou non, sans modifier la pile."],
+  ["        return len(self.cases) == 0", "`len` donne le nombre de valeurs. `==` le compare à 0 et donne `True` ou `False`, qu'on renvoie directement."]
+];
+PY.pop2 = [
+  ["    def depiler(self):", "La fonction renvoie la valeur retirée, ou signale une erreur s'il n'y en a pas."],
+  ["        if self.est_vide():", "On vérifie qu'il y a quelque chose à retirer. `self.est_vide()` appelle la fonction de cette même pile."],
+  ['            raise IndexError("la pile est vide")', "`raise` interrompt la fonction et signale une erreur. Si personne ne s'en occupe, le programme s'arrête avec ce message. `pop()` signalait déjà une erreur, mais elle parlait d'une liste, pas de ta pile."],
+  ["        return self.cases.pop()", "Si on arrive ici, il y a au moins une valeur. `pop()` retire la dernière et `return` la donne à l'appelant."]
+];
+PY.main = [
+  ["p = Pile()", "Crée une pile. Python appelle `__init__`, donc la liste vide est prête."],
+  ["p.empiler(12)", "Pose 12, première valeur de la liste : c'est le bas de la pile."],
+  ["p.empiler(7)", "Pose 7 au-dessus de 12."],
+  ["p.empiler(25)", "Pose 25. C'est maintenant le sommet."],
+  ["while not p.est_vide():", "Continue tant que la pile n'est pas vide. Pas besoin de savoir combien de valeurs elle contient."],
+  ['    print("Je retire", p.depiler())', "`depiler` s'exécute d'abord : il retire le sommet et le donne. `print` affiche ensuite le texte, une espace, puis cette valeur."]
+];
+PY.prog = [...PY.type, ...VIDE, ...PY.push2, ...VIDE, ...PY.vide, ...VIDE, ...PY.pop2, ...VIDE, ...VIDE, ...PY.main];
+PY.fichier = "pile.py";
+PY.commande = "python pile.py";
+
+/* ---------- Java ---------- */
+const JA = {};
+JA.type = [
+  ["public class Pile {", "Commence un nouveau type d'objet nommé `Pile`. En Java, le fichier doit porter le même nom : `Pile.java`."],
+  ["    private final int[] cases = new int[4];", "Crée quatre cases numérotées de 0 à 3. Java les remplit de 0 au départ. `private` interdit de les toucher depuis une autre classe, et `final` empêche de remplacer le tableau par un autre."],
+  ["    private int nb = 0;", "Le nombre de valeurs rangées, donc aussi le numéro de la prochaine case libre. Il part de 0 car la pile est vide. Sans ce compteur, on ne saurait pas si un 0 dans une case est une vraie valeur."],
+  ["}", ""]
+];
+JA.push1 = [
+  ["    public void empiler(int valeur) {", "`public` permet de l'appeler depuis l'extérieur. `void` veut dire qu'elle ne renvoie rien. `valeur` est ce qu'on pose."],
+  ["        cases[nb] = valeur;", "`nb` donne le numéro de la première case libre, donc on range la valeur là. Avec 12 et 7 dans la pile, `nb` vaut 2 et 25 va dans la case 2, juste au-dessus de 7."],
+  ["        nb = nb + 1;", "On vient de remplir une case, donc `nb` passe de 2 à 3. Sans cette ligne, l'ajout suivant écraserait la valeur qu'on vient de ranger."],
+  ["    }", ""]
+];
+JA.push2 = [
+  ["    public void empiler(int valeur) {", "Rien ne change ici : la fonction reçoit la valeur à poser et ne renvoie rien. Un refus sera signalé autrement."],
+  ["        if (nb == cases.length) {", "`cases.length` vaut 4, le nombre de cases. Elles vont de 0 à 3, donc quand `nb` vaut 4, la « prochaine case libre » n'existe pas."],
+  ['            throw new IllegalStateException("la pile est pleine");', "`throw` interrompt la fonction et signale une erreur. Si personne ne s'en occupe, le programme s'arrête avec ce message, qui parle de la pile et non du tableau caché dedans."],
+  ["        }", ""],
+  ["        cases[nb] = valeur;", "Si on arrive ici, il reste de la place. La valeur va dans la première case libre."],
+  ["        nb = nb + 1;", "Une case de plus est prise. Sans cette ligne, l'ajout suivant écraserait la valeur qu'on vient de ranger."],
+  ["    }", ""]
+];
+JA.pop1 = [
+  ["    public int depiler() {", "Rien entre les parenthèses : on ne choisit pas la valeur, c'est toujours le sommet. `int` annonce qu'on renvoie un nombre."],
+  ["        nb = nb - 1;", "Il y a une valeur de moins. Avec trois valeurs, `nb` passe de 3 à 2, et 2 est justement le numéro de la case du sommet. La case redevient libre pour le prochain ajout."],
+  ["        return cases[nb];", "On renvoie le contenu de la case du sommet. La valeur reste écrite dans le tableau, mais `nb` dit qu'elle ne compte plus. Le prochain ajout la remplacera."],
+  ["    }", ""]
+];
+JA.vide = [
+  ["    public boolean estVide() {", "Répond à une question par oui ou non : `boolean` est le type de `true` et `false`."],
+  ["        return nb == 0;", "`==` compare et donne `true` ou `false`. On renvoie directement ce résultat, sans modifier la pile."],
+  ["    }", ""]
+];
+JA.pop2 = [
+  ["    public int depiler() {", "La fonction renvoie la valeur retirée, ou signale une erreur s'il n'y en a pas."],
+  ["        if (estVide()) {", "On vérifie qu'il y a quelque chose à retirer, avant de toucher à `nb`."],
+  ['            throw new IllegalStateException("la pile est vide");', "Interrompt la fonction et signale l'erreur. `nb` reste à 0, donc la pile est toujours utilisable ensuite."],
+  ["        }", ""],
+  ["        nb = nb - 1;", "Une valeur de moins. `nb` devient le numéro de la case du sommet. Sans cette ligne, on lirait la case au-dessus, et la pile ne diminuerait jamais."],
+  ["        return cases[nb];", "Donne la valeur du sommet à l'appelant."],
+  ["    }", ""]
+];
+JA.main = [
+  ["    public static void main(String[] args) {", "Le programme commence ici. `static` permet à Java de lancer cette fonction sans avoir déjà une pile."],
+  ["        Pile p = new Pile();", "`new` crée une pile : quatre cases et `nb` à 0."],
+  ["        p.empiler(12);", "Pose 12 dans la case 0, le bas de la pile."],
+  ["        p.empiler(7);", "Pose 7 dans la case 1, au-dessus de 12."],
+  ["        p.empiler(25);", "Pose 25 dans la case 2. C'est maintenant le sommet."],
+  ["        while (!p.estVide()) {", "Le `!` veut dire « non ». La boucle continue tant que la pile n'est pas vide, sans avoir besoin de savoir combien de valeurs elle contient."],
+  ['            System.out.println("Je retire " + p.depiler());', "`depiler` s'exécute d'abord : il retire le sommet et le donne. Le `+` le colle au texte, puis `println` affiche le tout et passe à la ligne."],
+  ["        }", ""],
+  ["    }", ""],
+  ["}", ""]
+];
+JA.prog = [...JA.type.slice(0, 3), ...VIDE, ...JA.push2, ...VIDE, ...JA.vide, ...VIDE, ...JA.pop2, ...VIDE, ...JA.main];
+JA.fichier = "Pile.java";
+JA.commande = "javac Pile.java\njava Pile";
+
+const SORTIE = "Je retire 25\nJe retire 7\nJe retire 12";
+const P = { c: C, py: PY, java: JA };
+
+/* ===== TRACES : [morceau de la ligne, cases, nb, variables, commentaire, affichage] ===== */
+const _ = null;
+function traceMain(l) {
+  const N = l === "py" ? null : 0, rem = (...v) => l === "py" ? v : [...v, ...Array(4 - v.length).fill(_)];
+  const reste = (v, n) => l === "py" ? v.slice(0, n) : [...v, _];
+  const A = [12, 7, 25], pre = l === "java" ? "p." : l === "py" ? "p." : "";
+  const emp = v => l === "c" ? `empiler(&p, ${v})` : `p.empiler(${v})`;
+  const t = [];
+  if (l === "c") {
+    t.push(["Pile p;", [_, _, _, _], _, {}, "La pile existe, mais son compteur contient n'importe quoi."]);
+    t.push(["int valeur = 0;", [_, _, _, _], _, { valeur: 0 }, "La variable qui recevra les valeurs est prête."]);
+    t.push(["initialiser(&p)", [_, _, _, _], 0, { valeur: 0 }, "Le compteur vaut 0 : la pile est vide."]);
+  } else t.push([l === "py" ? "p = Pile()" : "new Pile()", rem(), 0, {}, "Une pile vide vient d'être créée."]);
+  const v0 = l === "c" ? { valeur: 0 } : {};
+  t.push([emp(12), rem(12), 1, v0, "12 est posée. C'est la seule, donc c'est le sommet."]);
+  t.push([emp(7), rem(12, 7), 2, v0, "7 est posée sur 12."]);
+  t.push([emp(25), rem(12, 7, 25), 3, v0, "25 est posée. 12 est maintenant sous deux autres."]);
+  let out = "";
+  for (let n = 3; n >= 1; n--) {
+    const v = A[n - 1], avant = l === "c" ? { valeur: n === 3 ? 0 : A[n] } : {};
+    t.push(["while", reste(A, n), n, avant, `Il reste ${n} valeur${n > 1 ? "s" : ""} : la boucle continue.`, out]);
+    if (l === "c") {
+      t.push(["depiler(&p, &valeur)", reste(A, n - 1), n - 1, { valeur: v }, `Le sommet, ${v}, est copié dans valeur.`, out]);
+      out += (out ? "\n" : "") + "Je retire " + v;
+      t.push(["printf(", reste(A, n - 1), n - 1, { valeur: v }, `${v} s'affiche.`, out]);
+    } else {
+      out += (out ? "\n" : "") + "Je retire " + v;
+      t.push([l === "py" ? "print(" : "println(", reste(A, n - 1), n - 1, {}, `${v} est retirée, puis affichée.`, out]);
+    }
+  }
+  t.push(["while", reste(A, 0), 0, l === "c" ? { valeur: 12 } : {}, "La pile est vide : la boucle s'arrête.", out]);
+  if (l === "c") t.push(["return 0;", reste(A, 0), 0, { valeur: 12 }, "Fin du programme.", out]);
+  return t;
+}
+
+/* ===== MORCEAUX DE CODE ===== */
+const TAB = [12, 7, 25, _];
+function morceaux(l) {
+  const c = l === "c", py = l === "py", p = P[l];
+  const nbv = c ? "p->nb" : "nb", cs = c ? "p->cases" : "cases", M = c ? "MAX" : "cases.length";
+  const st = (cc, nb, alerte, vars) => ({ c: cc, nb, alerte, vars });
+  const L = [];
+
+  /* 1. Représenter */
+  L.push(py ? {
+    id: "type", titre: "Une pile vide", besoin: "Avant de poser la première assiette, que doit contenir la mémoire ?",
+    lignes: p.type, trou: 2, depart: st([], 0),
+    opts: [
+      { t: "self.cases = []", ok: 1, why: "Oui. Une liste vide a une longueur de 0 : la pile est vide, et c'est exact.", fx: st([], 0) },
+      { t: "self.cases = [0]", why: "Cette liste contient déjà une valeur, le nombre 0. La pile neuve aurait une assiette que personne n'a posée.", fx: st([0], 1) },
+      { t: "self.cases = [0, 0, 0, 0]", why: "En Python, on ne réserve pas de cases d'avance. Ici, on crée quatre vraies valeurs, donc une pile qui semble déjà contenir quatre assiettes.", fx: st([0, 0, 0, 0], 4) }],
+    traces: [{ nom: "Créer une pile", t: [["def __init__", [], 0, {}, "`Pile()` lance cette fonction."], ["self.cases = []", [], 0, {}, "La liste existe et ne contient rien."]] }]
+  } : {
+    id: "type", titre: "Une pile vide", besoin: "La pile vient d'être créée et ne contient rien. Combien doit valoir le compteur ?",
+    lignes: p.type, trou: c ? 8 : 2, depart: st([_, _, _, _], c ? _ : 0),
+    opts: [
+      { t: c ? "p->nb = 0;" : "private int nb = 0;", ok: 1, why: "Oui. Zéro valeur rangée, et la première case libre est la numéro 0. Les deux sens du compteur sont justes.", fx: st([_, _, _, _], 0) },
+      { t: c ? "p->nb = 1;" : "private int nb = 1;", why: "Le compteur annoncerait une assiette alors que personne n'en a posé. La case 0 ne recevrait jamais de valeur, et on finirait par retirer son contenu.", fx: st([_, _, _, _], 1, "Une assiette fantôme apparaît dans la case 0.") },
+      { t: c ? "p->nb = MAX;" : "private int nb = 4;", why: "C'est le nombre de places, pas le nombre d'assiettes. La pile neuve se croirait pleine et refuserait tout ajout.", fx: st([_, _, _, _], 4, "La pile se croit pleine.") }],
+    traces: [{ nom: "Créer une pile", t: c ? [
+      ["void initialiser", [_, _, _, _], _, {}, "La pile existe déjà en mémoire. Son contenu est quelconque, d'où les points d'interrogation."],
+      ["p->nb = 0;", [_, _, _, _], 0, {}, "Le compteur vaut 0. Le contenu des cases n'a pas d'importance : aucune ne compte."]] : [
+      ["new int[4]", [_, _, _, _], _, {}, "Les quatre cases existent et contiennent 0."],
+      ["private int nb = 0;", [_, _, _, _], 0, {}, "Le compteur vaut 0 : aucune de ces cases ne compte encore."]] }]
+  });
+
+  /* 2. Empiler */
+  L.push({
+    id: "push1", titre: "Poser une valeur", besoin: `La pile contient 12, puis 7. Comment poser 25 dessus ?`,
+    lignes: p.push1, trou: 1, depart: st(py ? [12, 7] : [12, 7, _, _], 2),
+    opts: py ? [
+      { t: "self.cases.append(valeur)", ok: 1, why: "Oui. `append` ajoute à la fin de la liste, le côté que nous avons choisi comme sommet.", fx: st([12, 7, 25], 3) },
+      { t: "self.cases.insert(0, valeur)", why: "25 se retrouve tout en bas, sous les autres. En plus, 12 et 7 ont dû se décaler d'une case chacune.", fx: st([25, 12, 7], 3, "25 est passée sous la pile.") },
+      { t: "self.cases = [valeur]", why: "Cette ligne remplace toute la liste par une nouvelle. 12 et 7 sont perdues.", fx: st([25], 1, "12 et 7 ont disparu.") }] : [
+      { t: `${cs}[${nbv}] = valeur;`, ok: 1, why: "Oui. `nb` vaut 2, et la case 2 est justement la première case libre.", fx: st([12, 7, 25, _], 2, "25 est écrite, mais nb vaut encore 2 : elle ne compte pas encore. La ligne suivante s'en occupe.") },
+      { t: `${cs}[${nbv} - 1] = valeur;`, why: "`nb - 1` vaut 1 : c'est la case de 7, le sommet actuel. 25 prend sa place et 7 est perdue.", fx: st([12, 25, _, _], 2, "7 a été écrasée.") },
+      { t: `${cs}[0] = valeur;`, why: "La case 0 est le bas de la pile. Tu viens d'écraser 12, et chaque ajout écraserait le précédent.", fx: st([25, 7, _, _], 2, "12 a été écrasée.") }],
+    traces: [{ nom: "Empiler 25", t: py ? [
+      ["def empiler", [12, 7], 2, { valeur: 25 }, "On entre dans la fonction avec valeur = 25."],
+      ["append", [12, 7, 25], 3, { valeur: 25 }, "25 arrive à la fin de la liste. La longueur passe à 3."]] : [
+      ["empiler", [12, 7, _, _], 2, { valeur: 25 }, "On entre dans la fonction avec valeur = 25."],
+      ["= valeur;", [12, 7, 25, _], 2, { valeur: 25 }, "25 est écrite dans la case 2, mais ne compte pas encore."],
+      ["nb + 1", [12, 7, 25, _], 3, { valeur: 25 }, "nb passe à 3 : l'assiette 25 est posée."]] }]
+  });
+
+  /* 3. Pile pleine */
+  L.push(py ? {
+    id: "push2", titre: "Et si on continue ?", besoin: "Il y a déjà quatre assiettes. Que se passe-t-il avec une cinquième, la 31 ?",
+    lignes: p.push2, trou: -1, depart: st([12, 7, 25, 8], 4),
+    casse: { b: "Lancer empiler(31)", fx: st([12, 7, 25, 8, 31], 5), txt: "Rien ne casse. La liste Python s'est agrandie toute seule. En C ou en Java, le tableau a une taille fixe et il aurait fallu prévoir le cas « pile pleine »." },
+    q: "Faut-il ajouter une protection dans `empiler` ?",
+    opts: [
+      { t: "Non, le code convient tel quel", ok: 1, why: "Oui. La seule limite est la mémoire de l'ordinateur. Si elle venait à manquer, Python signalerait lui-même une `MemoryError`." },
+      { t: "Oui, il faut refuser la cinquième", why: "Ce serait une limite que personne n'a demandée. Tu peux en vouloir une, par exemple 50 annulations au maximum, mais c'est alors un choix, pas une protection nécessaire." },
+      { t: "Oui, il faut d'abord ajouter une case vide", why: "`append` crée la place et range la valeur en une fois. Ajouter une case avant laisserait une fausse valeur au milieu de la pile." }],
+    traces: [{ nom: "Empiler 31", t: [
+      ["def empiler", [12, 7, 25, 8], 4, { valeur: 31 }, "La liste contient déjà quatre valeurs."],
+      ["append", [12, 7, 25, 8, 31], 5, { valeur: 31 }, "La liste s'agrandit et 31 devient le sommet."]] }]
+  } : {
+    id: "push2", titre: "La pile pleine", besoin: "Les quatre cases sont prises. Que fait notre fonction si on pose une cinquième assiette, la 31 ?",
+    lignes: p.push2, trou: 1, depart: st([12, 7, 25, 8], 4),
+    casse: c ? { b: "Lancer l'ancienne version avec 31", fx: st([12, 7, 25, 8], 32, "31 est tombée sur nb, puis nb a augmenté de 1 : la pile croit contenir 32 valeurs."), txt: "Elle écrit dans `cases[4]`, qui n'existe pas. En C, rien ne t'arrête : 31 atterrit ailleurs en mémoire, ici à la place de `nb`. C'est un comportement indéfini, donc le résultat peut varier d'une machine à l'autre." }
+      : { b: "Lancer l'ancienne version avec 31", fx: st([12, 7, 25, 8], 4, "ArrayIndexOutOfBoundsException"), txt: "Elle vise `cases[4]`, qui n'existe pas. Java arrête tout avec « Index 4 out of bounds for length 4 ». Ce message parle d'un tableau que l'utilisateur de ta pile ne connaît pas." },
+    q: "Quelle condition détecte exactement une pile pleine ?",
+    opts: [
+      { t: `if (${nbv} == ${M}) {`, ok: 1, why: "Oui. Quatre valeurs pour quatre places : la prochaine case libre serait la 4, qui n'existe pas.", fx: st([12, 7, 25, 8], 4, "31 est refusée. Rien n'a changé.") },
+      { t: `if (${nbv} == ${M} - 1) {`, why: "Ici, on refuse dès qu'il y a trois valeurs, alors que la case 3 est encore libre. La quatrième assiette ne pourrait jamais être posée.", fx: st([12, 7, 25, _], 3, "8 est refusée alors qu'il reste une place.") },
+      { t: `if (${nbv} > ${M}) {`, why: "`nb` vaut 4, et 4 n'est pas plus grand que 4. La condition est fausse, donc 31 passe et vise une case inexistante.", fx: st([12, 7, 25, 8], c ? 32 : 4, "31 a franchi la protection.") }],
+    traces: [
+      { nom: "Pile pleine : empiler 31", t: [
+        ["empiler", [12, 7, 25, 8], 4, { valeur: 31 }, "On entre avec valeur = 31."],
+        ["if (", [12, 7, 25, 8], 4, { valeur: 31 }, "4 est égal à 4 : la condition est vraie."],
+        c ? ["return false", [12, 7, 25, 8], 4, { valeur: 31, "réponse": "false" }, "On sort. La pile n'a pas changé."]
+          : ["throw", [12, 7, 25, 8], 4, { valeur: 31, erreur: "la pile est pleine" }, "On sort avec une erreur. La pile n'a pas changé."]] },
+      { nom: "Il reste une place : empiler 8", t: [
+        ["empiler", [12, 7, 25, _], 3, { valeur: 8 }, "On entre avec valeur = 8."],
+        ["if (", [12, 7, 25, _], 3, { valeur: 8 }, "3 est différent de 4 : on saute le bloc."],
+        ["= valeur;", [12, 7, 25, 8], 3, { valeur: 8 }, "8 est écrite dans la case 3."],
+        ["nb + 1", [12, 7, 25, 8], 4, { valeur: 8 }, "nb passe à 4. La pile est pleine."],
+        ...(c ? [["return true", [12, 7, 25, 8], 4, { valeur: 8, "réponse": "true" }, "La fonction répond que tout s'est bien passé."]] : [])] }]
+  });
+
+  /* 4. Dépiler */
+  L.push({
+    id: "pop1", titre: "Retirer une valeur", besoin: py ? "La pile contient 12, 7 et 25. Comment retirer le sommet et le donner à celui qui le demande ?" : "La pile contenait 12, 7 et 25. `nb` vient de passer de 3 à 2. Quelle case faut-il renvoyer ?",
+    lignes: p.pop1, trou: py ? 1 : 2, depart: st(py ? [12, 7, 25] : TAB, py ? 3 : 2),
+    opts: py ? [
+      { t: "return self.cases.pop()", ok: 1, why: "Oui. `pop()` fait deux choses : il retire la dernière valeur et il la donne.", fx: st([12, 7], 2, "", { "renvoyé": 25 }) },
+      { t: "return self.cases.pop(0)", why: "Le 0 désigne la première valeur, donc le bas. Tu tires l'assiette 12 sous les autres, comme à l'étape 2.", fx: st([7, 25], 2, "12 est sortie par le bas.", { "renvoyé": 12 }) },
+      { t: "return self.cases[-1]", why: "`[-1]` lit bien la dernière valeur, 25, mais la laisse dans la liste. Le prochain appel donnerait encore 25.", fx: st([12, 7, 25], 3, "25 est lue, mais toujours là.", { "renvoyé": 25 }) }] : [
+      { t: `return ${cs}[${nbv}];`, ok: 1, why: "Oui. Après la diminution, `nb` vaut 2, le numéro de la case où se trouve 25.", fx: st(TAB, 2, "", { "renvoyé": 25 }) },
+      { t: `return ${cs}[${nbv} + 1];`, why: "`nb + 1` vaut 3 : c'est la case au-dessus du sommet. Personne n'y a rien rangé.", fx: st(TAB, 2, "", { "renvoyé": c ? "?" : 0 }) },
+      { t: `return ${cs}[0];`, why: "La case 0 contient 12, le bas de la pile. C'est la dernière à devoir sortir.", fx: st(TAB, 2, "", { "renvoyé": 12 }) }],
+    traces: [{ nom: "Dépiler", t: py ? [
+      ["def depiler", [12, 7, 25], 3, {}, "On entre dans la fonction. Le sommet est 25."],
+      ["pop()", [12, 7], 2, { "renvoyé": 25 }, "25 est retirée de la liste et renvoyée. 7 devient le sommet."]] : [
+      ["depiler", TAB, 3, {}, "On entre dans la fonction. Le sommet est 25, dans la case 2."],
+      ["nb - 1", TAB, 2, {}, "nb passe à 2. L'assiette 25 ne compte plus, mais sa valeur est encore écrite."],
+      ["return", TAB, 2, { "renvoyé": 25 }, "On lit la case 2 et on renvoie 25."]] }]
+  });
+
+  /* 5. Pile vide */
+  L.push({
+    id: "pop2", titre: "La pile vide", besoin: "Il ne reste aucune assiette, et quelqu'un demande quand même à en retirer une. Que se passe-t-il ?",
+    lignes: [...p.vide, ...VIDE, ...p.pop2], trou: c ? -2 : (py ? 5 : 6), depart: st(py ? [] : [_, _, _, _], 0),
+    casse: py ? { b: "Lancer l'ancienne version", fx: st([], 0, "IndexError: pop from empty list"), txt: "Python s'arrête de lui-même avec « pop from empty list ». C'est une bonne protection, mais le message parle d'une liste alors que l'utilisateur ne voit qu'une pile." }
+      : c ? { b: "Lancer l'ancienne version", fx: st([_, _, _, _], -1, "nb vaut -1 : on lit avant la première case."), txt: "`nb` passe à -1 et on lit `cases[-1]`, hors de la pile. En C, aucun message : la fonction renvoie n'importe quoi, et le prochain ajout écrira lui aussi au mauvais endroit." }
+        : { b: "Lancer l'ancienne version", fx: st([_, _, _, _], -1, "ArrayIndexOutOfBoundsException, et nb reste à -1"), txt: "`nb` passe à -1, puis la lecture de `cases[-1]` provoque une erreur. Pire, `nb` reste à -1 : la pile est abîmée et le prochain ajout échouera aussi." },
+    q: c ? "La fonction renvoie un `int`. Comment prévenir que la pile est vide ?" : "Comment prévenir que la pile est vide ?",
+    opts: c ? [
+      { t: "Renvoyer -1", why: "Et si quelqu'un avait vraiment posé -1 ? On ne pourrait pas distinguer cette valeur d'une erreur." },
+      { t: "Renvoyer 0", why: "Même problème : 0 est une valeur qu'on a le droit de poser. L'erreur passerait pour un résultat normal." },
+      { t: "Renvoyer oui ou non, et donner la valeur par un autre chemin", ok: 1, why: "Oui. La réponse et la valeur ne peuvent plus se confondre. En C, l'autre chemin sera l'adresse d'une variable." }] : [
+      { t: py ? 'raise IndexError("la pile est vide")' : 'throw new IllegalStateException("la pile est vide");', ok: 1, why: "Oui. Une erreur ne ressemble à aucune valeur, donc personne ne peut la prendre pour un résultat." },
+      { t: py ? "return -1" : "return -1;", why: "Et si quelqu'un avait vraiment posé -1 ? On ne pourrait pas distinguer cette valeur d'une erreur.", fx: st(py ? [] : [_, _, _, _], 0, "", { "renvoyé": -1 }) },
+      { t: py ? "return None" : "return 0;", why: py ? "`None` peut lui aussi être posé sur la pile. Et si l'appelant oublie de vérifier, l'erreur éclatera plus loin, là où on ne la cherche pas." : "0 est une valeur qu'on a le droit de poser. L'erreur passerait pour un résultat normal.", fx: st(py ? [] : [_, _, _, _], 0, "", { "renvoyé": py ? "None" : 0 }) }],
+    traces: [
+      { nom: "Pile vide", t: [
+        [c ? "bool depiler" : "depiler(", py ? [] : TAB, 0, {}, "On entre dans la fonction. Aucune valeur ne compte."],
+        ["if ", py ? [] : TAB, 0, {}, "La pile est vide : la condition est vraie."],
+        c ? ["return false", TAB, 0, { "réponse": "false" }, "On sort sans rien toucher."]
+          : [py ? "raise" : "throw", py ? [] : TAB, 0, { erreur: "la pile est vide" }, "On sort avec une erreur. La pile n'a pas changé."]] },
+      { nom: "Deux valeurs : 12 et 7", t: py ? [
+        ["depiler(", [12, 7], 2, {}, "On entre dans la fonction. Le sommet est 7."],
+        ["if ", [12, 7], 2, {}, "La pile n'est pas vide : on saute le bloc."],
+        ["pop()", [12], 1, { "renvoyé": 7 }, "7 est retirée et renvoyée."]] : [
+        [c ? "bool depiler" : "depiler(", TAB, 2, {}, "On entre dans la fonction. Le sommet est 7. Le 25 est un reste, il ne compte plus."],
+        ["if ", TAB, 2, {}, "La pile n'est pas vide : on saute le bloc."],
+        ["nb - 1", TAB, 1, {}, "nb passe à 1, le numéro de la case de 7."],
+        ...(c ? [["*valeur =", TAB, 1, { "*valeur": 7 }, "7 est copiée dans la variable de l'appelant."], ["return true", TAB, 1, { "*valeur": 7, "réponse": "true" }, "La fonction confirme le retrait."]]
+          : [["return cases[nb]", TAB, 1, { "renvoyé": 7 }, "On lit la case 1 et on renvoie 7."]])] }]
+  });
+
+  /* 6. Programme complet */
+  L.push({
+    id: "prog", titre: "Le programme complet", besoin: "On réunit tous les morceaux. Le programme pose 12, puis 7, puis 25, et retire tout.",
+    lignes: p.prog, trou: -2, depart: st(py ? [] : [_, _, _, _], 0), complet: true,
+    q: "Dans quel ordre les valeurs vont-elles s'afficher ?",
+    opts: [
+      { t: "12, 7, 25", why: "Ce serait l'ordre de pose. Pour sortir 12 en premier, il faudrait la tirer sous les deux autres." },
+      { t: "25, 7, 12", ok: 1, why: "Oui. À chaque tour, seul le sommet sort. Vider une pile donne donc les valeurs dans l'ordre inverse." },
+      { t: "25, 25, 25", why: "Ce serait le cas si on lisait le sommet sans le retirer. Ici, chaque retrait fait diminuer la pile." }],
+    traces: [{ nom: "Exécuter le programme principal", main: true, t: traceMain(l) }]
+  });
+  return L;
+}
+
+/* ===== ORDRE DES ÉTAPES EN FRANÇAIS ===== */
+function etapesFr(l) {
+  if (l === "py") return [
+    { nom: "Retirer", items: [
+      ["Vérifier que la liste contient au moins une valeur", "On vérifie d'abord, sinon on demanderait à retirer une valeur qui n'existe pas."],
+      ["Retirer la dernière valeur de la liste", "Il faut avoir vérifié avant, et avoir la valeur en main avant de la donner."],
+      ["Donner cette valeur à celui qui la demande", "On ne peut donner la valeur qu'après l'avoir retirée. Donner termine la fonction."]] }];
+  return [
+    { nom: "Poser", items: [
+      ["Vérifier qu'il reste une case libre", "On vérifie d'abord : après avoir écrit hors des cases, il est trop tard."],
+      ["Écrire la valeur dans la case numéro nb", "Avant d'augmenter `nb`, il désigne la case libre. Après, il désignerait la suivante et laisserait un trou."],
+      ["Augmenter nb de 1", "On ne compte la valeur qu'une fois rangée."]] },
+    { nom: "Retirer", items: [
+      ["Vérifier qu'il y a au moins une valeur", "On vérifie d'abord, sinon `nb` descendrait à -1."],
+      ["Diminuer nb de 1", "Avec trois valeurs, `nb` vaut 3 mais le sommet est dans la case 2. Il faut donc diminuer avant de lire."],
+      ["Lire la case numéro nb", "On ne lit qu'après avoir diminué `nb`. Avant, il désigne la case libre au-dessus du sommet."]] }];
+}
+
+/* ===== DÉFIS ===== */
+function defi1(l) {
+  const c = l === "c", py = l === "py";
+  const lignes = py ? [
+    PY.pop2[0], PY.pop2[1], PY.pop2[2],
+    ["        return self.cases.pop(0)", "L'erreur est ici. Le 0 demande la première valeur de la liste, donc le bas de la pile. Il faut `pop()` sans nombre pour retirer la dernière."]] : c ? [
+    C.pop2[0], C.pop2[1], C.pop2[2], C.pop2[3],
+    ["    *valeur = p->cases[p->nb];", "Lit la case numéro `nb`. Mais `nb` n'a pas encore diminué, donc c'est la case libre au-dessus du sommet. Cette ligne est arrivée trop tôt."],
+    ["    p->nb = p->nb - 1;", "Compte une valeur de moins. La ligne est juste, mais elle devait passer avant la lecture."],
+    C.pop2[6], C.pop2[7]] : [
+    JA.pop2[0], JA.pop2[1], JA.pop2[2], JA.pop2[3],
+    ["        int valeur = cases[nb];", "Lit la case numéro `nb`. Mais `nb` n'a pas encore diminué, donc c'est la case libre au-dessus du sommet. Cette ligne est arrivée trop tôt."],
+    ["        nb = nb - 1;", "Compte une valeur de moins. La ligne est juste, mais elle devait passer avant la lecture."],
+    ["        return valeur;", "Donne ce qui a été lu, donc ici une valeur que personne n'a posée."],
+    ["    }", ""]];
+  const D = py ? [12, 7, 25] : TAB, d = { c: D, nb: 3 };
+  return {
+    lignes, depart: d,
+    q1: "La pile contient 12, 7 et 25. Quelle valeur ce `depiler` donne-t-il ?",
+    o1: py ? [
+      { t: "25", why: "C'est ce qu'on voudrait. Regarde ce que `pop` reçoit entre parenthèses, et rappelle-toi où est le numéro 0." , fx: d },
+      { t: "7", why: "7 est au milieu, au numéro 1. Aucune ligne ne vise ce numéro.", fx: d },
+      { t: "12", ok: 1, why: "Oui. `pop(0)` retire la première valeur, donc le bas de la pile.", fx: { c: [7, 25], nb: 2, alerte: "12 est sortie par le bas.", vars: { "renvoyé": 12 } } }] : [
+      { t: "25", why: "C'est ce qu'on voudrait. 25 est dans la case 2, mais au moment de lire, combien vaut `nb` ?", fx: d },
+      { t: "12", why: "12 est dans la case 0. Aucune ligne ne vise cette case.", fx: d },
+      { t: c ? "Un contenu imprévisible" : "0", ok: 1, why: c ? "Oui. `nb` vaut encore 3 et la case 3 n'a jamais été remplie. En C, on y lit un reste quelconque." : "Oui. `nb` vaut encore 3 et la case 3 n'a jamais été remplie. Java y avait mis 0.", fx: { c: D, nb: 2, alerte: "La case 3 a été lue à la place de la case 2.", vars: { [c ? "*valeur" : "renvoyé"]: c ? "?" : 0 } } }],
+    q2: "Quelle réparation suffit ?",
+    o2: py ? [
+      { t: "Écrire pop() sans nombre", ok: 1, why: "Oui. Sans nombre, `pop` retire la dernière valeur, donc le sommet.", fx: { c: [12, 7], nb: 2, vars: { "renvoyé": 25 } } },
+      { t: "Écrire pop(1)", why: "Le numéro 1 est 7. On retirerait une assiette du milieu.", fx: { c: [12, 25], nb: 2, alerte: "7 est sortie du milieu.", vars: { "renvoyé": 7 } } },
+      { t: "Supprimer le if", why: "Le `if` protège la pile vide. Le supprimer ne change rien au choix de la valeur.", fx: { c: [7, 25], nb: 2, alerte: "12 sort toujours par le bas.", vars: { "renvoyé": 12 } } }] : [
+      { t: "Diminuer nb avant de lire la case", ok: 1, why: "Oui. `nb` passe à 2, puis on lit la case 2, celle de 25.", fx: { c: D, nb: 2, vars: { [c ? "*valeur" : "renvoyé"]: 25 } } },
+      { t: "Supprimer la ligne qui diminue nb", why: "On lirait toujours la case 3, et en plus la pile ne diminuerait jamais.", fx: { c: D, nb: 3, alerte: "La case 3 est lue, et 25 est toujours là." } },
+      { t: "Supprimer le if", why: "Le `if` protège la pile vide. Le supprimer ne change rien à la case lue.", fx: { c: D, nb: 2, alerte: "La case 3 est toujours lue." } }],
+    corrige: py ? PY.pop2 : c ? C.pop2 : JA.pop2
+  };
+}
+
+function defi2(l) {
+  if (l === "py") return {
+    lignes: [
+      ["    def sommet(self):", "Regarde le sommet sans le retirer. La pile doit rester exactement la même."],
+      ["        if {0}:", "Une pile vide n'a pas de sommet. On vérifie avant de lire."],
+      ['            raise IndexError("la pile est vide")', "Signale l'erreur avec un message clair, comme dans `depiler`."],
+      ["        return {1}", "`[-1]` désigne la dernière valeur de la liste. Elle est lue, mais reste en place."]],
+    trous: [[
+      { t: "self.est_vide()", ok: 1, why: "La condition est vraie seulement quand il n'y a rien à lire." },
+      { t: "not self.est_vide()", why: "Première condition : c'est l'inverse. On signalerait une erreur quand la pile est remplie, et on lirait quand elle est vide." },
+      { t: "len(self.cases) == 4", why: "Première condition : quatre valeurs, ce n'est pas un problème pour lire. La pile vide, elle, passerait sans contrôle." }], [
+      { t: "self.cases[-1]", ok: 1, why: "La dernière valeur est lue et reste dans la liste." },
+      { t: "self.cases.pop()", why: "Valeur renvoyée : tu as bien 25, mais elle a quitté la pile. On voulait seulement regarder." },
+      { t: "self.cases[0]", why: "Valeur renvoyée : le numéro 0 est le bas de la pile, donc 12." }]],
+    fx: [{ c: [12, 7, 25], nb: 3, vars: { "renvoyé": 25 } }, { c: [12, 7], nb: 2, alerte: "25 a été retirée.", vars: { "renvoyé": 25 } }, { c: [12, 7, 25], nb: 3, vars: { "renvoyé": 12 } }]
+  };
+  const c = l === "c";
+  return {
+    lignes: c ? [
+      ["bool sommet(const Pile *p, int *valeur) {", "Regarde le sommet sans le retirer. `const` promet que la pile ne changera pas. La valeur passe par l'adresse `valeur`, comme dans `depiler`."],
+      ["    if ({0}) {", "Une pile vide n'a pas de sommet. On vérifie avant de lire."],
+      ["        return false;", "Répond qu'il n'y a rien à regarder et quitte la fonction."],
+      ["    }", ""],
+      ["    *valeur = {1};", "`nb` donne la première case libre, donc le sommet est juste en dessous, en `nb - 1`. On ne change pas `nb`, car rien n'est retiré."],
+      ["    return true;", "Répond que la valeur a bien été copiée."],
+      ["}", ""]] : [
+      ["    public int sommet() {", "Regarde le sommet sans le retirer. La pile doit rester exactement la même."],
+      ["        if ({0}) {", "Une pile vide n'a pas de sommet. On vérifie avant de lire."],
+      ['            throw new IllegalStateException("la pile est vide");', "Signale l'erreur avec un message clair, comme dans `depiler`."],
+      ["        }", ""],
+      ["        return {1};", "`nb` donne la première case libre, donc le sommet est juste en dessous, en `nb - 1`. On ne change pas `nb`, car rien n'est retiré."],
+      ["    }", ""]],
+    trous: [[
+      { t: c ? "est_vide(p)" : "estVide()", ok: 1, why: "La condition est vraie seulement quand il n'y a rien à lire." },
+      { t: c ? "!est_vide(p)" : "!estVide()", why: "Première condition : c'est l'inverse. On refuserait de lire une pile remplie, et on lirait une pile vide." },
+      { t: c ? "p->nb == MAX" : "nb == cases.length", why: "Première condition : une pile pleine a un sommet, on peut le lire. La pile vide, elle, passerait sans contrôle." }], [
+      { t: c ? "p->cases[p->nb - 1]" : "cases[nb - 1]", ok: 1, why: "Avec trois valeurs, on lit la case 2 : 25." },
+      { t: c ? "p->cases[p->nb]" : "cases[nb]", why: "Case lue : `nb` vaut 3 et la case 3 est libre. Dans `depiler`, `nb` avait d'abord diminué, ici non." },
+      { t: c ? "p->cases[0]" : "cases[0]", why: "Case lue : la case 0 est le bas de la pile, donc 12." }]],
+    fx: [25, c ? "?" : 0, 12].map(v => ({ c: TAB, nb: 3, vars: { [c ? "*valeur" : "renvoyé"]: v } }))
+  };
+}
+
+const SITUATIONS = [
+  { t: "Le bouton « Précédent » du navigateur ramène à la page que tu viens de quitter.", pile: 1, oui: "Oui, c'est une pile. Chaque page quittée est posée dessus, et « Précédent » reprend la dernière.", non: "Regarde l'ordre : la première page qu'on retrouve est la dernière quittée. C'est exactement le sommet d'une pile." },
+  { t: "Une imprimante reçoit dix documents et les imprime dans l'ordre d'arrivée.", pile: 0, oui: "Avec une pile, le dernier document envoyé passerait avant tous les autres. Ici, le premier arrivé sort en premier : c'est une file.", non: "Bien vu. Le premier arrivé sort en premier. Cette autre structure s'appelle une file." },
+  { t: "Une fonction en appelle une autre, qui en appelle une troisième. Chacune doit finir avant celle qui l'a appelée.", pile: 1, oui: "Oui. Le dernier appel commencé est le premier terminé. C'est la « pile d'appels » que tu croises dans les messages d'erreur.", non: "La dernière fonction appelée est la première à finir, puis on revient à la précédente. C'est l'ordre d'une pile." },
+  { t: "Un répertoire doit donner le numéro de n'importe quel contact, d'après son nom.", pile: 0, oui: "Pour atteindre un contact du milieu, il faudrait retirer tous ceux du dessus. Une pile ne sait donner que son sommet.", non: "Bien vu. On veut accéder à n'importe quel élément, alors qu'une pile ne donne que le sommet. Un dictionnaire convient mieux." }
+];
+
+function defi4(l) {
+  const c = l === "c", py = l === "py";
+  const S = {
+    c: [
+      ["bool bien_fermees(const char *texte) {", "Reçoit un texte et répond par oui ou non. `const char *` est l'adresse de son premier caractère, avec la promesse de ne pas le modifier."],
+      ["    Pile p;", "La pile gardera les symboles ouverts qui attendent leur fermeture."],
+      ["    int ouvrant = 0;", "Recevra le symbole retiré de la pile. Un caractère est un petit nombre en C, donc un `int` peut le contenir."],
+      ["    initialiser(&p);", "Au début, aucun symbole n'attend : la pile est vide."],
+      ["    for (int i = 0; texte[i] != '\\0'; i = i + 1) {", "Avance d'un caractère à la fois. En C, un texte se termine par le caractère spécial `\\0`, qui arrête la boucle."],
+      ["        char c = texte[i];", "Garde le caractère du moment sous un nom court."],
+      ["        if (c == '(' || c == '[') {", "`||` veut dire « ou ». On repère un symbole qui s'ouvre."],
+      ["            {0}", "Le symbole attend sa fermeture, donc on le pose. Le dernier ouvert se trouve au sommet. On suppose au plus 4 symboles ouverts à la fois : au-delà, `empiler` refuserait et il faudrait augmenter `MAX`."],
+      ["        }", ""],
+      ["        if (c == ')' || c == ']') {", "On repère un symbole qui ferme. Les autres caractères ne passent dans aucun des deux `if` et sont ignorés."],
+      ["            if ({1}) {", "Si rien n'est ouvert, cette fermeture n'a rien à fermer. C'est le cas du texte `a)`."],
+      ["                return false;", "Une seule erreur suffit pour répondre non, donc on s'arrête."],
+      ["            }", ""],
+      ["            {2}", "Reprend le dernier symbole ouvert et l'enlève : il vient de trouver sa fermeture. S'il restait, il bloquerait ceux du dessous."],
+      ["            if (c == ')' && ouvrant != '(') {", "`&&` veut dire « et », `!=` veut dire « différent ». Une parenthèse fermante exige une parenthèse ouvrante."],
+      ["                return false;", "Les deux symboles ne vont pas ensemble, comme dans `(]`."],
+      ["            }", ""],
+      ["            if (c == ']' && ouvrant != '[') {", "Même vérification pour les crochets."],
+      ["                return false;", "Le crochet ferme autre chose qu'un crochet : c'est faux."],
+      ["            }", ""],
+      ["        }", ""],
+      ["    }", ""],
+      ["    return {3};", "À la fin, tout est correct seulement si plus rien n'attend. Pour `((`, deux symboles restent dans la pile et la réponse est non."],
+      ["}", ""]],
+    py: [
+      ["def bien_fermees(texte):", "Reçoit un texte et répond `True` ou `False`."],
+      ["    p = Pile()", "La pile gardera les symboles ouverts qui attendent leur fermeture. Au début, aucun n'attend."],
+      ["    for c in texte:", "Prend les caractères un par un, de gauche à droite."],
+      ['        if c in "([":', "Repère un symbole qui s'ouvre : `in` vérifie que `c` est l'un des deux."],
+      ["            {0}", "Le symbole attend sa fermeture, donc on le pose. Le dernier ouvert se trouve au sommet."],
+      ['        if c in ")]":', "Repère un symbole qui ferme. Les autres caractères ne passent dans aucun des deux `if` et sont ignorés."],
+      ["            if {1}:", "Si rien n'est ouvert, cette fermeture n'a rien à fermer. C'est le cas du texte `a)`."],
+      ["                return False", "Une seule erreur suffit pour répondre non, donc on s'arrête."],
+      ["            {2}", "Reprend le dernier symbole ouvert et l'enlève : il vient de trouver sa fermeture. S'il restait, il bloquerait ceux du dessous."],
+      ['            if c == ")" and ouvrant != "(":', "`!=` veut dire « différent ». Une parenthèse fermante exige une parenthèse ouvrante."],
+      ["                return False", "Les deux symboles ne vont pas ensemble, comme dans `(]`."],
+      ['            if c == "]" and ouvrant != "[":', "Même vérification pour les crochets."],
+      ["                return False", "Le crochet ferme autre chose qu'un crochet : c'est faux."],
+      ["    return {3}", "À la fin, tout est correct seulement si plus rien n'attend. Pour `((`, deux symboles restent dans la pile et la réponse est non."]],
+    java: [
+      ["    static boolean bienFermees(String texte) {", "Reçoit un texte et répond par oui ou non. `static` permet de l'appeler sans avoir déjà une pile."],
+      ["        Pile p = new Pile();", "La pile gardera les symboles ouverts qui attendent leur fermeture. Au début, aucun n'attend."],
+      ["        for (int i = 0; i < texte.length(); i = i + 1) {", "Avance d'un caractère à la fois, jusqu'à la fin du texte."],
+      ["            char c = texte.charAt(i);", "`charAt(i)` donne le caractère numéro `i`. On le garde sous un nom court."],
+      ["            if (c == '(' || c == '[') {", "`||` veut dire « ou ». On repère un symbole qui s'ouvre."],
+      ["                {0}", "Le symbole attend sa fermeture, donc on le pose. Java transforme le caractère en nombre. On suppose au plus 4 symboles ouverts à la fois : au-delà, `empiler` signalerait une erreur et il faudrait agrandir le tableau."],
+      ["            }", ""],
+      ["            if (c == ')' || c == ']') {", "On repère un symbole qui ferme. Les autres caractères ne passent dans aucun des deux `if` et sont ignorés."],
+      ["                if ({1}) {", "Si rien n'est ouvert, cette fermeture n'a rien à fermer. C'est le cas du texte `a)`."],
+      ["                    return false;", "Une seule erreur suffit pour répondre non, donc on s'arrête."],
+      ["                }", ""],
+      ["                {2}", "Reprend le dernier symbole ouvert et l'enlève : il vient de trouver sa fermeture. S'il restait, il bloquerait ceux du dessous."],
+      ["                if (c == ')' && ouvrant != '(') {", "`&&` veut dire « et », `!=` veut dire « différent ». Une parenthèse fermante exige une parenthèse ouvrante."],
+      ["                    return false;", "Les deux symboles ne vont pas ensemble, comme dans `(]`."],
+      ["                }", ""],
+      ["                if (c == ']' && ouvrant != '[') {", "Même vérification pour les crochets."],
+      ["                    return false;", "Le crochet ferme autre chose qu'un crochet : c'est faux."],
+      ["                }", ""],
+      ["            }", ""],
+      ["        }", ""],
+      ["        return {3};", "À la fin, tout est correct seulement si plus rien n'attend. Pour `((`, deux symboles restent dans la pile et la réponse est non."],
+      ["    }", ""]]
+  };
+  const B = {
+    c: { push: "empiler(&p, c);", pop: "depiler(&p, &ouvrant);", peek: "sommet(&p, &ouvrant);", vide: "est_vide(&p)", plein: "!est_vide(&p)", vrai: "true" },
+    py: { push: "p.empiler(c)", pop: "ouvrant = p.depiler()", peek: "ouvrant = p.sommet()", vide: "p.est_vide()", plein: "not p.est_vide()", vrai: "True" },
+    java: { push: "p.empiler(c);", pop: "int ouvrant = p.depiler();", peek: "int ouvrant = p.sommet();", vide: "p.estVide()", plein: "!p.estVide()", vrai: "true" }
+  }[l];
+  const ins = ["pop", "peek", "push"], con = ["plein", "vrai", "vide"];
+  return { lignes: S[l], banque: B, trous: [ins, con, ins, con], sol: ["push", "vide", "pop", "vide"] };
+}
+const DIAG4 = [
+  { pop: "Quand un symbole s'ouvre, tu retires quelque chose de la pile. Rien n'y a encore été posé, donc les symboles ouverts ne sont jamais retenus.", peek: "Quand un symbole s'ouvre, tu regardes la pile sans rien y ajouter. Le symbole est oublié aussitôt." },
+  { plein: "Tu réponds non quand un symbole attend justement cette fermeture. C'est le cas contraire qui pose problème.", vrai: "Avec une condition toujours vraie, la moindre fermeture fait répondre non, même dans `()`." },
+  { peek: "Tu regardes le dernier symbole ouvert, mais il reste dans la pile alors qu'il est maintenant fermé. À la fin, la pile n'est pas vide.", push: "Tu poses la fermeture au lieu de reprendre le symbole qui l'attendait. Il n'y a alors rien à comparer." },
+  { plein: "Tu réponds oui quand des symboles attendent encore leur fermeture. Regarde le test `((`.", vrai: "Tu réponds oui sans regarder si un symbole attend encore. Regarde le test `((`." }
+];
+const TESTS4 = [["(a[i])", true], ["()", true], ["(]", false], ["a)", false], ["((", false], ["([)]", false]];
+function simuler4(l, r, texte) {
+  const p = []; let o = l === "c" ? 0 : undefined;
+  const ERR = m => { throw new Error(m); };
+  const ins = (k, c) => {
+    if (k === "push") { p.push(c); return; }
+    if (!p.length) { if (l === "c") return; ERR("erreur : pile vide"); }
+    o = k === "pop" ? p.pop() : p[p.length - 1];
+  };
+  const con = k => k === "vrai" ? true : k === "vide" ? p.length === 0 : p.length > 0;
+  try {
+    for (const c of texte) {
+      if (l === "java") o = undefined;
+      if ("([".includes(c)) ins(r[0], c);
+      if (l === "java") o = undefined;
+      if (")]".includes(c)) {
+        if (con(r[1])) return false;
+        ins(r[2], c);
+        if (o === undefined) ERR("erreur : ouvrant n'existe pas");
+        if (c === ")" && o !== "(") return false;
+        if (c === "]" && o !== "[") return false;
+      }
+    }
+    return con(r[3]);
+  } catch (e) { return e.message; }
+}
+/* ===== OUTILS ===== */
+const CLE = "piles-v1";
+const S = Object.assign({ th: "pois", l: "c", e: 1, prev: null, fin: null, faits: {}, mc: {}, res: {}, m: 0, d: 0 }, lire());
+function lire() { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } }
+function garder() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* stockage indisponible : tant pis */ } }
+const doux = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const $ = s => document.querySelector(s);
+function h(tag, at, ...en) {
+  const e = document.createElement(tag);
+  for (const k in at || {}) {
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), at[k]);
+    else if (k === "html") e.innerHTML = at[k];
+    else if (k === "aria-pressed") e.setAttribute(k, String(at[k]));
+    else if (at[k] !== false && at[k] != null) e.setAttribute(k, at[k] === true ? "" : at[k]);
+  }
+  en.flat(9).forEach(x => { if (x != null && x !== false) e.append(x); });
+  return e;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+const p = (s, c) => h("p", { html: fmt(s), class: c });
+const btn = (t, f, c) => h("button", { class: "btn " + (c || ""), type: "button", onclick: f }, t);
+const MOTS = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(typedef|struct|int|bool|void|return|if|while|for|const|char|true|false|class|def|self|not|and|in|raise|public|private|static|final|boolean|throw|new|String)\b/g;
+const colorer = s => s.replace(/&lt;/g, "<").replace(/([^]*)/, s0 => { let o = "", i = 0; s0.replace(MOTS, (m, ch, kw, pos) => { o += esc(s0.slice(i, pos)) + (kw ? `<span class="kw">${m}</span>` : esc(m)); i = pos + m.length; return m; }); return o + esc(s0.slice(i)); });
+const vider = e => { e.replaceChildren(); return e; };
+
+/* ===== ASSIETTES ===== */
+const STYLE = { 12: ["#c4574f", "pois"], 7: ["#d49a3a", "trait"], 25: ["#3f8f8a", "lisere"], 8: ["#8a5a9c", "vague"], 31: ["#5c8a45", "pois"] };
+function svgAssiette(v) {
+  const [c, m] = STYLE[v] || ["#7b7f88", "trait"]; let d = "";
+  if (m === "pois") for (let x = 42; x < 190; x += 18) d += `<circle cx="${x}" cy="${27 + (x % 4 ? 0 : 4)}" r="3.2"/>`;
+  if (m === "trait") for (let x = 40; x < 190; x += 14) d += `<path d="M${x} 21v16" stroke="#fff" stroke-width="3"/>`;
+  if (m === "lisere") d = '<path d="M24 25Q110 37 196 25M40 34Q110 44 180 34" fill="none" stroke="#fff" stroke-width="3"/>';
+  if (m === "vague") d = '<path d="M30 30q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#fff" stroke-width="3"/>';
+  return `<svg viewBox="0 0 220 52" aria-hidden="true"><path d="M5 13Q12 42 62 47L74 51H146L158 47Q208 42 215 13Z" fill="${c}"/><g fill="#fff" opacity=".5">${d}</g><ellipse cx="110" cy="13" rx="105" ry="11" fill="${c}"/><ellipse cx="110" cy="13" rx="105" ry="11" fill="#fff" opacity=".45"/><ellipse cx="110" cy="14" rx="76" ry="6.5" fill="${c}" opacity=".55"/><rect x="85" y="24" width="50" height="23" rx="11" fill="#fffaf2"/><text x="110" y="41.500" text-anchor="middle" font-size="18" font-weight="700" fill="#2a1c18" font-family="Arial,sans-serif">${esc(v ?? "?")}</text></svg>`;
+}
+function assiette(v, clic, label, cls) {
+  return h(clic ? "button" : "div", { class: "as " + (cls || ""), type: clic && "button", "data-v": v, "aria-label": label, html: svgAssiette(v), onclick: clic });
+}
+function dessinerPile(zone, vals, clic) {
+  vider(zone);
+  const pas = Math.min(.15, .6 / Math.max(1, vals.length - 1)); /* part de la largeur d'une assiette */
+  vals.forEach((v, i) => {
+    const haut = i === vals.length - 1;
+    const a = assiette(v, clic && (() => clic(v, i, a)), clic && `Assiette ${v}, ${haut ? "sur le dessus" : "sous " + (vals.length - 1 - i) + " autre" + (vals.length - 1 - i > 1 ? "s" : "")}. Prendre`);
+    a.style.bottom = `calc(${i * pas} * min(100cqw, 212px))`; a.style.zIndex = i + 1; zone.append(a);
+  });
+}
+function glisser(racine, faire) {          /* fait voler les assiettes de leur ancienne place à la nouvelle */
+  const av = {}; racine.querySelectorAll(".as").forEach(a => av[a.dataset.v] = a.getBoundingClientRect());
+  faire();
+  if (doux) return;
+  racine.querySelectorAll(".as").forEach(a => {
+    const b = av[a.dataset.v], n = a.getBoundingClientRect(); if (!b) return;
+    const x = b.left - n.left, y = b.top - n.top; if (Math.abs(x) + Math.abs(y) < 2) return;
+    a.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${x / 2}px,${Math.min(y, 0) - 45}px)`, offset: .5 }, { transform: "none" }], { duration: 380, easing: "ease-in-out" });
+  });
+}
+/* table : réserve à gauche, pile à droite */
+function table(o) {
+  const res = h("div", { class: "reserve" }), pil = h("div", { class: "pile" });
+  const dire = h("p", { class: "cap", role: "status" });
+  const el = h("div", {}, h("div", { class: "table" }, h("div", { class: "zone" }, res, h("small", {}, o.nomRes || "À côté")), h("div", { class: "zone" }, pil, h("small", {}, "La pile"))), dire);
+  const T = { el, pil, res, pile: [...o.pile], cote: [...(o.cote || [])], dire: s => dire.innerHTML = fmt(s) };
+  T.maj = () => {
+    vider(res).append(...T.cote.map(v => assiette(v, () => T.poser(v), `Assiette ${v}, à côté. Poser sur la pile`)));
+    dessinerPile(pil, T.pile, (v, i, a) => {
+      if (T.fige) return;
+      if (i === T.pile.length - 1) T.prendre(); else o.dessous(T, v, i, a);
+    });
+  };
+  T.poser = v => { if (T.fige) return; if (o.sansPose) { T.dire("Garde celle-là de côté : ta mission est dans la pile."); return; } glisser(el, () => { T.cote = T.cote.filter(x => x !== v); T.pile.push(v); T.maj(); }); o.apres && o.apres(T, "poser", v); };
+  T.prendre = () => { const v = T.pile[T.pile.length - 1]; glisser(el, () => { T.pile.pop(); T.cote.push(v); T.maj(); }); o.apres && o.apres(T, "prendre", v); };
+  T.maj(); return T;
+}
+
+/* ===== OBJET + MÉMOIRE ===== */
+function scene(l) {
+  const pil = h("div", { class: "pile" }), mem = h("div", { class: "mem" }), vars = h("div", { class: "vars" }), al = h("p", { class: "alerte" });
+  const el = h("div", {}, h("div", { class: "sc" }, h("div", {}, pil, h("div", { class: "cap" }, "La pile")), h("div", {}, mem, h("div", { class: "cap" }, "La mémoire"))), vars, al);
+  function set(s) {
+    const py = l === "py", c = py ? s.c.slice() : s.c, n = s.nb;
+    const val = v => v == null ? (l === "c" ? "?" : 0) : v;
+    dessinerPile(pil, c.slice(0, Math.max(0, n ?? 0)).map(val));
+    vider(mem);
+    if (py && !c.length) mem.append(h("div", { class: "cell" }, h("i", {}, "cases"), h("b", {}, "[ ]"), h("em", {}, "liste vide")));
+    for (let i = c.length - 1; i >= 0; i--) {
+      const lib = !py && i === n, reste = !py && (n == null || i >= n);
+      const note = py ? (i === c.length - 1 ? "sommet" : "") : i === n - 1 ? "sommet" : lib ? "libre, nb" : reste ? "libre" : "";
+      mem.append(h("div", { class: "cell" + (reste ? " reste" : "") + (lib ? " lib" : "") }, h("i", {}, `cases[${i}]`), h("b", {}, val(c[i])), h("em", {}, note)));
+    }
+    mem.append(h("div", { class: "cell" }, h("i", {}, py ? "len" : "nb"), h("b", {}, n == null ? "?" : n), h("em", {}, py ? "valeurs" : "compteur")));
+    vider(vars); for (const k in s.vars || {}) vars.append(h("span", {}, `${k} : ${s.vars[k]}`));
+    al.textContent = s.alerte ? "⚠ " + s.alerte : "";
+  }
+  return { el, set };
+}
+
+/* ===== QUESTION À CHOIX ===== */
+function qcm(o) {
+  const fb = h("div", { role: "status" }); let err = 0;
+  const bs = o.opts.map(x => h("button", { class: "opt" + (o.code ? " k" : ""), type: "button", onclick: () => {
+    const b = bs[o.opts.indexOf(x)];
+    b.classList.add(x.ok ? "oui" : "non"); b.disabled = true;
+    vider(fb).append(p(x.why, "fb " + (x.ok ? "oui" : "non")));
+    if (x.fx && o.fx) o.fx(x.fx);
+    if (x.ok || o.unique) { bs.forEach(y => y.disabled = true); o.fini && o.fini(err, x); } else err++;
+  } }, x.t));
+  return h("div", {}, o.q && p(o.q), h("div", { class: "opts" }, bs), fb);
+}
+
+/* ===== LISTE DE CODE ===== */
+function ligneCode([c, x], o) {
+  const pre = h("pre");
+  const bouts = c.split(/\{(\d)\}/);
+  if (bouts.length > 1 && o.trous) bouts.forEach((b, i) => i % 2 ? pre.append(o.trous(+b)) : pre.append(h("span", { html: colorer(b) })));
+  else pre.innerHTML = colorer(c);
+  return h("div", { class: "lg" + (c ? "" : " vid") }, c && pre, x && !o.muet && p(x));
+}
+function listing(lignes, o = {}) {
+  const ls = lignes.map((l, i) => i === o.trou ? h("div", { class: "lg" }, h("pre", {}, l[0].match(/^ */)[0], h("span", { class: "trou" }, "à toi de choisir"))) : ligneCode(l, o));
+  return { el: h("div", { class: "code" }, ls), ls };
+}
+
+/* ===== EXÉCUTION PAS À PAS ===== */
+function executer(l, m, liste, sc, fini) {
+  const act = h("div", { class: "act" }), dit = h("p", { role: "status" }), ecr = m.complet && h("div", { class: "ecran", "aria-label": "Affichage du programme" });
+  let k = 0, i = -1;
+  const deb = Math.max(0, m.lignes.findIndex(x => /int main|static void main|^p = Pile/.test(x[0])));
+  const suiv = btn("Ligne suivante", () => { i++; montrer(); }, "p"), rep = btn("Reprendre au début", () => { i = -1; montrer(); });
+  const ong = m.traces.length > 1 && h("div", { class: "puces" }, m.traces.map((t, j) => h("button", { type: "button", onclick: () => { k = j; i = -1; montrer(); } }, t.nom)));
+  function montrer() {
+    const t = m.traces[k].t;
+    ong && [...ong.children].forEach((b, j) => j === k ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
+    liste.ls.forEach(x => x.classList.remove("on"));
+    if (i < 0) {
+      act.textContent = m.traces[k].nom; dit.textContent = "Avance d'une ligne à la fois. Le dessin montre l'état juste après la ligne.";
+      const a = t[0]; sc.set({ c: a[1], nb: a[2], vars: {} }); if (ecr) ecr.textContent = "(rien d'affiché)";
+    } else {
+      const s = t[i], n = m.lignes.findIndex((x, j) => j >= (m.traces[k].main ? deb : 0) && x[0].includes(s[0]));
+      liste.ls[n].classList.add("on"); act.textContent = "▶ " + m.lignes[n][0].trim(); dit.innerHTML = fmt(s[4]);
+      sc.set({ c: s[1], nb: s[2], vars: s[3] }); if (ecr) ecr.textContent = s[5] || "(rien d'affiché)";
+      if (i === t.length - 1) fini && fini();
+    }
+    suiv.disabled = i >= t.length - 1; rep.disabled = i < 0;
+  }
+  montrer();
+  return h("div", {}, ong, act, dit, ecr, h("div", { class: "rang" }, suiv, rep));
+}
+
+/* ===== CADRE D'UNE ÉTAPE ===== */
+const NOMS = ["Essayer", "Se tromper", "Comprendre", "Coder", "Vérifier"];
+function cherche(t) { return h("p", { class: "cherche", html: "<b>On cherche :</b> " + fmt(t) }); }
+function bilanEtape(n, trouve, manque) {
+  const z = h("div");
+  z.montrer = () => {
+    S.faits[n] = 1; garder(); entete(); if (z.firstChild) return;
+    z.append(h("div", { class: "fin" }, h("p", { html: "<b>Trouvé :</b> " + fmt(trouve) }), h("p", { html: "<b>Il manque encore :</b> " + fmt(manque) }), btn(`Étape ${n + 1} : ${NOMS[n]}`, () => aller(n + 1), "p")));
+  };
+  if (S.faits[n]) z.montrer();
+  return z;
+}
+function aller(n) { S.e = n; garder(); rendre(); scrollTo(0, 0); $("#titre").focus({ preventScroll: true }); }
+const titre = t => h("h2", { id: "titre", tabindex: "-1" }, t);
+
+/* ===== ÉTAPE 1 ===== */
+const PREV = { q: "On pose 12, on pose 7, on en retire une, on pose 25, on en retire une. Laquelle reste ?", o: ["12", "7", "25"] };
+function etape1(r) {
+  let gestes = 0;
+  const fin = bilanEtape(1, "tu peux poser et reprendre des assiettes, et ta prévision est enregistrée. On la vérifiera à la fin.", "savoir ce qui se passe quand l'assiette voulue est en dessous.");
+  const ok = () => { if (S.prev && gestes >= 2) fin.montrer(); };
+  const T = table({ pile: [12], cote: [25, 7], nomRes: "La réserve", apres(T, g, v) { gestes++; T.dire(g === "poser" ? `${v} est posée. ${T.pile.length > 1 ? `Elle repose sur ${T.pile[T.pile.length - 2]}.` : "Elle touche l'étagère."}` : `${v} est reprise. ${T.pile.length ? `${T.pile[T.pile.length - 1]} est de nouveau dessus.` : "L'étagère est vide."}`); ok(); },
+    dessous(T, v, i, a) { T.dire(`${v} en porte d'autres. On s'occupe de ce cas à l'étape 2.`); if (!doux) a.animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], 260); } });
+  T.dire("Touche une assiette pour la poser ou la reprendre.");
+  const note = h("p", { role: "status" });
+  const bs = PREV.o.map(x => h("button", { class: "btn", type: "button", "aria-pressed": S.prev === x, onclick: () => { S.prev = x; garder(); maj(); ok(); } }, x));
+  const maj = () => { bs.forEach((b, i) => { const s = PREV.o[i] === S.prev; b.classList.toggle("p", s); b.setAttribute("aria-pressed", s); }); note.textContent = S.prev ? `Prévision gardée : ${S.prev}. Tu peux encore changer, et tu auras la réponse à la fin.` : ""; };
+  maj();
+  r.append(h("div", { id: "hero" },
+    h("div", {}, h("h1", { id: "titre", tabindex: "-1" }, "Les piles"), h("p", { class: "quest" }, "Quand tu fais Ctrl+Z, comment l'ordinateur sait-il quelle action annuler en premier\u00a0?"), p(`À la fin, tu sauras construire une pile en ${LANGS[S.l]} et reconnaître les problèmes qu'elle résout.`)),
+    h("div", { class: "obj" }, T.el),
+    h("div", { class: "bloc" }, h("h3", {}, "Ta prévision"), p(PREV.q), h("div", { class: "rang" }, bs), note)), fin);
+}
+
+/* ===== ÉTAPE 2 ===== */
+function etape2(r) {
+  const zone = h("div"), fin = bilanEtape(2, "une assiette ne sort que si rien n'est posé dessus.", "une règle simple, valable pour toute la pile, et le nom de cette structure.");
+  let tombe = false, sorties = 0;
+  function question() {
+    if (zone.firstChild) return;
+    zone.append(h("div", { class: "bloc" }, h("h3", {}, "Qu'est-ce qui a manqué ?"), qcm({ opts: [
+      { t: "Il fallait tirer plus doucement", why: "Même doucement, 7 et 25 perdent ce qui les soutient dès que 12 s'en va. La vitesse ne change pas qui porte qui." },
+      { t: "Il fallait d'abord libérer 12 de ce qu'elle porte", ok: 1, why: "Oui. 12 porte 7, qui porte 25. Tant qu'elles sont dessus, 12 n'est pas disponible." },
+      { t: "Il fallait commencer par 7", why: "7 porte encore 25. En la tirant d'abord, tu ferais tomber 25 : le même problème, un étage plus haut." }], fini: () => { fin.montrer(); recom.classList.add("p"); } })));
+  }
+  function chute(T, v, i) {
+    if (T.fige) return; T.fige = true; tombe = true;
+    const as = [...T.pil.children]; as.forEach((a, j) => {
+      if (j < i) return;
+      const f = j === i ? "translate(-122%,0)" : `translate(${(j - i) % 2 ? -16 : 14}%,${j === 2 ? 12 : 4}px) rotate(${(j - i) % 2 ? -15 : 17}deg)`;
+      if (!doux) a.animate([{ transform: "none" }, { transform: j === i ? f : "translateY(-8px) rotate(4deg)", offset: .35 }, { transform: f }], { duration: 750, easing: "ease-in" });
+      a.style.transform = f; if (j > i) { a.classList.add("cassee"); a.querySelector("svg").insertAdjacentHTML("beforeend", '<path d="M58 3l10 14-13 9 12 21M158 2l-9 15 14 9-9 22" fill="none" stroke="#1a100e" stroke-width="4" stroke-linejoin="bevel"/>'); }
+    });
+    const t = T.pile.slice(i + 1).reverse();
+    T.dire(`Cassé ! En tirant ${v}, tu as fait tomber ${t.join(" et ")}, posée${t.length > 1 ? "s" : ""} au-dessus.`);
+    question();
+  }
+  let T; const place = h("div"), tire = btn("Et si on tirait 12 directement ?", () => { neuf(); chute(T, 12, 0); }); tire.hidden = true;
+  const recom = btn("Remettre la pile en place", () => neuf());
+  function neuf() {
+    sorties = 0;
+    T = table({ pile: [12, 7, 25], cote: [], sansPose: true, dessous: chute, apres(T, g, v) {
+      sorties++;
+      if (v === 12) { T.dire(`12 est à toi, sans casse, en ${sorties} gestes.`); if (tombe) question(); else tire.hidden = false; }
+      else T.dire(`${v} est mise de côté.`);
+    } });
+    T.dire("Touche une assiette pour la prendre."); vider(place).append(T.el);
+  }
+  neuf();
+  r.append(titre("Étape 2 : l'assiette du fond"), cherche("comment atteindre une assiette qui n'est pas sur le dessus."),
+    h("div", { class: "duo mission" }, h("div", { class: "bloc" }, h("h3", {}, "Ta mission"), p("Récupère l'assiette 12. Tu en as besoin tout de suite."), h("div", { class: "rang" }, recom, tire)), place, zone), fin);
+}
+
+/* ===== ÉTAPE 3 ===== */
+const ACTIONS = [["Gras", "font-weight:900"], ["Souligner", "text-decoration:underline"], ["Agrandir", "font-size:1.75em"], ["Encadrer", "outline:3px solid;outline-offset:6px"]];
+function etape3(r) {
+  const vus = {}, fin = bilanEtape(3, "Ctrl+Z reprend le sommet d'une pile d'actions. La même règle gouverne les assiettes : dernier posé, premier sorti.", "la façon dont un programme range et retire ces valeurs en mémoire.");
+  const ok = k => { vus[k] = 1; if (vus.r && vus.a) fin.montrer(); };
+  /* a. la règle */
+  const zr = h("div"), sor = [];
+  const T = table({ pile: [12, 7, 25], sansPose: true, dessous(T, v) { T.dire(`${v} porte encore quelque chose. Libère-la d'abord.`); }, apres(T, g, v) {
+    sor.push(v); T.dire(`Posées dans l'ordre 12, 7, 25. Sorties : ${sor.join(", ")}.`);
+    if (!T.pile.length) zr.append(h("div", { class: "bloc" }, qcm({ q: "Quelle règle suffit pour ne jamais rien casser ?", opts: [
+      { t: "Prendre d'abord le plus grand numéro", why: "Ici, 25 est sortie en premier et c'est le plus grand, mais ensuite 7 est sortie avant 12. Le numéro ne compte pas, seule la place compte." },
+      { t: "Ne poser et ne prendre que sur le dessus", ok: 1, why: "Oui. L'assiette du dessus ne porte rien, donc elle peut toujours partir. Et poser dessus ne dérange personne." },
+      { t: "Ne jamais empiler plus de deux assiettes", why: "Avec deux assiettes, tirer celle du bas fait déjà tomber l'autre. La hauteur ne protège de rien." }], fini: () => { def.hidden = false; ed.hidden = false; ok("r"); } })));
+  } });
+  T.dire("Vide la pile sans rien casser, et regarde l'ordre de sortie.");
+  const def = h("div", { class: "bloc", hidden: !S.faits[3] }, h("h3", {}, "Les mots pour le dire"),
+    p("Une **pile** range des éléments et n'autorise l'accès qu'au dernier ajouté.".replace(/\*\*/g, "")),
+    h("dl", { class: "voc" }, [["empiler", "poser une assiette dessus (en anglais push)"], ["dépiler", "prendre celle du dessus (pop)"], ["sommet", "l'assiette du dessus, la seule accessible (top)"], ["LIFO", "last in, first out : dernière posée, première sortie. C'est l'ordre 25, 7, 12 que tu viens d'obtenir"]].map(([a, b]) => [h("dt", {}, a), h("dd", {}, b)])),
+    h("details", {}, h("summary", {}, "« Pile » a-t-il un autre sens ?"), p("On dit aussi « la pile » pour la zone de mémoire où un programme garde ses appels de fonctions en cours. Elle suit la même règle, mais c'est la machine qui la gère. Ici, on construit la nôtre.")));
+  /* b. l'éditeur */
+  const hi = []; let fait = 0, ann = 0;
+  const tx = h("span", {}, "Les chats dorment"), hist = h("div", { class: "hist", "aria-label": "Actions mémorisées, la plus récente en haut" }), dit = h("p", { class: "cap", role: "status" }, "Applique au moins trois actions.");
+  const ab = ACTIONS.map(([n]) => btn(n, () => { hi.push(n); fait++; dit.textContent = `« ${n} » est posée sur l'historique.`; maj(); })), z = btn("Ctrl+Z", annuler, "p");
+  function annuler() { const n = hi.pop(); if (!n) return; ann++; dit.textContent = `« ${n} » était au sommet : elle est annulée. ${hi.length ? `Le nouveau sommet est « ${hi[hi.length - 1]} ».` : "L'historique est vide."}`; maj(); if (ann >= 2) as.hidden = false; }
+  function maj() {
+    tx.style.cssText = ACTIONS.filter(a => hi.includes(a[0])).map(a => a[1]).join(";");
+    ab.forEach((b, i) => b.disabled = hi.includes(ACTIONS[i][0])); z.disabled = !hi.length || (fait < 3 && !ann);
+    vider(hist).append(...(hi.length ? [...hi].reverse().map(n => h("div", {}, n)) : [h("div", { class: "v" }, "rien à annuler")]));
+  }
+  maj();
+  document.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && S.e === 3 && !z.disabled) { e.preventDefault(); annuler(); } };
+  const ed = h("div", { class: "bloc", hidden: !S.faits[3] }, h("h3", {}, "Un tout autre objet"), p("Voici un petit éditeur de texte. Applique trois actions, prévois laquelle Ctrl+Z annulera, puis vérifie. Annule au moins deux fois."),
+    h("div", { class: "duo" }, h("div", {}, h("div", { class: "texte" }, tx), h("div", { class: "rang" }, ab, z), dit), h("div", {}, hist, h("div", { class: "cap" }, "L'historique des actions"))));
+  /* c. associer */
+  const CH = ["faire une action", "ta dernière action", "Ctrl+Z", "une action mémorisée"];
+  const PA = [["Une assiette", 3, "Chaque élément de la pile est ici une action retenue, au lieu d'un numéro."], ["Poser une assiette", 0, "Chaque nouvelle action se range au-dessus des précédentes."], ["L'assiette du dessus", 1, "La plus récente est au sommet, donc la seule accessible."], ["Prendre celle du dessus", 2, "Annuler retire le sommet et défait ce qu'il décrit."]];
+  const NON = ["C'est un geste qui ajoute quelque chose.", "C'est un élément précis, celui qui est au sommet.", "C'est un geste qui retire quelque chose.", "C'est un élément, n'importe lequel, pas un geste ni une place."];
+  let bons = 0; const suite = h("div", { hidden: true }, p("Les objets changent, les règles restent : on ajoute au sommet, on retire au sommet. Ce qui reste, c'est la pile."),
+    p("Une limite de l'image : en mémoire, rien ne pèse et rien ne tombe. Lire une case du milieu serait possible. C'est notre code qui s'en tient au sommet."));
+  const as = h("div", { class: "bloc", hidden: !S.faits[3] }, h("h3", {}, "Associe les deux exemples"), PA.map(([a, bon, why]) => {
+    const f = h("p", { class: "fb", hidden: true, role: "status" }), s = h("select", { "aria-label": a, onchange: () => {
+      if (s.value === "") return; const v = +s.value, o = v === bon; f.hidden = false; f.className = "fb " + (o ? "oui" : "non"); f.innerHTML = (o ? "✓ Oui. " : "✗ Non. ") + fmt(o ? why : `« ${CH[v]} » : ${NON[v]}`);
+      if (o) { s.disabled = true; if (++bons === 4) { suite.hidden = false; ok("a"); } }
+    } }, h("option", { value: "" }, "Dans l'éditeur, c'est…"), CH.map((c, i) => h("option", { value: i }, c)));
+    return h("div", { class: "lie" }, h("b", {}, a), s, f);
+  }), suite);
+  r.append(titre("Étape 3 : la règle et son nom"), cherche("une règle qui marche à tous les coups, et si elle existe ailleurs que dans la vaisselle."),
+    h("div", { class: "duo" }, T.el, zr), def, ed, as, fin);
+}
+
+/* ===== ÉTAPE 4 ===== */
+function etape4(r) {
+  const l = S.l, ms = morceaux(l), faits = S.mc[l] = S.mc[l] || {};
+  const noms = ["Sans code", ...ms.map(m => m.titre)], zone = h("div");
+  const fin = bilanEtape(4, "une pile est une suite de valeurs dont le programme n'utilise que le sommet. Quelques lignes suffisent, avec une protection pour chaque cas impossible.", "la preuve que tu sais t'en servir sans être guidé.");
+  const pu = h("div", { class: "puces", "aria-label": "Morceaux du programme" });
+  function puces() { vider(pu).append(...noms.map((n, i) => h("button", { type: "button", "aria-current": i === S.m && "true", onclick: () => voir(i) }, `${i + 1}. ${n}${faits[i] ? " ✓" : ""}`))); }
+  const fait = i => { faits[i] = 1; garder(); puces(); if (noms.every((_, j) => faits[j])) fin.montrer(); };
+  function voir(i, haut) { S.m = i; garder(); puces(); vider(zone).append(i ? morceau(i) : sansCode()); if (haut) pu.scrollIntoView({ block: "start" }); }
+  const suivant = i => i < noms.length - 1 ? h("div", { class: "rang" }, btn(`Suite : ${noms[i + 1]}`, () => voir(i + 1, true), "p")) : null;
+
+  function sansCode() {
+    const py = l === "py", sc = scene(l); let c = py ? [] : [_, _, _, _], n = 0; const V = [12, 7, 25, 8, 31]; let gest = 0;
+    const dit = h("p", { role: "status" }), a = btn("Poser", () => {
+      const v = V[n]; if (py) c.push(v); else c[n] = v; n++; gest++;
+      dit.innerHTML = fmt(py ? `${v} est à la fin de la liste, donc au sommet. Sa longueur est passée à ${n}.` : `${v} est écrite dans la case ${n - 1}, puis nb passe à ${n}.`); maj();
+    }), b = btn("Retirer", () => {
+      n--; const v = c[n]; if (py) c.pop(); gest++; retire = true;
+      dit.innerHTML = fmt(py ? `${v} a quitté la liste. Sa longueur est passée à ${n}.` : `nb passe à ${n}. ${v} est encore écrite dans la case ${n}, mais elle ne compte plus : la case est libre.`); maj();
+    }); let retire = false;
+    function maj() { sc.set({ c, nb: n }); a.disabled = n >= (py ? 5 : 4); b.disabled = !n; if (retire && gest >= 3) ordre.hidden = false; }
+    const groupes = etapesFr(l), ordre = h("div", { class: "bloc", hidden: !faits[0] }, h("h3", {}, "Les étapes, en français"), p(py ? "Pour poser, une étape suffit : la liste ajoute la valeur à la fin et tient sa longueur à jour. Pour retirer, remets les étapes dans l'ordre." : "Avant le code, trouve l'ordre des gestes. Touche les étapes de la première à la dernière."));
+    let restants = groupes.length;
+    groupes.forEach(g => {
+      let k = 0; const ol = h("ol"), f = h("div", { role: "status" });
+      const mel = [2, 0, 1].map(j => { const b = h("button", { class: "opt", type: "button", onclick: () => {
+        if (j === k) { b.hidden = true; ol.append(h("li", {}, g.items[j][0])); vider(f).append(p(g.items[j][1], "fb oui")); if (++k === 3 && !--restants) { fait(0); ordre.append(p("Le code sera la traduction de ces étapes, ligne par ligne."), suivant(0)); } }
+        else vider(f).append(p("Pas encore. " + g.items[k][1], "fb non"));
+      } }, g.items[j][0]); return b; });
+      ordre.append(h("h3", {}, g.nom), ol, h("div", { class: "opts" }, mel), f);
+    });
+    const q = qcm({ q: "On range les valeurs les unes après les autres. Quelle autre information faut-il pour trouver le sommet ?", opts: [
+      { t: "La plus grande valeur", why: "La place d'une assiette ne dépend pas de son numéro. Avec 25, 7 et 12, le sommet serait 12." },
+      { t: "Le nombre de valeurs rangées", ok: 1, why: py ? "Oui. S'il y en a 3, la dernière est la troisième. Bonne nouvelle : une liste Python connaît déjà sa longueur, `len` la donne." : "Oui. S'il y en a 3, la dernière est la troisième. On appelle ce compteur `nb`. Comme les cases commencent à 0, `nb` donne aussi la prochaine case libre." },
+      { t: "La première valeur posée", why: "C'est le bas de la pile. Il ne bouge pas quand on ajoute, donc il ne dit rien du sommet." }], fini: () => mem.hidden = false });
+    const mem = h("div", { class: "bloc", hidden: !faits[0] }, h("h3", {}, "L'objet et la mémoire"), p("À gauche, les assiettes. À droite, ce que l'ordinateur garde. Pose et retire : au moins trois gestes, dont un retrait."), sc.el, h("div", { class: "rang" }, a, b), dit);
+    maj(); return h("div", {}, h("div", { class: "bloc" }, q), mem, ordre, faits[0] && suivant(0));
+  }
+
+  function morceau(i) {
+    const m = ms[i - 1], sc = scene(l); sc.set(m.depart);
+    const code = h("div"), dec = h("div"), ex = h("div"), pied = h("div");
+    const py2 = l === "py" && m.id === "push2";
+    if (m.trou > -2) code.append(listing(m.lignes, { trou: m.trou }).el);
+    function ouvrir() {
+      const L = listing(m.lignes); vider(code).append(L.el);
+      if (m.complet) {
+        const note = h("span", { role: "status" });
+        code.prepend(h("div", { class: "rang" }, btn("Copier le programme", () => copier(m.lignes.map(x => x[0]).join("\n") + "\n", note)), note));
+        code.append(p(`Enregistre-le sous le nom \`${P[l].fichier}\`, puis lance dans un terminal :`), h("div", { class: "ecran" }, P[l].commande), p("Affichage obtenu :"), h("div", { class: "ecran" }, SORTIE));
+        if (l === "c") code.append(p("Il n'y a rien à libérer : la pile est une variable locale, sans `malloc`. Sa mémoire est rendue à la fin de `main`."));
+        if (l === "java") code.append(p("Java fournit déjà des piles toutes faites, par exemple avec `ArrayDeque`. On construit la nôtre pour comprendre ce qu'elles font."));
+      }
+      vider(ex).append(h("h3", {}, "Exécute"), executer(l, m, L, sc, () => { fait(i); if (!pied.firstChild) pied.append(...[suivant(i)].filter(Boolean)); }));
+    }
+    const poser = () => dec.append(qcm({ q: m.q || "Quelle ligne écrire ?", code: /[=(]/.test(m.opts[0].t), opts: m.opts, fx: sc.set, fini: () => { vider(ex).append(btn("Voir le code expliqué et l'exécuter", () => { ouvrir(); ex.scrollIntoView({ block: "center" }); }, "p")); } }));
+    if (m.casse) { const fb = h("div", { role: "status" }), b = btn(m.casse.b, () => { b.disabled = true; sc.set(m.casse.fx); fb.append(p(m.casse.txt, "fb " + (py2 ? "oui" : "non"))); poser(); }, "p"); dec.append(b, fb); } else poser();
+    if (faits[i]) ouvrir();
+    if (faits[i]) pied.append(...[suivant(i)].filter(Boolean));
+    return h("div", { class: "duo" }, h("div", {}, h("div", { class: "bloc" }, h("h3", {}, m.titre), p(m.besoin), dec), code), h("div", { class: "bloc colle" }, sc.el, ex, pied));
+  }
+  if (S.m >= noms.length) S.m = 0;
+  voir(S.m);
+  r.append(titre(`Étape 4 : construire la pile en ${LANGS[l]}`), cherche("comment un programme garde des valeurs et ne donne que la dernière."), pu, zone, fin);
+}
+function copier(t, note) {
+  const secours = () => { const a = h("textarea", { class: "vh" }); a.value = t; document.body.append(a); a.select(); let o = false; try { o = document.execCommand("copy"); } catch (e) { } a.remove(); note.textContent = o ? "Copié." : "Copie impossible ici. Sélectionne le code à la main."; };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => note.textContent = "Copié.", secours); else secours();
+}
+
+/* ===== ÉTAPE 5 ===== */
+const cleD = n => n === 3 ? "3" : S.l + n;
+const NIV = { seul: "réussi seul", aide: "réussi avec aide", revoir: "à revoir" };
+function noter(n, v) { const k = cleD(n); if (!S.res[k]) S.res[k] = v; /* la première réussite compte */ if (S.res[k] === "revoir" && v !== "revoir") S.res[k] = "aide"; garder(); }
+function etape5(r) {
+  const l = S.l, noms = ["Réparer", "Compléter", "Reconnaître", "Écrire", "Bilan"], zone = h("div"), pu = h("div", { class: "puces", "aria-label": "Défis" });
+  const puces = () => vider(pu).append(...noms.map((n, i) => h("button", { type: "button", "aria-current": i === S.d && "true", onclick: () => voir(i) }, (i < 4 ? `Défi ${i + 1} : ` : "") + n + (i < 4 && S.res[cleD(i + 1)] ? " (fait)" : ""))));
+  function voir(i, haut) { S.d = i; garder(); puces(); vider(zone).append([d1, d2, d3, d4, bilan][i]()); if (haut) pu.scrollIntoView({ block: "start" }); }
+  const suite = i => h("div", { class: "rang" }, btn(i < 4 ? "Suite : " + noms[i] : "Voir le bilan", () => voir(i, true), "p"));
+  const corr = (L, t) => h("div", {}, h("h3", {}, t), listing(L).el);
+
+  function d1() {
+    const D = defi1(l), sc = scene(l), code = h("div"), z = h("div"); sc.set(D.depart); let e = 0;
+    code.append(listing(D.lignes, { muet: true }).el);
+    z.append(qcm({ q: D.q1, opts: D.o1, fx: sc.set, fini: k => { e += k; vider(code).append(listing(D.lignes).el); z.append(qcm({ q: D.q2, opts: D.o2, fx: sc.set, fini: k2 => { noter(1, e + k2 ? "aide" : "seul"); puces(); code.append(corr(D.corrige, "La version réparée")); z.append(suite(1)); } })); } }));
+    return h("div", { class: "duo" }, h("div", {}, h("div", { class: "bloc" }, h("h3", {}, "Ce dépiler a un défaut"), z), code), h("div", { class: "bloc colle" }, sc.el));
+  }
+  function d2() {
+    const D = defi2(l), sc = scene(l), sel = [], f = h("div", { role: "status" }), z = h("div"); sc.set({ c: l === "py" ? [12, 7, 25] : TAB, nb: 3 }); let e = 0;
+    const faire = j => sel[j] = h("select", { "aria-label": `Trou ${j + 1}` }, h("option", { value: "" }, `trou ${j + 1}`), [1, 0, 2].map(k => h("option", { value: k }, D.trous[j][k].t)));
+    const code = h("div", {}, listing(D.lignes, { muet: true, trous: faire }).el);
+    const plein = () => D.lignes.map(x => [x[0].replace(/\{(\d)\}/, (_, j) => D.trous[j].find(o => o.ok).t), x[1]]);
+    const fin = v => { noter(2, v); puces(); b.disabled = voirR.disabled = true; vider(code).append(listing(plein()).el); z.append(suite(2)); };
+    const b = btn("Tester", () => {
+      vider(f); if (sel.some(s => s.value === "")) { f.append(p("Choisis d'abord ce que tu mets dans chaque trou.", "fb")); return; }
+      const c = sel.map((s, j) => D.trous[j][s.value]); if (c[0].ok) sc.set(D.fx[sel[1].value]); else sc.set({ c: l === "py" ? [12, 7, 25] : TAB, nb: 3, alerte: "La première condition se trompe de cas." });
+      c.forEach(o => f.append(p((o.ok ? "✓ " : "✗ ") + o.why, "fb " + (o.ok ? "oui" : "non")))); if (c.every(o => o.ok)) fin(e ? "aide" : "seul"); else e++;
+    }, "p"), voirR = btn("Voir la réponse", () => { sc.set(D.fx[0]); fin("revoir"); });
+    return h("div", { class: "duo" }, h("div", {}, h("div", { class: "bloc" }, h("h3", {}, "Regarder sans retirer"), p("Avant d'annuler, un éditeur affiche parfois « Annuler : Gras ». Il lui faut le sommet, sans le dépiler. Complète la fonction, puis teste-la.")), code, h("div", { class: "rang" }, b, voirR), f, z), h("div", { class: "bloc colle" }, sc.el));
+  }
+  function d3() {
+    let i = 0, e = 0; const z = h("div");
+    function situ() {
+      const s = SITUATIONS[i]; vider(z).append(h("div", { class: "bloc" }, h("h3", {}, `Situation ${i + 1} sur ${SITUATIONS.length}`), qcm({ q: s.t, unique: true, opts: [{ t: "Une pile convient", ok: s.pile, why: s.oui }, { t: "Une pile ne convient pas", ok: !s.pile, why: s.non }], fini: (_, x) => { if (!x.ok) e++; i++; z.append(btn(i < SITUATIONS.length ? "Situation suivante" : "Et combien ça coûte ?", i < SITUATIONS.length ? situ : cout, "p")); } })));
+    }
+    function cout() {
+      const g = h("div", { hidden: true }); let vu = 0;
+      const TA = [4, 1000, 1000000], F = n => n.toLocaleString("fr-FR");
+      const aff = h("div", { role: "status" });
+      g.append(p("Compte les gestes toi-même. Change la hauteur de la pile."), h("div", { class: "rang" }, TA.map(n => btn(F(n) + " valeurs", () => {
+        vu++; vider(aff).append(...[["Empiler une valeur", 1], ["Dépiler le sommet", 1], ["Atteindre celle du fond en dépilant", n]].map(([t, k]) => h("div", {}, `${t} : ${F(k)} geste${k > 1 ? "s" : ""}`, h("div", { class: "jauge" }, h("i", { style: `width:${k === 1 ? 1 : k === 4 ? 4 : k === 1000 ? 40 : 100}%` })))), p("Les barres ne sont pas à l'échelle : la dernière sortirait de l'écran.", "cap"));
+        if (vu === 2) { noter(3, e ? "aide" : "seul"); puces(); g.append(p("Au sommet, le coût ne dépend pas de la hauteur : on écrit O(1). Pour le fond, il grandit avec le nombre n de valeurs : O(n). Voilà quand éviter une pile."), l === "py" && p("Détail pour Python : il arrive que `append` recopie toute la liste pour l'agrandir. C'est assez rare pour que le coût moyen reste O(1)."), suite(3)); }
+      }))), aff);
+      vider(z).append(h("div", { class: "bloc" }, h("h3", {}, "Le coût"), qcm({ q: "Une pile contient un million de valeurs et il reste de la place. Combien de valeurs déjà rangées faut-il déplacer pour en ajouter une ?", opts: [
+        { t: "Un million", why: "Ce serait vrai si on ajoutait en bas : tout devrait se décaler. On ajoute au sommet." },
+        { t: "Aucune", ok: 1, why: "Oui. La nouvelle valeur va dans la case suivante. Les autres ne bougent pas, qu'il y en ait 4 ou un million." },
+        { t: "La moitié", why: "Rien n'oblige à passer par le milieu : la place du sommet est connue directement." }], fini: k => { e += k; g.hidden = false; } }), g));
+    }
+    situ(); return z;
+  }
+  function d4() {
+    const D = defi4(l), sel = [], z = h("div"), f = h("div", { role: "status" }); let e = 0, ind = 0;
+    const faire = j => sel[j] = h("select", { "aria-label": `Trou ${j + 1}` }, h("option", { value: "" }, `trou ${j + 1}`), D.trous[j].map(k => h("option", { value: k }, D.banque[k])));
+    const code = h("div", {}, listing(D.lignes, { muet: true, trous: faire }).el);
+    const IND = ["Dans `([)]`, le crochet s'est ouvert en dernier. Il doit donc se fermer en premier. Quel ordre te rappelle cela ?", "La pile contient les symboles ouverts qui attendent encore. Que faire d'un symbole qui s'ouvre ? Et de celui qui vient de trouver sa fermeture ?", "Trous 1 et 3 : l'un ajoute à la pile, l'autre retire et garde la valeur pour la comparer. Trous 2 et 4 : demande-toi ce que veut dire une pile vide à cet instant."];
+    const plein = () => D.lignes.map(x => [x[0].replace(/\{(\d)\}/, (_, j) => D.banque[D.sol[j]]), x[1]]);
+    const fin = v => { noter(4, v); S.faits[5] = 1; garder(); entete(); puces(); bt.disabled = bi.disabled = bc.disabled = true;
+      vider(code).append(p("Le raisonnement : un symbole qui s'ouvre attend, donc on l'empile. Une fermeture concerne toujours le dernier ouvert, donc on dépile et on compare. À la fin, plus rien ne doit attendre."), listing(plein()).el); z.append(suite(4)); };
+    const dit = v => typeof v === "boolean" ? (v ? "oui" : "non") : v;
+    const bt = btn("Lancer les tests", () => {
+      vider(f); const r = sel.map(s => s.value); if (r.includes("")) { f.append(p("Remplis d'abord les quatre trous.", "fb")); return; }
+      const res = TESTS4.map(([t, a]) => [t, a, simuler4(l, r, t)]);
+      f.append(h("table", {}, h("tr", {}, ["Texte", "Attendu", "Obtenu", ""].map(x => h("th", {}, x))), res.map(([t, a, o]) => h("tr", {}, h("td", {}, h("code", {}, t)), h("td", {}, dit(a)), h("td", {}, dit(o)), h("td", {}, a === o ? "✓ juste" : "✗ faux")))));
+      const j = r.findIndex((x, i) => x !== D.sol[i]);
+      if (j < 0) { f.append(p("Les six textes donnent la bonne réponse.", "fb oui")); fin(e || ind ? "aide" : "seul"); } else { e++; f.append(p(`Trou ${j + 1} : ${DIAG4[j][r[j]]}`, "fb non")); }
+    }, "p");
+    const li = h("ol"), bi = btn("Un indice (3)", () => { li.append(h("li", { html: fmt(IND[ind++]) })); bi.textContent = `Un indice (${3 - ind})`; if (ind === 3) bi.disabled = true; }), bc = btn("Voir le corrigé", () => fin("revoir"));
+    return h("div", {}, h("div", { class: "bloc" }, h("h3", {}, "Des parenthèses bien fermées"), p("Ton éditeur de code signale une parenthèse oubliée. Écris la fonction qui dit si chaque `(` et chaque `[` se ferme correctement, dans le bon ordre."), p("Exemples : `(a[i])` est correct. `([)]` ne l'est pas. On suppose au plus quatre symboles ouverts à la fois."), p("Certaines lignes proposées sont des pièges.")), h("div", { class: "duo" }, code, h("div", { class: "bloc colle" }, h("div", { class: "rang" }, bt, bi, bc), li, f, z)));
+  }
+  function bilan() {
+    const z = h("div"), zf = h("div");
+    const SEQ = [["pose 12", 12], ["pose 7", 7], ["retire", 0], ["pose 25", 25], ["pose 8", 8], ["retire", 0], ["retire", 0], ["pose 31", 31]];
+    function conclure() {
+      if (zf.firstChild) return;
+      const juste = S.prev === "12";
+      const lignes = [1, 2, 3, 4].map(n => { const v = S.res[cleD(n)]; const lien = [() => { S.m = 4; aller(4); }, () => { S.m = 4; aller(4); }, () => aller(3), () => { S.m = 5; aller(4); }][n - 1];
+        return h("tr", {}, h("td", {}, `Défi ${n} : ${noms[n - 1]}`), h("td", {}, v ? NIV[v] : "pas encore fait"), h("td", {}, !v ? btn("Faire ce défi", () => voir(n - 1, true)) : v === "seul" ? "" : btn("Revoir l'étape utile", lien))); });
+      zf.append(h("div", { class: "bloc" }, h("h3", {}, "Avant, maintenant"), h("table", {}, h("tr", {}, h("th", {}, "Au début"), h("td", {}, S.prev ? `« Laquelle reste ? » Tu avais prévu ${S.prev}. ${juste ? "C'était juste" : "La bonne réponse est 12"} : 7 puis 25 sont reparties, chacune étant au sommet au moment du retrait.` : "Tu n'avais pas fait de prévision. La réponse était 12.")), h("tr", {}, h("th", {}, "Maintenant"), h("td", {}, `Sur huit gestes, tu as d'abord répondu ${S.fin.r}. ${S.fin.ok ? "C'est juste du premier coup." : "La bonne réponse est 12, 31."}`)))),
+        h("div", { class: "bloc" }, h("h3", {}, "La réponse à la question"), p("Ctrl+Z ne cherche rien. Chaque action a été empilée au moment où tu l'as faite. La plus récente est donc au sommet, et annuler, c'est dépiler.")),
+        h("div", { class: "bloc" }, h("h3", {}, "En cinq lignes"), h("ul", {}, ["Une pile n'autorise l'accès qu'au sommet.", "Empiler ajoute au sommet, dépiler le retire : dernier entré, premier sorti.", l === "py" ? "En Python, une liste suffit : `append` et `pop()`, le sommet étant à la fin." : "Un tableau et un compteur suffisent. `nb` donne la prochaine case libre.", l === "py" ? "Dépiler une pile vide doit signaler une erreur claire." : "On protège deux cas : empiler sur une pile pleine, dépiler une pile vide.", "Agir au sommet coûte toujours pareil. Atteindre le fond oblige à tout retirer."].map(x => h("li", { html: fmt(x) })))),
+        h("div", { class: "bloc" }, h("h3", {}, `Ton bilan en ${LANGS[l]}`), h("table", {}, lignes), h("div", { class: "rang" }, btn("Tout recommencer", b => { const t = b.currentTarget; if (t.dataset.s) { S.prev = S.fin = null; S.faits = {}; S.mc = {}; S.res = {}; S.m = S.d = 0; aller(1); } else { t.dataset.s = 1; t.textContent = "Confirmer : effacer ma progression"; } }))));
+    }
+    function rejouer() {
+      const sc = scene("py"), d = h("p", { class: "cap", role: "status" }, "Départ : pile vide."); let i = 0, c = []; sc.set({ c, nb: 0 }); sc.el.querySelector(".sc>div:last-child").remove(); sc.el.querySelector(".sc").style.gridTemplateColumns = "minmax(0,1fr)";
+      const b = btn("Geste suivant", () => { const [t, v] = SEQ[i++]; if (v) c.push(v); else c.pop(); sc.set({ c, nb: c.length }); d.textContent = `${i}. On ${t}. Pile : ${c.join(", ")}.`; b.disabled = i === 8; });
+      return h("div", {}, sc.el, d, b);
+    }
+    z.append(h("div", { class: "bloc" }, h("h3", {}, "La prévision, en plus difficile"), qcm({ q: "On pose 12, on pose 7, on retire, on pose 25, on pose 8, on retire, on retire, on pose 31. Que reste-t-il, du bas vers le haut ?", opts: [
+      { t: "12, 7, 31", why: "7 était au sommet au premier retrait : elle est partie tout de suite." },
+      { t: "25, 31", why: "Les deux derniers retraits enlèvent 8, puis 25. Et 12 est restée au fond tout du long." },
+      { t: "12, 31", ok: 1, why: "Oui. 7, 8 et 25 sont reparties dans cet ordre, chacune depuis le sommet. 12 n'a jamais été atteinte." },
+      { t: "31, 12", why: "Ce sont les bonnes assiettes, mais lues du haut vers le bas. 31 est posée en dernier, donc au-dessus." }].map(o => ({ ...o, fx: 1 })), fx: () => { }, fini: k => { conclureQ(k); } }), h("details", {}, h("summary", {}, "Rejouer les huit gestes"), rejouer())), zf);
+    z.addEventListener("click", e => { const b = e.target.closest(".opt"); if (b && !S.fin) { S.fin = { r: b.firstChild.textContent, ok: b.classList.contains("oui") }; garder(); } }, true);
+    function conclureQ(k) { if (!S.fin) S.fin = { r: "12, 31", ok: !k }; else S.fin.ok = S.fin.r === "12, 31"; garder(); conclure(); }
+    if (S.fin) { S.fin.ok = S.fin.r === "12, 31"; conclure(); }
+    return z;
+  }
+  if (S.d > 4) S.d = 0;
+  voir(S.d);
+  r.append(titre("Étape 5 : à toi, sans guide"), cherche("si tu sais utiliser une pile dans un cas que tu n'as jamais vu."), pu, zone);
+}
+
+/* ===== EN-TÊTE ET RENDU ===== */
+const TH = { pois: "Pois et vieux rose", projection: "Projection (sobre)", plan: "Plan d'atelier" };
+function entete() {
+  vider($("#nav")).append(...NOMS.map((n, i) => h("button", { type: "button", "aria-current": S.e === i + 1 && "step", onclick: () => aller(i + 1) }, `${i + 1}. ${n}${S.faits[i + 1] ? " ✓" : ""}`)));
+  vider($("#lang")).append(...Object.keys(LANGS).map(k => h("button", { type: "button", "aria-pressed": S.l === k, onclick: () => { if (S.l === k) return; S.l = k; garder(); if (S.e >= 4 || S.e === 1) rendre(); else entete(); } }, LANGS[k])));
+  document.documentElement.dataset.th = S.th;
+  vider($("#themes")).append(...Object.keys(TH).map(k => btn(TH[k], () => { S.th = k; garder(); entete(); $("#themes").hidden = true; $("#amb").setAttribute("aria-expanded", "false"); $("#amb").focus(); })));
+  [...$("#themes").children].forEach((b, i) => b.setAttribute("aria-pressed", Object.keys(TH)[i] === S.th));
+}
+function rendre() { entete(); const r = vider($("main")); [etape1, etape2, etape3, etape4, etape5][S.e - 1](r); const c = $("#nav [aria-current]"); if (c) $("#nav").scrollLeft = c.offsetLeft - 60; }
+$("#amb").addEventListener("click", () => { const t = $("#themes"); t.hidden = !t.hidden; $("#amb").setAttribute("aria-expanded", !t.hidden); });
+document.addEventListener("click", e => { if (!e.target.closest(".amb") && e.target.isConnected) { $("#themes").hidden = true; $("#amb").setAttribute("aria-expanded", "false"); } });
+document.addEventListener("keyup", e => { if (e.key === "Escape") $("#themes").hidden = true; });
+rendre();
+</script>
+</body>
+</html>

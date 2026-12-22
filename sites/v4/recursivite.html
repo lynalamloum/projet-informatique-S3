@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair" data-taille="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La récursivité</title>
+<style>
+/* ===== MOTEUR : ne pas modifier. Le style propre à la notion va dans le bloc suivant, style-cours. ===== */
+:root{--fond:#f6f7f9;--carte:#fff;--texte:#1b2230;--doux:#4d586b;--trait:#d3d9e3;--champ:#7c879b;--accent:#1f55c4;--sur-accent:#fff;--accent-clair:#e6eefc;--oui:#17633a;--oui-fond:#e5f5eb;--non:#9c2f1c;--non-fond:#fdece8;--code-fond:#f0f3f8;--code-actif:#ffefb8;--mot:#8b2a7a;--chaine:#1c6a3a;--r:14px;--police:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+[data-theme=sombre]{--fond:#14181f;--carte:#1d232d;--texte:#edf0f5;--doux:#b3bccb;--trait:#364051;--champ:#8894a9;--accent:#9dbdff;--sur-accent:#10203f;--accent-clair:#26344f;--oui:#8fe0b0;--oui-fond:#1b3527;--non:#ffb4a4;--non-fond:#40241f;--code-fond:#161b23;--code-actif:#4b4220;--mot:#eab0dd;--chaine:#a5dcb5}
+*{box-sizing:border-box}
+html{font-size:18px;scroll-padding:5rem 0 6rem;-webkit-text-size-adjust:100%}
+html[data-taille=g]{font-size:21px}html[data-taille=t]{font-size:24px}
+body{margin:0;background:var(--fond);color:var(--texte);font:1rem/1.6 var(--police);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.1rem)}h2{font-size:clamp(1.35rem,3.6vw,1.75rem)}h3{font-size:1.08rem}
+p{margin:0}button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+h2:focus{outline:none}[hidden]{display:none!important}
+code{font-family:var(--mono);font-size:.92em;background:var(--code-fond);padding:.08em .34em;border-radius:5px;overflow-wrap:anywhere}
+.haut{position:sticky;top:0;z-index:20;background:var(--carte);border-bottom:1px solid var(--trait)}
+.haut>div:first-child{display:flex;align-items:center;gap:.6rem;max-width:1180px;margin:auto;padding:.45rem 1rem}
+.ou{flex:1;min-width:0;text-align:center;line-height:1.25}.ou b{display:block;font-size:.95rem}.ou span{font-size:.84rem;color:var(--doux)}
+.outil{background:none;border:0;border-radius:10px;padding:.4rem .7rem;min-height:44px;font-size:.92rem;font-weight:600;color:var(--accent)}.outil:hover{background:var(--accent-clair)}
+.avance{display:flex;gap:4px;max-width:1180px;margin:auto;padding:0 1rem .5rem}.avance i{flex:1;height:5px;border-radius:5px;background:var(--trait);overflow:hidden}.avance i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--accent);border-radius:5px}
+main{flex:1;width:100%;max-width:1180px;margin:auto;padding:1.4rem 1rem 2rem;display:flex;flex-direction:column}
+.scene{display:flex;flex-direction:column;gap:1rem;width:100%;max-width:820px;margin:0 auto}
+.scene.large{max-width:1120px}
+.genre{font-size:.86rem;font-weight:700;color:var(--doux)}
+.agir .genre{color:var(--accent)}
+.tete{display:flex;flex-direction:column;gap:.15rem}
+.parole{font-size:1.12rem;line-height:1.62;max-width:64ch;min-height:3.3em}.parole p+p{margin-top:.6em}
+.consigne{font-size:1.12rem;font-weight:600;max-width:60ch}
+.scene.demo .parole{border-left:4px solid var(--accent);padding-left:.9rem}
+.tous{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}.tous button{text-align:left;width:100%;background:none;border:0;border-left:4px solid var(--trait);padding:.45rem .9rem;min-height:44px}.tous button[aria-current]{border-color:var(--accent);background:var(--accent-clair)}
+.espace{display:grid;gap:1rem;align-items:start}
+.plateau{position:relative;background:var(--carte);border:1px solid var(--trait);border-radius:var(--r);padding:1.1rem;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0}
+.plateau .dessin{width:100%;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.agir .plateau{border:2px solid var(--accent)}
+.plateau svg.fleches{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--texte)}
+[data-geste]{cursor:pointer;touch-action:manipulation}
+.plateau [data-geste]{outline:2px dashed var(--accent);outline-offset:4px;border-radius:8px}.plateau [data-geste]:hover{outline-style:solid}.plateau [data-geste]:focus-visible{outline:4px solid var(--accent)}
+.memoire{display:flex;flex-wrap:wrap;gap:1.6rem 2.2rem;justify-content:center}
+.case{border:2px solid var(--champ);border-radius:9px;background:var(--fond);min-width:4.2rem;text-align:center;overflow:hidden;font-family:var(--mono);font-size:.95rem}.case small{display:block;font:600 .8rem/1.5 var(--police);color:var(--doux);background:var(--carte);border-bottom:1px solid var(--trait);padding:.05rem .5rem}.case span{display:block;padding:.2rem .6rem;font-weight:700}.case em{display:block;font:normal .8rem/1.4 var(--police);color:var(--doux);padding:0 .4rem .2rem}
+.case.actif{border-color:var(--accent);background:var(--code-actif)}.case.vide{border-style:dashed}.case.erreur{border-color:var(--non);background:var(--non-fond)}
+.code{background:var(--code-fond);border:1px solid var(--trait);border-radius:var(--r);padding:.5rem 0;min-width:0;font-size:.94rem}
+.code .l{padding:.16rem .9rem;border-left:5px solid transparent}.code pre{margin:0;font-family:var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding-left:calc(var(--n,0)*1ch);text-indent:0}
+.code .l p{font-size:.92rem;line-height:1.5;color:var(--doux);padding:.05rem 0 .45rem calc(var(--n,0)*1ch);max-width:70ch}
+.code .l.actif{background:var(--code-actif);border-color:var(--accent)}.code .l.neuf{animation:arrive .5s}
+.code .mot{color:var(--mot);font-weight:600}.code .lie,.lignes .lie{white-space:nowrap}.code .ch{color:var(--chaine)}
+.code button.l{display:block;width:100%;text-align:left;background:none;border-width:0 0 0 5px}
+.code select{background:var(--carte);border:2px solid var(--accent);border-radius:7px;padding:.2rem .3rem;max-width:100%;min-height:40px;font-family:var(--mono)}
+@keyframes arrive{from{opacity:0;transform:translateY(-6px)}}
+.commandes{display:flex;flex-wrap:wrap;gap:.2rem;align-items:center;margin-left:-.7rem}
+.choix{display:grid;gap:.6rem}.choix>button,.lignes button{display:flex;gap:.7rem;align-items:flex-start;text-align:left;background:var(--carte);border:2px solid var(--champ);border-radius:11px;padding:.65rem .9rem;min-height:50px;width:100%}
+.choix>button:not(:disabled):hover,.lignes button:hover{border-color:var(--accent);background:var(--accent-clair)}.choix>button>span:last-child,.lignes button>span:last-child{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.choix .oui{border-color:var(--oui);background:var(--oui-fond)}.choix .non{border-color:var(--non);background:var(--non-fond)}.choix .pris{border-color:var(--accent);background:var(--accent-clair)}
+.signe{font-weight:800;min-width:1.1em}
+.retour{border-radius:11px;padding:.8rem 1rem;background:var(--accent-clair);max-width:70ch}.retour.oui{background:var(--oui-fond)}.retour.non{background:var(--non-fond)}.retour b.t{display:block}.retour.oui b.t{color:var(--oui)}.retour.non b.t{color:var(--non)}
+.aide{border-left:4px solid var(--champ);padding:.2rem 0 .2rem .9rem;max-width:66ch}.aide b{display:block;font-size:.88rem;color:var(--doux)}
+.deux,.duo{display:grid;gap:1rem;align-items:start}.duo .espace{grid-template-columns:minmax(0,1fr)!important}.cote{display:grid;gap:.8rem;min-width:0}.lignes{display:grid;gap:.5rem;align-content:start}.lignes.ma{border:2px dashed var(--champ);border-radius:var(--r);padding:.7rem;min-height:120px}
+.lignes button.k{font-family:var(--mono);font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--trait);vertical-align:top;overflow-wrap:anywhere}th{font-size:.86rem;color:var(--doux)}
+textarea{width:100%;min-height:7em;border:2px solid var(--champ);border-radius:11px;background:var(--carte);padding:.7rem .9rem}
+.ecran{background:#10151d;color:#eef3fa;border-radius:11px;padding:.7rem .95rem;font:.92rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:.3rem 0}
+.bas{position:sticky;bottom:0;z-index:15;background:var(--carte);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom)}
+.bas>div{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;max-width:1180px;margin:auto;padding:.6rem 1rem}
+.bas .pos{font-size:clamp(13px,.86rem,17px);color:var(--doux);text-align:center;white-space:nowrap}.bas .btn,.haut .outil,.ou b{font-size:clamp(15px,1rem,19px)}.ou span{white-space:nowrap}
+.btn{border:2px solid var(--champ);background:var(--carte);border-radius:12px;padding:.5rem 1.1rem;min-height:48px;font-weight:650}.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--sur-accent)}.btn:disabled{opacity:.45}
+.bas .btn:first-child{justify-self:start}.bas .btn:last-child{justify-self:end;min-width:9.4rem}
+dialog{border:1px solid var(--trait);border-radius:18px;background:var(--carte);color:var(--texte);padding:1.2rem;width:min(560px,calc(100vw - 1.5rem));max-height:86vh;overflow:auto}dialog::backdrop{background:#0009}dialog.xl{width:min(940px,calc(100vw - 1.5rem))}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.7rem}
+.plan h3{margin:1rem 0 .3rem;color:var(--doux);font-size:.92rem}.plan button.s{display:flex;gap:.6rem;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:.5rem .6rem;min-height:44px}.plan button.s:hover{background:var(--accent-clair)}.plan button.s[aria-current]{background:var(--accent-clair);font-weight:700}.plan .signe{color:var(--oui)}
+.reglage{border:0;padding:0;margin:0 0 1.1rem}.reglage legend{font-weight:700;padding:0;margin-bottom:.35rem}.reglage div{display:flex;flex-wrap:wrap;gap:.45rem}.reglage button,.langues button{border:2px solid var(--champ);background:var(--carte);border-radius:10px;padding:.35rem .85rem;min-height:44px}.reglage button[aria-pressed=true],.langues button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--sur-accent);font-weight:700}
+.accueil{gap:1.3rem}.accueil .q{font-size:clamp(1.2rem,3.4vw,1.5rem);line-height:1.4;max-width:34ch;font-weight:600}.accueil .mode{color:var(--doux);max-width:56ch}.langues{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.accueil .btn{font-size:1.08rem;padding:.7rem 1.6rem}
+.outils{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}#commencer{justify-self:start}.scene h3+*{margin-top:.4rem}td .outil{white-space:nowrap}
+.lien{background:none;border:0;text-decoration:underline;color:var(--doux);padding:.6rem;min-height:44px;font-size:.88rem;align-self:center;margin-top:1.4rem}
+.retenir{padding-left:1.2rem;margin:.3rem 0;display:grid;gap:.35rem}
+@media(min-width:900px){.espace.code-et{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.deux{grid-template-columns:1fr 1fr}.duo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.4rem}.accueil{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2.5rem;max-width:1080px;min-height:62vh}.accueil .lien{grid-column:1/-1}main{padding-top:1.9rem}.plateau{min-height:230px}}
+@media(max-width:899px){.espace.code-et .code{max-height:38vh;overflow:auto;order:2}}
+@media(max-width:560px){html{font-size:17px}main{padding:1rem .85rem 1.4rem}.scene{gap:.8rem}.parole,.consigne{font-size:1.06rem}.plateau{padding:.9rem .6rem}.outil{padding:.4rem .45rem}.bas .btn{padding:7px 13px;font-size:16px}.bas .btn:last-child{min-width:118px}.haut .outil,.ou b{font-size:15.5px}.ou span,.bas .pos{font-size:14px}.bas>div,.haut>div:first-child{gap:6px;padding-left:12px;padding-right:12px}.memoire{gap:1.5rem 1.7rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="style-cours">
+/* La récursivité : poupées, dossiers et pile d'appels */
+:root{--accent:#97405c;--accent-clair:#fbeaf0}
+[data-theme=sombre]{--accent:#f3b6c8;--sur-accent:#3a1623;--accent-clair:#46293a}
+.rang{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%;max-width:600px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;flex-basis:0}
+.col svg{display:block;width:100%;height:auto;overflow:visible}
+.col .demi{transition:transform .45s}
+.col.act svg{filter:drop-shadow(0 0 5px var(--accent))}
+.bul{height:38px;margin-bottom:12px;display:flex;align-items:center}
+.bul b{position:relative;display:block;min-width:34px;text-align:center;padding:1px 9px;border-radius:12px;font-size:19px;line-height:32px;background:var(--accent);color:var(--sur-accent)}
+.bul b::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:8px solid var(--accent)}
+.bul .att{background:var(--trait);color:var(--texte)}.bul .att::after{border-top-color:var(--trait)}
+.bul .err{background:var(--non);color:var(--carte)}.bul .err::after{border-top-color:var(--non)}
+.eti{font-size:clamp(13px,.76rem,15px);line-height:1.35;height:2.8em;margin-top:6px;text-align:center;white-space:nowrap;color:var(--doux)}
+.eti b{display:block;color:var(--texte)}
+.rien{width:100%;aspect-ratio:.7;border:2px dashed var(--champ);border-radius:50%}
+.pile{display:flex;flex-direction:column;gap:7px;width:100%;max-width:430px;justify-content:flex-start}
+.app{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;border:2px solid var(--champ);border-radius:10px;padding:4px 10px;background:var(--fond);min-height:46px;font-size:clamp(14px,.88rem,18px)}
+.app svg{width:22px;height:34px;flex:none}
+.app code{background:none;padding:0;font-weight:700}
+.app .val{font-family:var(--mono);color:var(--doux)}.app .val b{color:var(--texte)}
+.app em{margin-left:auto;font-style:normal;font-weight:600;color:var(--doux)}
+.app.act{border-color:var(--accent);background:var(--code-actif)}.app.act em{color:var(--texte)}
+.app.rend{border-color:var(--oui);background:var(--oui-fond)}.app.rend em{color:var(--oui)}
+.app.err{border-color:var(--non);background:var(--non-fond)}.app.err em{color:var(--non)}
+.arbre{display:grid;gap:26px;width:100%;max-width:430px}
+.arbre>div{display:flex;justify-content:space-around}
+.arbre .nd{display:flex;align-items:center;gap:4px}
+.arbre .nd{position:relative}.arbre .nd i{position:absolute;inset:0}
+.arbre svg{display:block;height:auto}
+.arbre .nb{min-width:26px;text-align:center;border-radius:9px;padding:0 5px;font-weight:700;font-size:16px;background:var(--accent);color:var(--sur-accent)}
+.plis{display:flex;align-items:flex-end;justify-content:center;gap:16px;width:100%}
+.plis>div{text-align:center;font-size:clamp(13px,.8rem,16px);line-height:1.35}
+.plis i{display:block;width:58px;height:9px;margin:3px auto;border-radius:3px;background:var(--accent-clair);border:2px solid var(--accent)}
+.seul1{max-width:150px}.seul1 .bul,.seul4 .bul{display:none}
+.manip .commandes{margin-left:0;gap:.4rem}
+</style>
+</head>
+<body>
+<header class="haut"><div><button class="outil" id="b-plan">Plan</button><div class="ou" id="ou"></div><button class="outil" id="b-reg">Réglages</button></div><div class="avance" id="avance" aria-hidden="true"></div></header>
+<main id="main"></main>
+<footer class="bas" id="bas"><div><button class="btn" id="b-prec">Précédent</button><span class="pos" id="pos" role="status"></span><button class="btn" id="b-suiv">Continuer</button></div></footer>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+
+<script id="cours">
+/* ===== La récursivité, en C, Python ou Java ===== */
+/* ---------- dessins ---------- */
+const TEINTE = { 4: ['#a8546f', '#f6d7df'], 3: ['#8a5a44', '#f3dfd0'], 2: ['#c47a8c', '#fdeef1'], 1: ['#b98a62', '#fbeedd'] };
+const PERLES = { 1: [[50, 111]], 2: [[40, 111], [60, 111]], 3: [[50, 101], [40, 118], [60, 118]], 4: [[40, 102], [60, 102], [40, 120], [60, 120]] };
+const CORPS = 'M50 6C72 6 82 22 80 42C79 54 92 66 92 98C92 130 78 144 50 144C22 144 8 130 8 98C8 66 21 54 20 42C18 22 28 6 50 6Z';
+function poupee(n, ouverte, attr = '') {
+  const [c, p] = TEINTE[n], pois = [[24, 74], [76, 74], [38, 72], [62, 72], [17, 96], [83, 96], [20, 118], [80, 118]];
+  const tout = `<path d="${CORPS}" fill="${c}"/>${pois.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${p}"/>`).join('')}<circle cx="50" cy="38" r="21" fill="#fbe3d0"/><path d="M29 36C30 20 40 16 50 16C60 16 70 20 71 36C64 32 56 28 50 21C44 28 36 32 29 36Z" fill="#5a3527"/><circle cx="42" cy="40" r="2.3" fill="#3a221a"/><circle cx="58" cy="40" r="2.3" fill="#3a221a"/><circle cx="37" cy="47" r="3.6" fill="#eda1a6"/><circle cx="63" cy="47" r="3.6" fill="#eda1a6"/><path d="M45 49Q50 53 55 49" fill="none" stroke="#a03d4c" stroke-width="2" stroke-linecap="round"/><path d="M50 62L38 56V68ZM50 62L62 56V68Z" fill="${p}"/>`;
+  const bas = `<ellipse cx="50" cy="111" rx="25" ry="24" fill="${p}"/>` + (ouverte ? PERLES[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#7a4a3a" stroke-width="2"/><circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#e9c3c9"/>`).join('') : [0, 72, 144, 216, 288].map(a => `<circle cx="50" cy="102" r="6" fill="${c}" transform="rotate(${a} 50 111)"/>`).join('') + '<circle cx="50" cy="111" r="5" fill="#f0c878"/>');
+  return `<svg viewBox="0 -18 100 164" aria-hidden="true" ${attr}><defs><clipPath id="h${n}"><path d="M0 -5H100V83H0Z"/></clipPath><clipPath id="b${n}"><path d="M0 83H100V150H0Z"/></clipPath></defs>${ouverte ? '<ellipse cx="50" cy="83" rx="41" ry="7" fill="#4a2a22"/>' : ''}<g clip-path="url(#b${n})">${tout}${bas}</g><g transform="translate(0 ${ouverte ? -13 : 0})"><g clip-path="url(#h${n})">${tout}</g></g></svg>`;
+}
+const DOSSIERS = [['projet', 2], ['images', 3], ['vieux', 1]];
+function dossier(v) { return `<svg viewBox="0 0 100 92" aria-hidden="true">${Array.from({ length: v }, (_, i) => `<g transform="translate(${50 - v * 13 + i * 26} ${i % 2 ? 6 : 2})"><rect width="23" height="40" rx="3" fill="#fff" stroke="#7a4a3a" stroke-width="2"/><path d="M5 9H18M5 15H18" stroke="#c47a8c" stroke-width="2"/></g>`).join('')}<path d="M4 34Q4 28 10 28H36L44 36H90Q96 36 96 42V82Q96 88 90 88H10Q4 88 4 82Z" fill="#b98a62"/><path d="M4 48H96V82Q96 88 90 88H10Q4 88 4 82Z" fill="#cfa27a"/></svg>`; }
+/* Rangée de poupées ou de dossiers. vus : combien on en voit ; ouv : combien sont ouvertes ; att : celles qui attendent ; rep : les réponses ; act : celle qui travaille */
+function rangee(e) {
+  const D = e.k === 'd', lst = D ? DOSSIERS.map(([nom, v], i) => ({ nom, v, l: 80 })) : [4, 3, 2, 1].map((n, i) => ({ nom: 'n° ' + n, v: n, l: [84, 69, 56, 46][i] }));
+  const { vus = lst.length, ouv = 0, att = [], rep = {}, act, vide, err, geste, seul } = e;
+  const bulle = i => rep[i] != null ? `<b class="${err === i ? 'err' : ''}">${rep[i]}</b>` : att.includes(i) ? '<b class="att">?</b>' : '';
+  const mot = i => rep[i] != null ? 'répond' : att.includes(i) ? 'attend' : act === i ? 'réfléchit' : '';
+  return `<div class="rang${seul ? ' seul' + vus : ''}">${lst.map((x, i) => i >= vus ? seul ? '' : `<div class="col" style="flex-grow:${x.l}"></div>` : `<div class="col${act === i ? ' act' : ''}" style="flex-grow:${x.l}" data-cle="${e.k || 'p'}${i}"${geste === i ? ` data-geste="ouvrir" aria-label="Ouvrir la poupée ${x.v}"` : ''}><div class="bul">${bulle(i)}</div>${D ? dossier(x.v) : poupee(x.v, i < ouv)}<div class="eti"><b>${x.nom}</b>${mot(i)}</div></div>`).join('')}${seul ? '' : `<div class="col" style="flex-grow:40"${vide != null ? ' data-cle="vide"' : ''}>${vide != null ? `<div class="bul">${vide === 0 ? '<b>0</b>' : ''}</div><div class="rien"></div><div class="eti"><b>vide</b></div>` : ''}</div>`}</div>`;
+}
+/* Pile d'appels. f : [[n, dedans, état, texte]] ; haut : nombre de lignes réservées */
+function pile(e) {
+  const T = { act: 'travaille', att: 'attend', rend: '', err: '' };
+  return `<div class="pile" style="min-height:${(e.haut || 4) * 53}px">${e.f.map(([n, d, s = 'act', t]) => `<div class="app ${s}" data-cle="a${n}">${n > 0 && n < 5 ? poupee(n, 0) : ''}<code>perles(${n})</code><span class="val">n=<b>${n}</b></span>${d != null ? `<span class="val">dedans=<b>${d}</b></span>` : ''}<em>${t || T[s]}</em></div>`).join('')}${e.note ? `<div class="eti" style="height:auto">${e.note}</div>` : ''}</div>`;
+}
+function arbre(e) {
+  const nd = (c, n, l, vers, r) => `<div class="nd" data-cle="${c}">${(vers || []).map(v => `<i data-vers="${v}"></i>`).join('')}${poupee(n, 1, `style="width:${l}px"`)}${e.rep >= r ? `<span class="nb">${[0, 1, 4, 11][r]}</span>` : ''}</div>`;
+  return `<div class="arbre"><div>${nd('t', 3, 66, ['g', 'd'], 3)}</div><div>${nd('g', 2, 50, ['e1', 'e2'], 2)}${nd('d', 2, 50, ['e3', 'e4'], 2)}</div><div>${['e1', 'e2', 'e3', 'e4'].map(c => nd(c, 1, 34, 0, 1)).join('')}</div></div>`;
+}
+const plis = () => `<div class="plis">${[1, 2, 4].map((c, i) => `<div>${'<i></i>'.repeat(c)}<b>${i} pli${i > 1 ? 's' : ''}</b><br>${c} couche${c > 1 ? 's' : ''}</div>`).join('')}</div>`;
+const dessin = e => e.k === 'pile' ? pile(e) : e.k === 'arbre' ? arbre(e) : e.k === 'plis' ? plis() : rangee(e);
+
+/* ---------- la règle jouée à la main, pour les poupées puis les dossiers ---------- */
+function jeu(vals, qui, quoi) {
+  const der = vals.length - 1;
+  return {
+    boutons: e => e.act == null ? [] : e.r == null ? [{ geste: 'demander', t: 'Demander à l’intérieur' }, { geste: 'tropvite', t: `Répondre ${vals[e.act]}` }] : [{ geste: 'transmettre', t: `Répondre ${e.r}` }, { geste: 'additionner', t: `Répondre ${vals[e.act]} + ${e.r}` }],
+    agir: (e, g) => {
+      const i = e.act, v = vals[i], rep = { ...e.rep }; delete rep[i]; e = { ...e, rep, err: undefined }; // on repart propre après une erreur
+      if (g === 'tropvite') return { etat: { ...e, rep: { ...rep, [i]: v }, err: i }, rate: true, dit: `${v}, ce sont seulement ses ${quoi} à elle. Ce qui est à l’intérieur est oublié. Essaie autrement.`.replace('à elle', qui) };
+      if (g === 'transmettre') return { etat: { ...e, rep: { ...rep, [i]: e.r }, err: i }, rate: true, dit: `La réponse ${e.r} vient de l’intérieur. Il manque les ${quoi} d’ici : ${v}. Essaie autrement.` };
+      if (g === 'demander') return i === der ? { etat: { ...e, ouv: der + 1, vide: 0, r: 0 }, dit: 'À l’intérieur, plus rien. La réponse arrive tout de suite : 0.' } : { etat: { ...e, att: [...e.att, i], act: i + 1, vus: i + 2, ouv: i + 2 }, dit: 'La même question passe au suivant. Pendant ce temps, on attend ici.'.replace('au suivant', 'à l’intérieur') };
+      rep[i] = v + e.r;
+      return i === 0 ? { etat: { ...e, rep, act: undefined }, fini: true, dit: `${v} + ${e.r} = ${rep[0]}. Tout est compté, et personne n’a eu besoin de tout voir.` } : { etat: { ...e, rep, act: i - 1, r: rep[i], att: e.att.filter(x => x !== i - 1) }, dit: `${v} + ${e.r} = ${rep[i]}. La réponse remonte d’un cran.` };
+    },
+    solution: [...vals.map(() => 'demander'), ...vals.map(() => 'additionner')],
+    erreurs: [['tropvite'], [...vals.map(() => 'demander'), 'transmettre']]
+  };
+}
+
+/* ---------- code du cours ---------- */
+const D = {
+  tete: "On nomme la fonction. Elle reçoit `n`, le numéro de la poupée : c'est tout ce qu'il lui faut.",
+  base1: "Le cas de base. On regarde d'abord s'il reste une poupée, avant de demander quoi que ce soit.",
+  base2: "Pas de poupée, donc aucune perle. On répond 0 sans rien demander à personne.",
+  appel: "On pose la même question pour la poupée du dedans, plus petite de 1. On attend sa réponse et on la garde dans `dedans`.",
+  ret: "Les `n` perles d'ici, plus tout ce que l'intérieur a compté : c'est la réponse complète."
+};
+const CODE = {
+  c: [
+    { id: 'inc', t: '#include <stdio.h>', dit: "Donne accès à `printf`, pour afficher le résultat." },
+    { id: 'v1', t: '', dit: '' },
+    { id: 'tete', t: 'int perles(int n) {', dit: D.tete + " Elle rend un entier." },
+    { id: 'base1', t: '    if (n == 0) {', dit: D.base1 },
+    { id: 'base2', t: '        return 0;', dit: D.base2 },
+    { id: 'base3', t: '    }', dit: '' },
+    { id: 'appel', t: '    int dedans = perles(n - 1);', dit: D.appel },
+    { id: 'ret', t: '    return n + dedans;', dit: D.ret },
+    { id: 'fin', t: '}', dit: '' },
+    { id: 'v2', t: '', dit: '' },
+    { id: 'main', t: 'int main(void) {', dit: "Le programme commence ici." },
+    { id: 'aff', t: '    printf("%d\\n", perles(4));', dit: "Pose la question à la grande poupée, la n° 4, et affiche sa réponse." },
+    { id: 'zero', t: '    return 0;', dit: "Dit au système que tout s'est bien passé. Ce 0 n'a rien à voir avec le cas de base." },
+    { id: 'fin2', t: '}', dit: '' }],
+  py: [
+    { id: 'tete', t: 'def perles(n):', dit: D.tete },
+    { id: 'base1', t: '    if n == 0:', dit: D.base1 },
+    { id: 'base2', t: '        return 0', dit: D.base2 },
+    { id: 'appel', t: '    dedans = perles(n - 1)', dit: D.appel },
+    { id: 'ret', t: '    return n + dedans', dit: D.ret },
+    { id: 'v1', t: '', dit: '' }, { id: 'v2', t: '', dit: '' },
+    { id: 'aff', t: 'print(perles(4))', dit: "Pose la question à la grande poupée, la n° 4, et affiche sa réponse." }],
+  java: [
+    { id: 'cls', t: 'public class Perles {', dit: "En Java, tout code vit dans une classe. Le fichier porte le même nom." },
+    { id: 'tete', t: '    static int perles(int n) {', dit: D.tete + " `static` : on peut l'appeler sans créer d'objet." },
+    { id: 'base1', t: '        if (n == 0) {', dit: D.base1 },
+    { id: 'base2', t: '            return 0;', dit: D.base2 },
+    { id: 'base3', t: '        }', dit: '' },
+    { id: 'appel', t: '        int dedans = perles(n - 1);', dit: D.appel },
+    { id: 'ret', t: '        return n + dedans;', dit: D.ret },
+    { id: 'fin', t: '    }', dit: '' },
+    { id: 'v2', t: '', dit: '' },
+    { id: 'main', t: '    public static void main(String[] args) {', dit: "Le programme commence ici." },
+    { id: 'aff', t: '        System.out.println(perles(4));', dit: "Pose la question à la grande poupée, la n° 4, et affiche sa réponse." },
+    { id: 'fin2', t: '    }', dit: '' },
+    { id: 'fin3', t: '}', dit: '' }]
+};
+/* li('py','tete appel fin') : garde les lignes qui existent dans ce langage */
+const li = (L, s) => s.split(' ').filter(i => CODE[L].some(x => x.id === i));
+const BASE = 'base1 base2 base3', FN = `tete ${BASE} appel ret fin`;
+const bloc = (L, cond, val) => L === 'py' ? [`    if ${cond}:`, `        return${val === '' ? '' : ' ' + val}`] : [`    if (${cond}) {`, `        return${val === '' ? '' : ' ' + val};`, '    }'];
+const entete = (L, type, nom) => ({ c: `${type} ${nom}(int n) {`, py: `def ${nom}(n):`, java: `static ${type} ${nom}(int n) {` })[L];
+const decl = (L, nom, v) => L === 'py' ? `    ${nom} = ${v}` : `    int ${nom} = ${v};`;
+const instr = (L, t) => '    ' + t + (L === 'py' ? '' : ';');
+const affiche = { c: 'printf("%d\\n", n)', py: 'print(n)', java: 'System.out.println(n)' };
+const avec = (L, lignes) => [...lignes, ...(L === 'py' ? [] : [{ t: '}', dit: '' }])];
+const enLignes = (ts, ds) => ts.map((t, i) => ({ t, dit: ds[i] || '' }));
+
+/* Les fonctions des défis, une seule fois : l'écran et les tests utilisent les mêmes lignes */
+const montrer = L => avec(L, [
+  { t: entete(L, 'void', 'montrer'), dit: "Cette fonction affiche, elle ne rend aucune valeur." },
+  ...enLignes(bloc(L, 'n == 0', ''), ["Le cas de base : plus de poupée.", "On s'arrête là, sans rien afficher."]),
+  { t: instr(L, 'montrer(n - 1)'), dit: "On s'occupe d'abord de tout l'intérieur." },
+  { t: instr(L, affiche[L]), dit: "On affiche son propre numéro seulement une fois l'intérieur terminé." }]);
+const couches = L => avec(L, [
+  { t: entete(L, 'int', 'couches'), dit: "`n` est le nombre de plis." },
+  ...enLignes(bloc(L, 'n == 0', '1'), ["Aucun pli : on connaît la réponse sans calculer.", "Une feuille non pliée a déjà une couche. Avec 0, toutes les multiplications donneraient 0."]),
+  { t: instr(L, 'return 2 * couches(n - 1)'), dit: "Un pli de plus double les couches qu'on avait avec un pli de moins." }]);
+const dix = L => L === 'py' ? 'n // 10' : 'n / 10';
+const chiffres = L => avec(L, [
+  { t: entete(L, 'int', 'chiffres'), dit: "`n` est le nombre dont on additionne les chiffres, 0 ou plus." },
+  ...enLignes(bloc(L, 'n < 10', 'n'), ["Un seul chiffre : le nombre est déjà sa propre somme.", "On le rend tel quel, sans nouvel appel."]),
+  { t: decl(L, 'reste', `chiffres(${dix(L)})`), dit: "La même question, pour le nombre privé de son dernier chiffre." },
+  { t: instr(L, 'return n % 10 + reste'), dit: "Le dernier chiffre, plus la somme de tous les autres." }]);
+const prog = (L, f, classe, appels, vide) => {
+  const s = f(L).map(x => x.t), a = appels.map(x => vide ? x : { c: `printf("%d\\n", ${x})`, py: `print(${x})`, java: `System.out.println(${x})` }[L]);
+  return L === 'c' ? ['#include <stdio.h>', ...s, 'int main(void) {', ...a.map(x => `    ${x};`), '    return 0;', '}'].join('\n') + '\n'
+    : L === 'py' ? [...s, '', ...a].join('\n') + '\n'
+      : [`public class ${classe} {`, ...s, 'public static void main(String[] args) {', ...a.map(x => `    ${x};`), '}', '}'].join('\n') + '\n';
+};
+const essais = L => [
+  ['montrer', montrer, 'Montrer', ['montrer(3)'], '1\n2\n3', 1],
+  ['couches', couches, 'Couches', ['couches(0)', 'couches(1)', 'couches(3)'], '1\n2\n8'],
+  ['chiffres', chiffres, 'Chiffres', ['chiffres(7)', 'chiffres(472)', 'chiffres(90210)', 'chiffres(0)'], '7\n13\n12\n0']
+].map(([nom, f, cl, ap, sortie, v]) => ({ nom, fichier: L === 'java' ? cl + '.java' : `${nom}.${L}`, source: prog(L, f, cl, ap, v), sortie }));
+
+/* ---------- ce que fait vraiment chaque langage quand ça ne s'arrête pas ---------- */
+const PANNE = {
+  c: "En C, rien ne te prévient. La mémoire réservée aux appels finit par déborder, et le système tue en général le programme, souvent avec le message `Segmentation fault`.",
+  py: "Python surveille le nombre d'appels en attente. Vers 1 000, il arrête tout avec l'erreur `RecursionError`.",
+  java: "Java surveille la mémoire réservée aux appels. Quand elle est pleine, il arrête tout avec l'erreur `StackOverflowError`."
+};
+const GROS = {
+  c: "En C, 1 001 appels passent sans souci sur un ordinateur courant. Avec des millions, la mémoire des appels peut déborder.",
+  py: "En Python, c'est déjà trop : la limite de départ est de 1 000 appels, donc `perles(1000)` provoque une `RecursionError`. Ici, une boucle serait plus sûre.",
+  java: "En Java, 1 001 appels passent en général sans souci. Avec des centaines de milliers, on risque une `StackOverflowError`."
+};
+
+const LOIN = 'ne s’arrête pas';
+const COURS = {
+  id: 'recursivite-poupees',
+  titre: 'La récursivité',
+  question: 'Comment compter toutes les perles, si chaque poupée ne connaît que les siennes ?',
+  promesse: 'À la fin, tu sauras lire une fonction qui s’appelle elle-même, en écrire une, et dire quand une boucle suffit.',
+  duree: '45 minutes',
+  langages: { c: 'C', py: 'Python', java: 'Java' },
+  depart: { vus: 4, seul: 1 },
+  dessiner: dessin,
+  code: CODE,
+  programme: { c: CODE.c.map(l => l.id), py: CODE.py.map(l => l.id), java: CODE.java.map(l => l.id) },
+  lancer: {
+    c: { fichier: 'perles.c', commande: 'gcc -Wall -Wextra perles.c -o perles\n./perles', sortie: '10' },
+    py: { fichier: 'perles.py', commande: 'python3 perles.py\n(ou py perles.py sous Windows)', sortie: '10' },
+    java: { fichier: 'Perles.java', commande: 'javac Perles.java\njava Perles', sortie: '10' }
+  },
+  tests: { c: essais('c'), py: essais('py'), java: essais('java') },
+  attendu: L => ({
+    manque: 'Elle a répondu avant de savoir ce qu’il y a à l’intérieur.', pause: '3', cas: 'Il n’y a plus de poupée : on répond 0.',
+    associer: 'Un dossier sans sous-dossier', prerequis: '7', combien: 'Trois : 3, 2 et 1',
+    etapes: ['vide', 'demander', 'ajouter', 'donner'], quelappel: '`perles(n - 1)`', quelretour: '`n + dedans`', quelbase: 'Quand `n` vaut 0, répondre 0', place: 'Avant de demander à l’intérieur',
+    ensuite: '`perles(1)` reprend là où il attendait', prevoir: '1, 2, 3', plier: [1, 1, 1], reconnaitre: 'Faire sonner une cloche 12 fois', cout: '1 001', ecrire: ['base', 'appel', 'retour']
+  }),
+  retenir: [
+    "Une fonction récursive s'appelle elle-même, sur un cas plus petit.",
+    "Le cas de base répond sans nouvel appel. Il se teste en premier.",
+    "Chaque appel a ses propres variables, et attend la réponse du suivant.",
+    "Les réponses remontent dans l'ordre inverse des appels.",
+    "Un seul chemin à suivre : une boucle suffit souvent. Des chemins qui se séparent : la récursivité aide."],
+  reponse: "Chaque poupée pose la même question à celle du dedans, attend sa réponse, puis ajoute ses perles. Quand il n'y a plus de poupée, la réponse est 0, et tout remonte.",
+  parties: L => {
+    const app = (...f) => ({ k: 'pile', f }), P = (haut, ...f) => ({ k: 'pile', haut, f });
+    const jp = jeu([4, 3, 2, 1], 'à elle', 'perles'), jd = jeu([2, 3, 1], 'à lui', 'fichiers');
+    const pt = L === 'py' ? '' : ';';
+    return [
+      { nom: 'Découvrir', scenes: [
+        { id: 'avis', type: 'question', prediction: true, titre: 'Ton idée de départ', etat: { vus: 1, seul: 1 },
+          q: 'Cette poupée en cache d’autres. Chacune contient des perles, et ne peut compter que les siennes. Tu lui demandes le total. Que devrait-elle faire ?',
+          choix: [{ t: 'Répondre tout de suite avec ses perles' }, { t: 'Poser la question à celle du dedans, puis répondre' }, { t: 'Vider toutes les autres elle-même' }],
+          apres: "La règle qui marche pour n'importe quel nombre de poupées : demander à celle du dedans, attendre, puis ajouter ses perles." },
+        { id: 'ouvrir', type: 'manip', titre: 'Ouvre les poupées', consigne: 'Touche la poupée fermée pour l’ouvrir. Continue jusqu’à ce qu’il n’y ait plus rien dedans.',
+          depart: { vus: 1, ouv: 0, geste: 0 },
+          agir: e => { const o = e.ouv + 1, n = 5 - o; return o === 4 ? { etat: { vus: 4, ouv: 4, vide: 1 }, fini: true, dit: '4, 3, 2 et 1 perles : 10 en tout. C’est facile pour toi, car tu les vois toutes. Une poupée, elle, ne voit que ses perles.' } : { etat: { vus: o + 1, ouv: o, geste: o }, dit: `La poupée n° ${n} contient ${n} perles. Dedans, une autre poupée, plus petite.` }; },
+          solution: ['ouvrir', 'ouvrir', 'ouvrir', 'ouvrir'], bloque: ['Quelle poupée est encore fermée ?', 'C’est toujours la plus petite que tu vois, entourée en pointillés.', 'Touche quatre fois de suite la poupée entourée.'] },
+        { id: 'tropvite', type: 'demo', titre: 'La réponse la plus simple', temps: [
+          { dit: "Refermons tout. On demande à la grande poupée : combien de perles en tout ?", etat: { vus: 1, ouv: 0, act: 0 } },
+          { dit: "Elle regarde en elle. Elle voit 4 perles.", etat: { vus: 1, ouv: 1, act: 0 } },
+          { dit: "Alors elle répond 4. C'est rapide, et c'est tout ce qu'elle sait.", etat: { vus: 1, ouv: 1, rep: { 0: 4 } } },
+          { dit: "Mais nous, on en avait trouvé 10. Il en manque 6, et elles sont toutes à l'intérieur.", etat: { vus: 4, ouv: 4, rep: { 0: 4 }, err: 0 }, autrement: "C'est comme demander le poids d'un colis et recevoir seulement celui du carton. Le contenu n'a pas été compté." }] },
+        { id: 'manque', type: 'question', titre: 'Qu’est-ce qui a raté ?', q: 'La grande poupée n’a pas menti, et pourtant sa réponse est fausse. Pourquoi ?', etat: { vus: 4, ouv: 4, rep: { 0: 4 }, err: 0 }, choix: [
+          { t: 'Elle a mal compté ses perles.', dit: "Regarde son ventre : il y en a bien 4. Son compte est juste, il est seulement incomplet." },
+          { t: 'Elle a répondu avant de savoir ce qu’il y a à l’intérieur.', ok: 1, dit: "Oui. Il lui manque une information, et cette information est à l'intérieur. Reste à trouver comment l'obtenir." },
+          { t: 'Il fallait poser la question à la plus petite.', dit: "La plus petite aurait répondu 1. Elle non plus ne connaît que ses perles.", etat: { vus: 4, ouv: 4, rep: { 3: 1 }, err: 3 } }],
+          bloque: ['Que savait-elle au moment de répondre ?', 'Elle connaissait ses 4 perles, rien d’autre.', 'Elle a répondu trop tôt, sans l’information de l’intérieur.'] }] },
+
+      { nom: 'Comprendre', scenes: [
+        { id: 'regle', type: 'demo', titre: 'Demander à celle du dedans', temps: [
+          { dit: "La grande poupée ne peut pas tout voir. Mais elle peut parler à celle qui est juste dedans.", etat: { vus: 2, ouv: 1, act: 0 } },
+          { dit: "Que lui demander ? Exactement ce qu'on vient de lui demander à elle : combien de perles as-tu, en comptant tout ton intérieur ?", etat: { vus: 2, ouv: 1, att: [0], act: 1 }, autrement: "Pense à une file d'attente. Pour connaître ta place, tu demandes la sienne à la personne devant toi. Elle fait pareil avec la suivante." },
+          { dit: "La n° 3 a le même problème, donc elle fait pareil. La question descend, et chacune attend.", etat: { vus: 4, ouv: 4, att: [0, 1, 2], act: 3 } },
+          { dit: "La n° 1 demande à son tour. Mais dedans, il n'y a plus de poupée. Pas de poupée, pas de perle : 0.", etat: { vus: 4, ouv: 4, att: [0, 1, 2, 3], vide: 0 } },
+          { dit: "Enfin une réponse ! La n° 1 ajoute sa perle : 1 + 0. Elle peut répondre 1.", etat: { vus: 4, ouv: 4, att: [0, 1, 2], vide: 0, rep: { 3: 1 } } }] },
+        { id: 'pause', type: 'question', titre: 'Une pause pour vérifier', q: 'La n° 2 vient d’entendre « 1 ». Que va-t-elle répondre à la n° 3 ?', etat: { vus: 4, ouv: 4, att: [0, 1], act: 2, vide: 0, rep: { 3: 1 } }, choix: [
+          { t: '1', dit: "Elle ne ferait que répéter. Ses 2 perles à elle disparaîtraient du compte.", etat: { vus: 4, ouv: 4, att: [0, 1], rep: { 2: 1, 3: 1 }, err: 2, vide: 0 } },
+          { t: '2', dit: "2, ce sont ses perles seules. Elle aurait attendu une réponse pour ne pas s'en servir.", etat: { vus: 4, ouv: 4, att: [0, 1], rep: { 2: 2, 3: 1 }, err: 2, vide: 0 } },
+          { t: '3', ok: 1, dit: "Ses 2 perles, plus la réponse 1. Elle parle pour elle et pour tout son intérieur.", etat: { vus: 4, ouv: 4, att: [0, 1], rep: { 2: 3, 3: 1 }, vide: 0 } }],
+          bloque: ['De quelles perles parle le « 1 » qu’elle entend ?', 'Ce « 1 » compte tout ce qui est à l’intérieur d’elle. Il manque encore les siennes.', 'Ses 2 perles + 1 = 3.'] },
+        { id: 'jouer', type: 'manip', titre: 'À toi de faire parler les poupées', consigne: 'Décide pour la poupée qui réfléchit. C’est gagné quand la grande donne le bon total.', depart: { vus: 1, ouv: 1, act: 0, att: [], rep: {}, r: null }, ...jp,
+          bloque: ['La poupée qui réfléchit sait-elle déjà tout ce qu’il y a à l’intérieur ?', 'Tant que non, elle demande. Dès qu’une réponse arrive, elle y ajoute ses perles.', 'Demande quatre fois. Ensuite, réponds quatre fois avec l’addition : 1, 3, 6, 10.'] },
+        { id: 'nom', type: 'demo', titre: 'Mettre des mots dessus', temps: [
+          { dit: "Une question qui, pour trouver sa réponse, repose la même question en plus petit : c'est la **récursivité**.", etat: { vus: 4, ouv: 4, att: [0, 1, 2], act: 3 } },
+          { dit: "Le moment où une poupée repose la question à celle du dedans s'appelle l'**appel récursif**.", etat: { vus: 2, ouv: 1, att: [0], act: 1 } },
+          { dit: "Et il y a un endroit où on répond sans rien demander : quand il n'y a plus de poupée. C'est le **cas de base**.", etat: { vus: 4, ouv: 4, att: [0, 1, 2, 3], vide: 0 }, autrement: "Le cas de base est le fond de l'escalier. Sans fond, on descendrait toujours. Avec lui, on peut commencer à remonter." }] },
+        { id: 'cas', type: 'question', titre: 'Retrouver le cas de base', q: 'Dans notre histoire, à quel moment est-on dans le cas de base ?', etat: { vus: 4, ouv: 4, vide: 1 }, choix: [
+          { t: 'On ouvre la grande poupée.', dit: "C'est le début, pas l'arrêt. La grande doit encore demander à la n° 3.", etat: { vus: 2, ouv: 1, att: [0], act: 1 } },
+          { t: 'Une poupée ajoute ses perles à la réponse.', dit: "Cette addition a lieu pour chaque poupée, et elle a besoin d'une réponse. Le cas de base, lui, n'attend rien.", etat: { vus: 4, ouv: 4, att: [0, 1], rep: { 2: 3, 3: 1 }, vide: 0 } },
+          { t: 'Il n’y a plus de poupée : on répond 0.', ok: 1, dit: "Oui : une réponse connue d'avance, sans nouvelle question. C'est elle qui débloque toutes les autres.", etat: { vus: 4, ouv: 4, att: [0, 1, 2, 3], vide: 0 } }],
+          bloque: ['Où répond-on sans poser de question ?', 'Cherche l’endroit où il n’y a plus rien à ouvrir.', 'C’est quand il n’y a plus de poupée : la réponse est 0.'] },
+        { id: 'boucle', type: 'demo', titre: 'Et sans récursivité ?', temps: [
+          { dit: "On pourrait écrire quatre fois « ouvre et compte ». Mais avec cinq poupées, on oublierait la dernière.", etat: { vus: 4, ouv: 4 } },
+          { dit: "Une boucle fait mieux : tant qu'il reste une poupée, ouvre et compte. Ici, elle marche très bien. Il n'y a qu'un seul chemin.", etat: { vus: 4, ouv: 4, vide: 1 } },
+          { dit: "Changeons un détail : chaque poupée en cache deux. Laquelle ouvrir d'abord ? La boucle devrait noter les autres quelque part, pour y revenir plus tard.", etat: { k: 'arbre', rep: 0 } },
+          { dit: "Avec notre règle, rien à inventer. Chaque poupée pose la question aux deux qu'elle contient, puis ajoute ses perles. En haut : 3 + 4 + 4 = 11.", etat: { k: 'arbre', rep: 3 }, autrement: "La récursivité retient toute seule qui attend quoi. On apprend sur un seul chemin, plus simple à suivre, mais c'est quand les chemins se séparent qu'elle rend vraiment service." }] },
+        { id: 'dossiers', type: 'manip', titre: 'Même règle, autre décor', consigne: 'Un ordinateur compte les fichiers d’un dossier, y compris ceux des sous-dossiers. Reconnais-tu la règle ? Trouve le total du dossier « projet ».', depart: { k: 'd', vus: 1, ouv: 1, act: 0, att: [], rep: {}, r: null }, ...jd,
+          bloque: ['Que faisait une poupée avant de répondre ?', 'Un dossier demande d’abord à son sous-dossier, puis ajoute ses propres fichiers.', 'Demande trois fois. Ensuite, réponds avec l’addition : 1, 4, 6.'] },
+        { id: 'associer', type: 'question', titre: 'Qui joue quel rôle ?', q: 'Chez les dossiers, qu’est-ce qui remplace « il n’y a plus de poupée » ?', etat: { k: 'd', vide: 0 }, choix: [
+          { t: 'Un dossier sans aucun fichier', dit: "Un dossier peut n'avoir aucun fichier et contenir quand même un sous-dossier plein. On ne peut pas s'arrêter là." },
+          { t: 'Un dossier sans sous-dossier', ok: 1, dit: "Oui : plus rien à qui poser la question. L'intérieur vaut 0, et on remonte." },
+          { t: 'Le dossier « projet »', dit: "« projet » joue le rôle de la grande poupée : c'est lui qui reçoit la première question." }],
+          bloque: ['Quand arrête-t-on de descendre ?', 'Quand il n’y a personne à qui reposer la question.', 'C’est un dossier qui n’a pas de sous-dossier.'] }] },
+
+      { nom: 'Construire', scenes: [
+        { id: 'prerequis', type: 'question', siFaux: 'retour', titre: 'Avant de coder', q: 'Que vaut `doubler(3) + 1` ?',
+          code: { lignes: avec(L, [{ t: { c: 'int doubler(int x) {', py: 'def doubler(x):', java: 'static int doubler(int x) {' }[L], dit: "Reçoit un nombre et l'appelle `x`." }, { t: instr(L, 'return 2 * x'), dit: "Rend le double de `x`." }]) }, choix: [
+          { t: '6', dit: "6 est la valeur rendue par `doubler(3)`. Il reste le + 1 à faire." },
+          { t: '7', ok: 1, dit: "`doubler(3)` rend 6. Ce 6 prend la place de l'appel, puis 6 + 1 = 7." },
+          { t: '8', dit: "Ce serait `doubler(4)`. Ici, le + 1 est en dehors des parenthèses : on l'ajoute après." }] },
+        { id: 'rappel', type: 'demo', rappel: 'retour', titre: 'Un appel devient une valeur', temps: [
+          { dit: "Quand on écrit `doubler(3)`, la ligne se met en pause et la fonction travaille.", code: { lignes: [{ id: 'r1', t: 'doubler(3) + 1' }] } },
+          { dit: "`return` rend 6. On peut alors remplacer l'appel par 6 dans le calcul.", code: { lignes: [{ id: 'r1', t: 'doubler(3) + 1' }, { id: 'r2', t: '6 + 1' }], actif: 'r2' } },
+          { dit: "Il reste 6 + 1, donc 7. La ligne a attendu la réponse, puis s'en est servie.", code: { lignes: [{ id: 'r1', t: 'doubler(3) + 1' }, { id: 'r2', t: '6 + 1' }, { id: 'r3', t: '7' }], actif: 'r3' } }] },
+        { id: 'memoire', type: 'demo', titre: 'De la poupée à la mémoire', temps: [
+          { dit: "Que faut-il savoir sur une poupée ? La n° 4 contient 4 perles, la n° 3 en contient 3. Donc un seul nombre suffit : son numéro. On l'appelle `n`.", etat: { vus: 4, ouv: 4 } },
+          { dit: "On écrira une fonction `perles`. Poser la question à la poupée 3, ce sera appeler `perles(3)`.", etat: P(3, [3, null, 'act']) },
+          { dit: "Il faut aussi garder la réponse de l'intérieur le temps de faire l'addition. Une variable de plus : `dedans`. Pour l'instant, on ne la connaît pas.", etat: P(3, [3, '?', 'act']) },
+          { dit: "La poupée 3 demande à la 2. L'ordinateur ouvre un nouvel appel, avec son propre `n`. L'appel d'avant n'est pas effacé : il attend.", etat: P(3, [3, '?', 'att'], [2, '?', 'act']), autrement: "Imagine une fiche par poupée. Pour la suivante, on prend une fiche neuve et on la pose sur la première. On ne gomme rien." },
+          { dit: "Ces appels qui attendent l'un sur l'autre forment la **pile d'appels**. Ici, le plus récent est dessiné en bas.", etat: P(3, [3, '?', 'att'], [2, '?', 'att'], [1, '?', 'act']) },
+          { dit: "Une limite à notre image : les vraies poupées existent déjà toutes. Les appels, eux, sont créés au moment de la question, et ils suivent tous le même code.", etat: P(3, [3, '?', 'att'], [2, '?', 'att'], [1, '?', 'act']) }] },
+        { id: 'combien', type: 'question', titre: 'Combien de n ?', q: 'On a appelé `perles(3)`, et on en est maintenant à `perles(1)`. Combien de variables `n` existent en mémoire ?', etat: P(3, [3, '?', 'act']), choix: [
+          { t: 'Une seule, qui est passée de 3 à 1', dit: "Alors le 3 serait perdu, et la grande poupée ne saurait plus combien de perles ajouter.", etat: { k: 'pile', haut: 3, f: [[1, '?', 'err', '3 et 2 sont perdus']] } },
+          { t: 'Trois : 3, 2 et 1', ok: 1, dit: "Oui. Chaque appel a son `n`, rangé à part. C'est pour cela que chacun retrouve ses perles au retour.", etat: P(3, [3, '?', 'att'], [2, '?', 'att'], [1, '?', 'act']) },
+          { t: 'Deux : celle du début et celle de maintenant', dit: "Il manque l'appel du milieu. `perles(2)` attend lui aussi, avec son propre `n`.", etat: { k: 'pile', haut: 3, f: [[3, '?', 'att'], [1, '?', 'err', 'et la n° 2 ?']] } }],
+          bloque: ['Quels appels n’ont pas encore répondu ?', '`perles(3)`, `perles(2)` et `perles(1)` sont tous ouverts.', 'Un `n` par appel ouvert : trois.'] },
+        { id: 'etapes', type: 'ordre', titre: 'La recette en français', consigne: 'Que doit faire une poupée, dans l’ordre ? Une étape est un piège.', lignes: {
+          vide: 'S’il n’y a pas de poupée, répondre 0', demander: 'Demander à l’intérieur et attendre la réponse', ajouter: 'Ajouter mes perles à cette réponse', donner: 'Répondre ce total', piege: 'Répondre mes perles tout de suite' },
+          tester: s => { const p = x => s.indexOf(x), a = x => s.includes(x);
+            if (a('piege')) return { dit: "Si on répond tout de suite, on repart avec 4 au lieu de 10. C'était la première idée, celle qui oubliait l'intérieur." };
+            if (!a('vide')) return { dit: "Et la plus petite ? Elle demande à l'intérieur, où il n'y a plus de poupée. Qui lui répond ?" };
+            if (!a('demander')) return { dit: "Personne ne demande rien à l'intérieur. D'où viendrait la réponse à compléter ?" };
+            if (p('vide') > p('demander')) return { dit: "On demande avant de vérifier. S'il n'y a plus de poupée, on demande quand même, encore et encore, sans jamais s'arrêter." };
+            if (!a('ajouter') || !a('donner')) return { dit: "La réponse de l'intérieur est arrivée, mais il manque une étape pour en faire un total et le donner." };
+            if (p('ajouter') < p('demander')) return { dit: "On ajoute ses perles à une réponse qu'on n'a pas encore reçue." };
+            if (p('donner') < p('ajouter')) return { dit: "On répond un total qui n'est pas encore calculé." };
+            return { ok: 1, dit: "On vérifie, on demande, on ajoute, on répond. Le code sera la traduction de ces quatre étapes." }; },
+          bloque: ['Que faut-il vérifier avant de poser une question ?', 'D’abord : reste-t-il une poupée ? Et on ne peut ajouter qu’après avoir reçu la réponse.', 'Vérifier s’il n’y a pas de poupée, demander, ajouter, répondre.'],
+          corrige: "On vérifie d'abord qu'il reste une poupée. Si oui, on demande à l'intérieur. La réponse arrive, on y ajoute ses perles, puis on répond le total." },
+        { id: 'entete', type: 'demo', titre: 'La première ligne', temps: [
+          { dit: "On commence par le cas normal : une poupée qui en contient une autre. L'arrêt viendra après, quand on en verra le besoin.", etat: P(3, [3, null, 'act']) },
+          { dit: "La fonction doit recevoir le numéro de la poupée. " + { c: "Ce numéro est un entier, et le total aussi : d'où les deux `int`.", py: "`def` annonce une fonction, et `n` est ce qu'elle reçoit.", java: "Ce numéro est un entier, et le total aussi : d'où les deux `int`. `static` permet de l'appeler sans créer d'objet." }[L], etat: P(3, [3, null, 'act']), code: { lignes: li(L, 'tete fin'), actif: 'tete' } }] },
+        { id: 'quelappel', type: 'question', titre: 'Poser la question en code', q: 'Dans `perles(n)`, on veut la réponse de la poupée du dedans. Quel appel écrire ?', etat: P(3, [3, '?', 'act']), code: { lignes: [...li(L, 'tete'), { t: decl(L, 'dedans', '…') + '', dit: "La réponse de l'intérieur sera gardée ici." }, ...li(L, 'fin')] }, choix: [
+          { t: '`perles(n)`', dit: "La poupée se poserait la question à elle-même. `n` ne diminue pas, donc on n'arrive jamais au bout.", etats: [P(3, [3, '?', 'act']), { k: 'pile', haut: 3, f: [[3, '?', 'att'], [3, '?', 'err', 'encore 3']] }, { k: 'pile', haut: 3, f: [[3, '?', 'att'], [3, '?', 'att'], [3, '?', 'err', 'toujours 3']] }] },
+          { t: '`n - 1`', dit: "`n - 1` est le numéro de la poupée du dedans, 2. On veut son total, 3. Il faut lui poser la question.", etat: { k: 'pile', haut: 3, f: [[3, 2, 'err', '2 n’est pas 3']] } },
+          { t: '`perles(n - 1)`', ok: 1, dit: "La même fonction, pour la poupée juste plus petite. C'est l'appel récursif.", etat: P(3, [3, '?', 'att'], [2, '?', 'act']) }],
+          bloque: ['Quel est le numéro de la poupée du dedans ?', 'C’est `n - 1`. Et poser la question, c’est appeler `perles`.', '`perles(n - 1)` : on appelle la fonction avec le numéro du dedans.'] },
+        { id: 'ecrireappel', type: 'demo', titre: 'Garder la réponse', temps: [
+          { dit: "On écrit l'appel. Tant que la réponse n'est pas là, cette ligne attend.", etat: P(3, [3, '?', 'att'], [2, '?', 'act']), code: { lignes: li(L, 'tete appel fin'), actif: 'appel' }, autrement: "C'est exactement `doubler(3)` : l'appel sera remplacé par une valeur. La seule nouveauté, c'est que la fonction appelée porte le même nom." },
+          { dit: "Supposons que la poupée 2 fasse bien son travail. Elle a 2 perles, et 1 à l'intérieur : elle répond 3. On range 3 dans `dedans`.", etat: P(3, [3, 3, 'act']), code: { lignes: li(L, 'tete appel fin'), actif: 'appel' }, autrement: "On a le droit de faire confiance. Si la règle marche pour une poupée et qu'elle s'arrête au fond, elle marche pour toutes. Inutile de suivre chaque appel dans sa tête." }] },
+        { id: 'quelretour', type: 'question', titre: 'Quelle réponse donner ?', q: 'Dans l’appel `perles(3)`, `dedans` contient maintenant 3. Que doit rendre la fonction ?', etat: P(2, [3, 3, 'act']), code: { lignes: [...li(L, 'tete appel'), { t: instr(L, 'return …'), dit: 'À toi de choisir ce qui est rendu.' }, ...li(L, 'fin')] }, choix: [
+          { t: '`dedans`', dit: "On rendrait 3 : l'intérieur seul. Les 3 perles de cette poupée seraient oubliées.", etat: { k: 'pile', haut: 2, f: [[3, 3, 'err', 'rend 3 au lieu de 6']] } },
+          { t: '`n + dedans`', ok: 1, dit: "Ses perles, plus celles de l'intérieur : 3 + 3 = 6.", etat: { k: 'pile', haut: 2, f: [[3, 3, 'rend', 'rend 6']] } },
+          { t: '`n + 1`', dit: "+ 1 compterait la poupée du dedans, pas ses perles. On aurait 4.", etat: { k: 'pile', haut: 2, f: [[3, 3, 'err', 'rend 4 au lieu de 6']] } }],
+          bloque: ['Quelles perles sont déjà dans `dedans` ?', '`dedans` compte tout l’intérieur. Les perles d’ici, c’est `n`.', '`n + dedans`, soit 3 + 3 = 6.'] },
+        { id: 'casse', type: 'demo', titre: 'On essaie, et ça casse', temps: [
+          { dit: "Le cas normal est écrit. Essayons avec une seule poupée : `perles(1)`.", etat: P(4, [1, '?', 'act']), code: { lignes: li(L, 'tete appel ret fin'), actif: 'ret' } },
+          { dit: "Elle demande à l'intérieur : `perles(0)`. Mais il n'y a pas de poupée 0 !", etat: P(4, [1, '?', 'att'], [0, '?', 'act']), code: { lignes: li(L, 'tete appel ret fin'), actif: 'appel' } },
+          { dit: "La fonction ne le sait pas. Elle continue : -1, puis -2, puis -3… Personne ne répond jamais.", etat: { k: 'pile', haut: 4, f: [[1, '?', 'att'], [0, '?', 'att'], [-1, '?', 'att'], [-2, '?', 'err', 'et ça continue']] } },
+          { dit: PANNE[L], etat: { k: 'pile', haut: 4, f: [[1, '?', 'att'], [0, '?', 'att'], [-1, '?', 'att'], [-2, '?', 'err', 'arrêt brutal']] } }] },
+        { id: 'quelbase', type: 'question', titre: 'Arrêter la descente', q: 'Quelle règle ajouter pour que la descente s’arrête et que le total soit juste ?', etat: P(3, [1, '?', 'att'], [0, null, 'act']), choix: [
+          { t: 'Quand `n` vaut 0, répondre 0', ok: 1, dit: "Pas de poupée, pas de perle. La réponse est connue sans rien demander.", etat: { k: 'pile', haut: 3, f: [[1, '?', 'att'], [0, null, 'rend', 'rend 0']] } },
+          { t: 'Quand `n` vaut 0, répondre 1', dit: "Ça s'arrête, mais on invente une perle : `perles(1)` donnerait 1 + 1 = 2.", etat: { k: 'pile', haut: 3, f: [[1, 1, 'err', 'rend 2 au lieu de 1']] } },
+          { t: 'Quand `n` vaut 4, répondre 10', dit: "Ça marche pour 4, mais `perles(3)` descend sans jamais croiser 4. Elle ne s'arrête pas.", etat: { k: 'pile', haut: 3, f: [[3, '?', 'att'], [2, '?', 'att'], [1, '?', 'err', 'et ça continue']] } }],
+          bloque: ['Pour quel numéro n’a-t-on plus rien à demander ?', 'Pour 0 : il n’y a pas de poupée. Combien de perles, alors ?', 'Quand `n` vaut 0, la réponse est 0.'] },
+        { id: 'place', type: 'question', titre: 'Où la mettre ?', q: 'À quel endroit de la fonction faut-il faire cette vérification ?', etat: P(3, [1, '?', 'att'], [0, null, 'act']), code: { lignes: li(L, 'tete appel ret fin') }, choix: [
+          { t: 'Après avoir reçu la réponse de l’intérieur', dit: "On n'y arriverait jamais : `perles(0)` demanderait d'abord à `perles(-1)`, et ainsi de suite.", etats: [P(3, [0, '?', 'att'], [-1, '?', 'act']), { k: 'pile', haut: 3, f: [[0, '?', 'att'], [-1, '?', 'att'], [-2, '?', 'err', 'et ça continue']] }] },
+          { t: 'Tout à la fin de la fonction', dit: "Une ligne placée après `return` n'est jamais exécutée : la fonction est déjà terminée." },
+          { t: 'Avant de demander à l’intérieur', ok: 1, dit: "On regarde s'il reste une poupée avant de lui parler. Le cas de base vient donc en premier.", code: { lignes: li(L, FN), actif: ['base1', 'base2'] }, etat: { k: 'pile', haut: 3, f: [[1, '?', 'att'], [0, null, 'rend', 'rend 0']] } }],
+          bloque: ['Que se passe-t-il si `perles(0)` exécute la ligne de l’appel ?', 'Elle appelle `perles(-1)`. Il faut donc l’arrêter plus tôt.', 'La vérification se place avant l’appel, tout au début.'] },
+        { id: 'fonction', type: 'demo', titre: 'La fonction entière', temps: [
+          { dit: "Voilà la traduction. Si `n` vaut 0, il n'y a pas de poupée" + (L === 'py' ? "." : ". Le double `==` compare, alors qu'un seul `=` rangerait une valeur."), code: { lignes: li(L, FN), actif: 'base1' }, etat: P(2, [0, null, 'act']) },
+          { dit: "Alors on rend 0, et cet appel est fini. Les lignes du dessous ne sont pas lues.", code: { lignes: li(L, FN), actif: 'base2' }, etat: { k: 'pile', haut: 2, f: [[0, null, 'rend', 'rend 0']] } },
+          { dit: "Et avec -1 ? On descendrait à côté de 0 sans le toucher. `n` compte des poupées : c'est à qui appelle `perles` de donner 0 ou plus.", code: { lignes: li(L, FN), actif: 'tete' }, etat: { k: 'pile', haut: 2, f: [[-1, '?', 'err', 'ne croise jamais 0']] } }] }] },
+
+      { nom: 'Exécuter', scenes: [
+        { id: 'descente', type: 'demo', titre: 'On descend', temps: [
+          { dit: "Suivons `perles(3)` à la place de l'ordinateur. Un appel s'ouvre, avec `n` à 3.", etat: P(4, [3, null, 'act']), code: { lignes: li(L, FN), actif: 'tete' } },
+          { dit: "3 n'est pas 0. On saute le cas de base.", etat: P(4, [3, null, 'act']), code: { lignes: li(L, FN), actif: 'base1' } },
+          { dit: "Pour remplir `dedans`, il faut `perles(2)`. L'appel 3 s'arrête sur cette ligne et attend.", etat: P(4, [3, '?', 'att'], [2, null, 'act']), code: { lignes: li(L, FN), actif: 'appel' } },
+          { dit: "Même code, même chemin : 2 n'est pas 0, donc on appelle `perles(1)`.", etat: P(4, [3, '?', 'att'], [2, '?', 'att'], [1, null, 'act']), code: { lignes: li(L, FN), actif: 'appel' } },
+          { dit: "1 n'est pas 0 non plus. On appelle `perles(0)`. Quatre appels sont ouverts.", etat: P(4, [3, '?', 'att'], [2, '?', 'att'], [1, '?', 'att'], [0, null, 'act']), code: { lignes: li(L, FN), actif: 'appel' } },
+          { dit: "Cette fois, `n` vaut 0. Cet appel rend 0 et disparaît.", etat: { k: 'pile', haut: 4, f: [[3, '?', 'att'], [2, '?', 'att'], [1, '?', 'att'], [0, null, 'rend', 'rend 0']] }, code: { lignes: li(L, FN), actif: ['base1', 'base2'] } }] },
+        { id: 'ensuite', type: 'question', titre: 'Et maintenant ?', q: '`perles(0)` vient de rendre 0. Que se passe-t-il juste après ?', etat: { k: 'pile', haut: 4, f: [[3, '?', 'att'], [2, '?', 'att'], [1, '?', 'att'], [0, null, 'rend', 'rend 0']] }, code: { lignes: li(L, FN), actif: 'base2' }, choix: [
+          { t: 'Le programme se termine et le résultat est 0', dit: "`return` termine un seul appel, pas tous. Trois autres attendent encore leur réponse." },
+          { t: '`perles(1)` reprend là où il attendait', ok: 1, dit: "La réponse va à celui qui a posé la question. Il range 0 dans son `dedans` et passe à la ligne suivante.", etat: P(4, [3, '?', 'att'], [2, '?', 'att'], [1, 0, 'act']), code: { lignes: li(L, FN), actif: 'appel' } },
+          { t: '`perles(3)` reprend directement', dit: "3 attend la réponse de 2, qui attend celle de 1. On ne peut pas sauter les étages." }],
+          bloque: ['Qui a appelé `perles(0)` ?', 'C’est `perles(1)`. Il est resté en pause sur la ligne de l’appel.', '`perles(1)` reçoit 0 et reprend là où il attendait.'] },
+        { id: 'remontee', type: 'demo', titre: 'On remonte', temps: [
+          { dit: "L'appel 1 a sa réponse : `dedans` vaut 0. Il calcule 1 + 0 et rend 1.", etat: { k: 'pile', haut: 4, f: [[3, '?', 'att'], [2, '?', 'att'], [1, 0, 'rend', 'rend 1']] }, code: { lignes: li(L, FN), actif: 'ret' } },
+          { dit: "Il disparaît, et l'appel 2 se réveille. Il a gardé son `n` à 2. Il calcule 2 + 1 et rend 3.", etat: { k: 'pile', haut: 4, f: [[3, '?', 'att'], [2, 1, 'rend', 'rend 3']] }, code: { lignes: li(L, FN), actif: 'ret' } },
+          { dit: "L'appel 3 reçoit 3. Il calcule 3 + 3 et rend 6. Plus personne n'attend : c'est la réponse finale.", etat: { k: 'pile', haut: 4, f: [[3, 3, 'rend', 'rend 6']] }, code: { lignes: li(L, FN), actif: 'ret' }, autrement: "En une ligne : 3 + (2 + (1 + 0)). On ouvre les parenthèses en descendant, on les calcule en remontant, en commençant par la plus profonde." }] },
+        { id: 'prog', type: 'programme', titre: 'Le programme entier', dit: "Il reste à poser la première question, celle de la grande poupée. Tu connais toutes les autres lignes. Copie, lance, puis change le 4." }] },
+
+      { nom: 'Seul', scenes: [
+        { id: 'prevoir', type: 'question', defi: 'Prévoir un affichage', revoir: 'remontee', titre: 'Dans quel ordre ?', q: 'Cette fonction ne compte pas, elle affiche. Que montre `montrer(3)`, ligne après ligne ?', code: { lignes: montrer(L) }, choix: [
+          { t: '3, 2, 1', dit: "Ce serait vrai si l'affichage venait avant l'appel. Ici, 3 appelle d'abord `montrer(2)` et attend. Il ne peut pas encore afficher." },
+          { t: '1, 2, 3', ok: 1, dit: "L'affichage est après l'appel, donc il se fait en remontant. Le plus profond affiche en premier." },
+          { t: '3', dit: "Les appels plus petits affichent eux aussi. Chacun reprend à sa dernière ligne, une fois l'intérieur terminé." },
+          { t: '0, 1, 2, 3', dit: "Quand `n` vaut 0, la fonction s'arrête au cas de base, avant d'atteindre l'affichage." }],
+          bloque: ['Quand 3 arrive à l’appel, a-t-il déjà affiché quelque chose ?', 'Non. Chacun attend que l’intérieur ait fini avant d’afficher.', '1 affiche d’abord, puis 2, puis 3.'] },
+        { id: 'plier', type: 'completer', defi: 'Compléter une fonction', revoir: 'quelbase', titre: 'La feuille pliée', etat: { k: 'plis' }, consigne: 'Chaque pli double le nombre de couches. Complète la fonction qui donne le nombre de couches après `n` plis.',
+          code: { lignes: avec(L, [{ t: entete(L, 'int', 'couches'), dit: "`n` est le nombre de plis." }, ...enLignes(bloc(L, 'n == 0', '{0}'), ["Aucun pli."]), { t: instr(L, 'return {1} couches({2})') }]) },
+          trous: [['0', '1', '2'], ['2 +', '2 *', 'n *'], ['n', 'n - 1', 'n + 1']],
+          tester: v => { const f = (n, p = 0) => { if (p > 50) throw 0; if (n === 0) return [0, 1, 2][v[0]]; const r = f([n, n - 1, n + 1][v[2]], p + 1); return v[1] === 0 ? 2 + r : v[1] === 1 ? 2 * r : n * r; }, o = n => { try { return f(n); } catch (e) { return LOIN; } };
+            const tests = [['`couches(0)`', 1, o(0)], ['`couches(1)`', 2, o(1)], ['`couches(3)`', 8, o(3)]], ok = tests.every(t => t[1] === t[2]);
+            return { ok, tests, dit: ok ? "Le cas de base vaut 1, et chaque remontée double : 1, 2, 4, 8." : v[2] === 0 ? "L'appel repart avec le même `n`. On ne se rapproche pas de 0." : v[2] === 2 ? "`n` augmente à chaque appel. On s'éloigne du cas de base." : v[0] === 0 ? "Avec 0 au départ, tout le calcul est faussé dès la feuille non pliée. Combien de couches a-t-elle ?" : v[0] === 2 ? "Une feuille non pliée n'a pas 2 couches. Regarde le premier dessin." : v[1] === 0 ? "On ajoute 2 à chaque pli, alors qu'un pli double." : "On multiplie par le numéro du pli. Le dessin montre toujours le même facteur." }; },
+          bloque: ['Combien de couches a une feuille non pliée ? Et que devient ce nombre à chaque pli ?', 'La feuille non pliée a 1 couche. Un pli multiplie par 2 ce qu’on avait avec un pli de moins.', 'Les trous sont `1`, `2 *` et `n - 1`.'],
+          corrige: "Sans pli, on connaît la réponse : 1 couche. C'est le cas de base. Avec `n` plis, on a le double de ce qu'on avait avec `n - 1` plis.", corrigeCode: couches(L) },
+        { id: 'reconnaitre', type: 'question', defi: 'Reconnaître une situation', revoir: 'boucle', titre: 'Récursivité ou boucle ?', q: 'Trois de ces problèmes contiennent des versions plus petites d’eux-mêmes, avec des chemins qui se séparent. Lequel n’en a pas besoin ?', choix: [
+          { t: 'Afficher un commentaire, ses réponses, et les réponses aux réponses', dit: "Chaque réponse est elle-même un commentaire avec ses réponses. La récursivité convient bien ici." },
+          { t: 'Faire sonner une cloche 12 fois', ok: 1, dit: "Un seul geste, un nombre de fois connu, aucune réponse à attendre : une boucle est plus simple." },
+          { t: 'Compter les descendants dans un arbre généalogique', dit: "Chaque enfant a ses propres descendants : la même question, sur une famille plus petite. Et les branches se séparent." },
+          { t: 'Chercher la sortie d’un labyrinthe plein de carrefours', dit: "À chaque carrefour, on repose la même question depuis la case suivante. Il faut pouvoir revenir en arrière, ce que les appels en attente font pour toi." }],
+          bloque: ['Dans lequel ne trouves-tu pas de problème plus petit à l’intérieur ?', 'Cherche celui où on répète juste un geste, sans rien attendre ni choisir.', 'La cloche : une boucle de 12 tours suffit.'] },
+        { id: 'cout', type: 'question', defi: 'Compter le coût', revoir: 'descente', titre: 'Le prix de l’attente', q: 'Avec `perles(3)`, quatre appels étaient ouverts à la fois. Avec `perles(1000)`, combien le sont au moment le plus chargé ?', etat: P(4, [3, '?', 'att'], [2, '?', 'att'], [1, '?', 'att'], [0, null, 'act']), choix: [
+          { t: '1', dit: "Ce serait le cas d'une boucle, qui garde un seul total. Ici, chaque appel attend le suivant et reste en mémoire." },
+          { t: '4', dit: "Il y en a un par numéro. Avec une poupée de plus, il y a un appel de plus." },
+          { t: '1 001', ok: 1, dit: "De 1000 à 0, soit 1 001 appels. Dix fois plus de poupées : à peu près dix fois plus d'appels. " + GROS[L] }],
+          bloque: ['Quels étaient les quatre appels de `perles(3)` ?', '3, 2, 1 et 0 : un de plus que `n`.', '1000 + 1 = 1 001 appels ouverts.'] },
+        { id: 'ecrire', type: 'ordre', defi: 'Écrire une fonction', revoir: 'etapes', titre: 'Additionner les chiffres', enCode: true,
+          consigne: `\`chiffres(472)\` doit rendre 4 + 7 + 2 = 13. Pour t’aider : \`472 % 10\` donne le dernier chiffre, 2, et \`${dix(L).replace('n', '472')}\` donne ce qui reste, 47. Deux lignes sont des pièges.`,
+          code: { lignes: avec(L, [{ t: entete(L, 'int', 'chiffres'), dit: "`n` est le nombre, 0 ou plus." }, { t: '    …' }]) },
+          lignes: { base: bloc(L, 'n < 10', 'n').map(x => x.slice(4)).join('\n'), appel: decl(L, 'reste', `chiffres(${dix(L)})`).trim(), retour: 'return n % 10 + reste' + pt, moinsun: decl(L, 'reste', 'chiffres(n - 1)').trim(), seul: 'return reste' + pt },
+          tester: s => {
+            if (s.includes('appel') && s.includes('moinsun')) return { dit: "Deux lignes remplissent `reste`. Un seul appel suffit : lequel enlève un chiffre ?" };
+            const r = s.findIndex(x => x === 'retour' || x === 'seul'); if (r >= 0 && r < s.length - 1) return { dit: "La fonction se termine à `return`. Les lignes placées après ne servent jamais." };
+            const f = (n, p = 0) => { if (p > 2000) throw LOIN; let q; for (const x of s) { if (x === 'base') { if (n < 10) return n; } else if (x === 'appel') q = f(Math.trunc(n / 10), p + 1); else if (x === 'moinsun') q = f(n - 1, p + 1); else { if (q === undefined) throw 'erreur'; return x === 'retour' ? n % 10 + q : q; } } throw 'rien'; }, o = n => { try { return f(n); } catch (e) { return typeof e === 'string' ? e : LOIN; } };
+            const tests = [['`chiffres(7)`', 7, o(7)], ['`chiffres(472)`', 13, o(472)]], ok = tests.every(t => t[1] === t[2]), x = [tests[0][2], tests[1][2]];
+            return { ok, tests, dit: ok ? "Cas de base, appel sur un nombre plus court, puis addition. Tu as retrouvé la structure de `perles`." : x.includes('erreur') ? "On utilise `reste` avant de l'avoir rempli." : x.includes(LOIN) ? "Rien n'arrête la descente avant l'appel. Quel nombre a une réponse évidente ?" : x.includes('rien') ? "Un appel arrive à la fin de la fonction sans rien rendre." : s.includes('moinsun') ? "`n - 1` donne 471, un nombre qui a toujours trois chiffres. On voulait enlever un chiffre." : "Le dernier chiffre est perdu à chaque étage : on rend seulement ce que l'intérieur a trouvé." }; },
+          bloque: ['Quel nombre a une somme de chiffres évidente ? Et comment rendre `n` plus court ?', 'Un nombre d’un seul chiffre est sa propre somme. Sinon, on enlève le dernier chiffre et on repose la question.', `Le cas de base d’abord, puis l’appel avec \`${dix(L)}\`, puis \`return n % 10 + reste\`.`],
+          corrige: "Qu'est-ce qui est emboîté ici ? 472, c'est 47 suivi de 2. Si on connaît la somme pour 47, il suffit d'ajouter 2. Et on s'arrête quand il ne reste qu'un chiffre. Maintenant, ferme cette page et réécris la fonction de mémoire sur ton ordinateur, puis essaie-la avec 7, 472 et 0.", corrigeCode: chiffres(L) },
+        { id: 'dire', type: 'dire', titre: 'Explique-le à quelqu’un', consigne: 'En deux ou trois phrases : comment une fonction qui s’appelle elle-même peut-elle finir par donner une réponse ?',
+          modele: "Elle s'appelle sur un cas plus petit à chaque fois, jusqu'à un cas dont la réponse est connue. Cette réponse revient à l'appel qui attendait, qui la complète et répond à son tour. De proche en proche, on remonte jusqu'à la première question.",
+          idees: ['Le problème devient plus petit à chaque appel', 'Un cas de base arrête la descente', 'Chaque appel attend, puis complète la réponse reçue'] },
+        { id: 'bilan', type: 'bilan', titre: 'Ce que tu sais faire maintenant' }] }];
+  }
+};
+</script>
+
+<script id="moteur">
+/* ===== MOTEUR : ne pas modifier ===== */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ech = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const md = s => String(s ?? '').split(/(`[^`]+`)/).map(x => x[0] === '`' && x.length > 2 ? `<code>${ech(x.slice(1, -1))}</code>` : ech(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')).join('');
+const nu = s => String(s ?? '').replace(/[`*]/g, '');
+function el(t, a = {}, ...k) { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (v == null || v === false) continue; if (n === 'html') e.innerHTML = v; else if (n.startsWith('on')) e.addEventListener(n.slice(2), v); else e.setAttribute(n, v === true ? '' : v); } e.append(...k.flat().filter(x => x != null && x !== false)); return e; }
+/* Aide au dessin : cases de mémoire. {cle, nom, valeur, note, vers, actif, vide, erreur, geste} */
+function memoire(cs) { return `<div class="memoire">${cs.map(c => `<div class="case${c.actif ? ' actif' : ''}${c.vide ? ' vide' : ''}${c.erreur ? ' erreur' : ''}" data-cle="${ech(c.cle ?? c.nom)}"${c.vers ? ` data-vers="${ech(c.vers)}"` : ''}${c.geste ? ` data-geste="${ech(c.geste)}"` : ''}><small>${ech(c.nom)}</small><span>${ech(c.valeur)}</span>${c.note ? `<em>${ech(c.note)}</em>` : ''}</div>`).join('')}</div>`; }
+
+const CLE = 'cours-' + COURS.id, LGS = Object.keys(COURS.langages), GENRE = { demo: 'Le cours', manip: 'À toi de jouer', question: 'Question', ordre: 'À toi de jouer', completer: 'À toi de jouer', dire: 'Avec tes mots', programme: 'Le programme', bilan: 'Bilan' };
+const neuf = () => ({ lang: LGS[0], theme: 'clair', taille: 'm', mode: 'pas', vit: 1, voix: false, id: null, t: 0, faits: {}, res: {}, pris: {}, rappels: {} });
+let S = neuf(), TEST = false; try { S = { ...S, ...JSON.parse(localStorage.getItem(CLE) || '{}') }; } catch (e) { }
+if (!LGS.includes(S.lang)) S.lang = LGS[0];
+const garder = () => { if (!TEST) try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } };
+const doux = () => TEST || matchMedia('(prefers-reduced-motion:reduce)').matches;
+let PARTIES, TOUT; function charger() { PARTIES = COURS.parties(S.lang); TOUT = PARTIES.flatMap((p, i) => p.scenes.map(s => ({ ...s, partie: i }))); }
+const visibles = () => TOUT.filter(s => !s.rappel || S.rappels[s.rappel] || s.id === S.id);
+const act = () => TOUT.find(s => s.id === S.id);
+let V = {}; /* scène affichée : plateau, code, fait… */
+
+/* ---------- plateau ---------- */
+function poser(etat, sc) {
+  const P = V.plateau; if (!P || etat === undefined) return; V.etat = etat;
+  const av = {}; $$('[data-cle]', P).forEach(e => av[e.dataset.cle] = e.getBoundingClientRect());
+  const d = $('.dessin', P), f = document.activeElement?.dataset?.geste, r = (sc.dessiner || COURS.dessiner)(etat, { L: S.lang, etroit: innerWidth < 560 });
+  if (typeof r === 'string') d.innerHTML = r; else d.replaceChildren(r);
+  const agit = sc.type === 'manip';
+  $$('[data-geste]', d).forEach(e => { if (!agit) { e.removeAttribute('data-geste'); return; } if (e.tagName !== 'BUTTON') { e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); } });
+  if (f) $$('[data-geste]', d).find(e => e.dataset.geste === f)?.focus({ preventScroll: true });
+  if (!doux()) $$('[data-cle]', d).forEach(e => { const a = av[e.dataset.cle], n = e.getBoundingClientRect(), o = { duration: 520 / S.vit, easing: 'cubic-bezier(.3,.7,.2,1)' }; if (!a) { if (Object.keys(av).length) e.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], o); return; } const x = a.left - n.left, y = a.top - n.top; if (Math.abs(x) + Math.abs(y) > 2 && !e.parentElement.closest('[data-cle]')) e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], o); });
+  const fin = performance.now() + (doux() ? 0 : 600 / S.vit); (function suivre() { flecher(P); if (performance.now() < fin) requestAnimationFrame(suivre); })();
+}
+function flecher(P) {
+  $('svg.fleches', P)?.remove(); const src = $$('[data-vers]', P); if (!src.length) return;
+  const b = P.getBoundingClientRect(); let s = '';
+  src.forEach(e => { const c = $$('[data-cle]', P).find(x => x.dataset.cle === e.dataset.vers); if (!c) return; const A = e.getBoundingClientRect(), B = c.getBoundingClientRect(), ax = b.left + P.clientLeft, ay = b.top + P.clientTop; let x1, y1, x2, y2, k;
+    if (e === c) { x1 = A.right - 8; y1 = A.top; x2 = A.left + 8; y2 = A.top; k = `C${x1 - ax + 10} ${y1 - ay - 34} ${x2 - ax - 10} ${y2 - ay - 34}`; }
+    else if (B.left >= A.right - 4 && B.top < A.bottom - 4 && B.bottom > A.top + 4) { x1 = A.right + 2; y1 = A.top + A.height / 2; x2 = B.left - 4; y2 = B.top + B.height / 2; const m = Math.max(12, (x2 - x1) / 2); k = `C${x1 - ax + m} ${y1 - ay} ${x2 - ax - m} ${y2 - ay}`; }
+    else if (B.top >= A.bottom - 4 || B.bottom <= A.top + 4) { const bas = B.top >= A.bottom - 4; x1 = A.left + A.width / 2; y1 = bas ? A.bottom + 2 : A.top - 2; x2 = B.left + B.width / 2; y2 = bas ? B.top - 4 : B.bottom + 4; const m = (y2 - y1) / 2; k = `C${x1 - ax} ${y1 - ay + m} ${x2 - ax} ${y2 - ay - m}`; }
+    else { x1 = A.left + A.width / 2; y1 = A.bottom + 2; x2 = B.left + B.width / 2; y2 = B.bottom + 4; k = `C${x1 - ax} ${y1 - ay + 34} ${x2 - ax} ${y2 - ay + 34}`; }
+    s += `<path d="M${x1 - ax} ${y1 - ay}${k} ${x2 - ax} ${y2 - ay}" fill="none" stroke="currentColor" stroke-width="2.6" marker-end="url(#pte)"/>`; });
+  P.insertAdjacentHTML('beforeend', `<svg class="fleches" aria-hidden="true"><defs><marker id="pte" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>${s}</svg>`);
+}
+/* ---------- code ---------- */
+const MOTS = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#\w+|\b(?:typedef|struct|int|bool|char|float|double|void|return|if|else|elif|while|for|const|true|false|True|False|None|NULL|null|class|def|self|this|not|and|or|in|is|raise|public|private|static|final|boolean|throw|new|String|import|from|interface|implements|extends|abstract)\b)/g;
+const lie = t => ech(t).replace(/\w+(?:-&gt;\w+)+/g, '<span class="lie">$&</span>');
+function color(t) { let o = '', i = 0; t.replace(MOTS, (m, c, k, p) => { o += lie(t.slice(i, p)) + `<span class="${c ? 'ch' : 'mot'}">${ech(m)}</span>`; i = p + m.length; return m; }); return o + lie(t.slice(i)); }
+const ligne = x => typeof x === 'string' ? (COURS.code[S.lang] || []).find(l => l.id === x) || { t: '⚠ ligne inconnue : ' + x } : x;
+function tracer(c, o = {}) {
+  const Z = V.code; if (!Z || !c) return; const base = Math.min(...c.lignes.map(x => ligne(x).t).filter(t => t.trim()).map(t => t.match(/^ */)[0].length)); const ac = [c.actif].flat().filter(Boolean), av = new Set(V.vus || []);
+  Z.replaceChildren(...c.lignes.map(x => { const l = ligne(x), n = Math.max(0, l.t.match(/^ */)[0].length - base), id = l.id || l.t, on = ac.includes(l.id); const pre = el('pre', { html: o.trou ? o.trou(l.t.trimStart()) : color(l.t.trimStart()) || '&nbsp;' });
+    const p = l.dit && el('p', { html: md(l.dit) }); if (p && !o.tout) p.hidden = true;
+    const ouvrable = p && !o.tout && !(o.trou && /\{\d\}/.test(l.t)); const d = el(ouvrable ? 'button' : 'div', { class: 'l' + (on ? ' actif' : '') + (V.vus && !av.has(id) ? ' neuf' : ''), style: `--n:${n}`, ...(ouvrable ? { type: 'button', 'aria-expanded': 'false', title: 'Pourquoi cette ligne ?', onclick: () => { p.hidden = !p.hidden; d.setAttribute('aria-expanded', String(!p.hidden)); } } : {}) }, pre, p); if (on) d.setAttribute('aria-current', 'step'); return d; }));
+  V.vus = c.lignes.map(x => ligne(x).id || ligne(x).t); const a = $('.actif', Z); if (a && Z.scrollHeight > Z.clientHeight + 4) Z.scrollTop = a.offsetTop - Z.offsetTop - Z.clientHeight / 3;
+}
+/* ---------- progression ---------- */
+function noter(id, r) { const a = S.res[id]; if (r === 'faux') S.pris[id] = 1; else if (!a || a === 'revoir') S.res[id] = r === 'ok' ? (S.pris[id] ? 'aide' : 'seul') : r; garder(); }
+function fini() { V.fait = true; S.faits[S.id] = 1; garder(); barre(); }
+function barre() {
+  const s = act(), vis = visibles(), ac = !s; document.body.classList.toggle('au-debut', ac); $('#bas').hidden = ac; $('#avance').hidden = false; $('#b-plan').hidden = false;
+  $('#ou').innerHTML = ac ? `<b>${ech(COURS.titre)}</b>` : `<b>${ech(PARTIES[s.partie].nom)}</b><span>Partie ${s.partie + 1} sur ${PARTIES.length}</span>`;
+  $('#avance').innerHTML = PARTIES.map((p, i) => { const l = vis.filter(x => x.partie === i); return `<i style="--p:${l.length ? 100 * l.filter(x => S.faits[x.id]).length / l.length : 0}%"></i>`; }).join('');
+  if (ac) return; const l = vis.filter(x => x.partie === s.partie), k = l.findIndex(x => x.id === s.id), dern = vis.at(-1).id === s.id, demo = s.type === 'demo' && S.mode === 'pas';
+  $('#pos').textContent = `${innerWidth < 560 ? '' : 'Étape '}${k + 1} sur ${l.length}`; $('#pos').setAttribute('aria-label', `Étape ${k + 1} sur ${l.length}`);
+  const b = $('#b-suiv'), reste = demo && S.t < s.temps.length - 1, pret = reste || V.fait || ['demo', 'programme', 'bilan'].includes(s.type);
+  b.textContent = dern ? 'Terminé' : pret ? 'Continuer' : 'Passer'; b.classList.toggle('p', !!pret && !dern); b.disabled = dern;
+}
+function aller(id, t = 0) { arreter(); S.id = id; S.t = t; if (id) S.dernier = id; garder(); afficher(); scrollTo(0, 0); $('#main h2,#main h1')?.focus({ preventScroll: true }); }
+function suivant() { const s = act(); if (!s) return; if (s.type === 'demo' && S.mode === 'pas' && S.t < s.temps.length - 1) { S.t++; garder(); V.montrer(); scrollTo(0, 0); return; } const v = visibles(), n = v[v.findIndex(x => x.id === s.id) + 1]; if (n) aller(n.id); }
+function precedent() { const s = act(); if (!s) return; if (s.type === 'demo' && S.mode === 'pas' && S.t > 0) { S.t--; garder(); V.montrer(); scrollTo(0, 0); return; } const v = visibles(), p = v[v.findIndex(x => x.id === s.id) - 1]; if (!p) aller(null); else aller(p.id, p.type === 'demo' ? p.temps.length - 1 : 0); }
+/* ---------- voix et lecture automatique ---------- */
+let minut = null, joue = false; const VOIX = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang)) : null;
+function dire(t, apres) { if (!('speechSynthesis' in window)) return false; speechSynthesis.cancel(); const v = VOIX(); if (!v || TEST) return false; const u = new SpeechSynthesisUtterance(nu(t)); u.voice = v; u.lang = v.lang; u.rate = S.vit < 1 ? .8 : S.vit > 1 ? 1.2 : 1; if (apres) u.onend = apres; speechSynthesis.speak(u); return true; }
+function arreter() { clearTimeout(minut); joue = false; if ('speechSynthesis' in window) speechSynthesis.cancel(); V.bJoue && (V.bJoue.textContent = 'Lecture auto'); }
+function boucle() { const s = act(); clearTimeout(minut); if (!joue || !s) return; const x = s.temps[S.t], suite = () => { if (!joue) return; if (S.t >= s.temps.length - 1) return arreter(); S.t++; garder(); V.montrer(); }; if (!(S.voix && dire(x.dit, () => minut = setTimeout(suite, 500)))) minut = setTimeout(suite, Math.max(2600, nu(x.dit).split(/\s+/).length * 390) / S.vit); }
+
+/* ---------- briques communes ---------- */
+function cadre(s, o = {}) {
+  const genre = s.rappel ? 'Rappel facultatif' : s.defi ? 'Défi' : s.prediction ? 'Ton avis' : s.genre || GENRE[s.type]; const Z = el('section', { class: `scene ${s.type} ${['manip', 'question', 'ordre', 'completer', 'dire'].includes(s.type) ? 'agir' : ''} ${o.large ? 'large' : ''}` }, el('div', { class: 'tete' }, el('span', { class: 'genre' }, genre), el('h2', { tabindex: '-1', html: md(s.titre) }))); $('#main').append(Z); return Z;
+}
+function espace(Z, s, etat, code) { const E = el('div', { class: 'espace' + (code && etat !== undefined ? ' code-et' : '') }); if (code) E.append(V.code = el('div', { class: 'code', 'aria-label': 'Code' })); if (etat !== undefined) E.append(V.plateau = el('div', { class: 'plateau' }, el('div', { class: 'dessin' }))); if (E.children.length) Z.append(E); return E; }
+function colonnes(Z, E) { if (!E.children.length) return Z; const c = el('div', { class: 'cote' }); const d = el('div', { class: 'duo' }); E.replaceWith(d); d.append(E, c); Z.classList.add('large'); return c; }
+function retour(zone, ok, t, neutre) { zone.replaceChildren(el('div', { class: 'retour ' + (neutre ? '' : ok ? 'oui' : 'non') }, !neutre && el('b', { class: 't' }, ok ? '✓ Oui' : '✗ Pas encore'), el('span', { html: md(t) }))); if (!TEST) zone.scrollIntoView({ block: 'nearest', behavior: doux() ? 'auto' : 'smooth' }); }
+function bloque(Z, s) { if (!s.bloque) return; const N = ['Une question pour t’aider', 'Un indice', 'La réponse, expliquée'], z = el('div', { class: 'choix', 'aria-live': 'polite' }); let k = 0; const b = el('button', { class: 'btn', type: 'button', 'data-role': 'bloque', onclick: () => { if (k >= s.bloque.length) return; z.append(el('div', { class: 'aide' }, el('b', {}, N[k]), el('span', { html: md(s.bloque[k]) }))); k++; noter(s.id, 'faux'); b.textContent = k >= s.bloque.length ? 'Plus d’aide' : 'Je bloque encore'; b.disabled = k >= s.bloque.length; } }, 'Je bloque'); Z.append(z, V.outils = el('div', { class: 'outils' }, b)); }
+const melange = (l, g) => { let h = 7; for (const c of g) h = (h * 31 + c.charCodeAt(0)) >>> 0; return l.map((x, i) => [x, (h = (h * 1103515245 + 12345) >>> 0) >>> 8]).sort((a, b) => a[1] - b[1]).map(x => x[0]); };
+
+/* Déroule plusieurs dessins à la suite, avec pause et retour au début. */
+function film(etats, s, zone) {
+  if (TEST) { etats.forEach(e => poser(e, s)); return; } clearTimeout(minut); let i = 0, va = true; const b = el('button', { class: 'outil', type: 'button', onclick: () => { if (i >= etats.length) { i = 0; va = true; } else va = !va; b.textContent = va ? 'Pause' : 'Reprendre'; va ? pas() : clearTimeout(minut); } }, 'Pause'), n = el('span', { class: 'genre' });
+  const pas = () => { if (!b.isConnected) return; poser(etats[i++], s); n.textContent = `Image ${i} sur ${etats.length}`; if (i >= etats.length) { b.textContent = 'Revoir'; return; } if (va) minut = setTimeout(pas, 1300 / S.vit); };
+  zone.append(el('div', { class: 'outils' }, b, n)); pas();
+}
+/* ---------- scènes ---------- */
+const SCENES = {
+  demo(s) {
+    const code = s.temps.some(t => t.code), des = s.temps.some(t => t.etat !== undefined), Z = cadre(s, { large: code && des }); let E, C; const jusque = (k, t) => { for (let i = t; i >= 0; i--) if (s.temps[i][k] !== undefined) return s.temps[i][k]; };
+    const par = el('div', { class: 'parole', 'aria-live': 'polite' }); Z.append(par); E = espace(Z, s, des ? null : undefined, code);
+    const bl = el('div', { class: 'commandes' }), autre = el('button', { class: 'outil', type: 'button', onclick: () => { const x = s.temps[S.t]; par.append(el('p', { html: '<b>Autrement dit :</b> ' + md(x.autrement) })); autre.hidden = true; } }, 'Explique autrement');
+    V.bJoue = el('button', { class: 'outil', type: 'button', onclick: () => { if (joue) { arreter(); document.getAnimations().forEach(a => a.pause()); } else { document.getAnimations().forEach(a => a.play()); if (S.t >= s.temps.length - 1) { S.t = 0; } joue = true; V.bJoue.textContent = 'Pause'; V.montrer(); } } }, 'Lecture auto');
+    const vt = () => ({ .5: 'Vitesse : lente', 1: 'Vitesse : normale', 1.5: 'Vitesse : rapide' }[S.vit]), bv = el('button', { class: 'outil', type: 'button', onclick: () => { S.vit = S.vit === 1 ? .5 : S.vit === .5 ? 1.5 : 1; garder(); bv.textContent = vt(); if (joue) boucle(); } }, vt());
+    bl.append(autre, V.bJoue, el('button', { class: 'outil', type: 'button', onclick: () => { arreter(); S.t = Math.max(0, S.t); if (S.t) { const x = S.t; S.t = x - 1; V.montrer(1); S.t = x; setTimeout(() => V.montrer(), 350); } else V.montrer(); } }, 'Revoir'), bv); if (s.temps.length > 1) Z.append(bl); else if (s.temps[0].autrement) Z.append(el('div', { class: 'commandes' }, autre));
+    V.montrer = muet => { const x = s.temps[S.t] || s.temps[S.t = 0]; if (S.mode === 'tout') { par.replaceChildren(el('ol', { class: 'tous' }, s.temps.map((t, i) => el('li', {}, el('button', { type: 'button', 'aria-current': i === S.t && 'step', onclick: () => { S.t = i; V.montrer(); }, html: md(t.dit) }))))); } else par.innerHTML = `<p>${md(x.dit)}</p>`;
+      autre.hidden = !x.autrement; tracer(jusque('code', S.t)); poser(jusque('etat', S.t), s); if (S.t >= s.temps.length - 1 || S.mode === 'tout') fini(); else barre(); if (muet) return; if (joue) boucle(); else if (S.voix) dire(x.dit); };
+    V.montrer();
+  },
+  manip(s) {
+    const Z = cadre(s), init = JSON.stringify(s.depart); let e = s.depart, h = []; const msg = el('div', { 'aria-live': 'polite' }), bt = el('div', { class: 'commandes' });
+    Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); const C = colonnes(Z, espace(Z, s, s.depart)); C.append(msg, bt);
+    const maj = () => { poser(e, s); bt.replaceChildren(...(s.boutons ? s.boutons(e, S.lang) : []).map(b => el('button', { class: 'btn', type: 'button', 'data-geste': b.geste, disabled: b.inactif }, b.t)), el('button', { class: 'outil', type: 'button', disabled: !h.length, onclick: () => { e = h.pop(); msg.replaceChildren(); maj(); } }, 'Annuler'), el('button', { class: 'outil', type: 'button', disabled: !h.length, onclick: () => { e = JSON.parse(init); h = []; msg.replaceChildren(); maj(); } }, 'Recommencer')); };
+    V.agir = g => { const r = s.agir(e, g, S.lang); if (!r) return; h.push(e); e = r.etat ?? e; maj(); if (r.rate) noter(s.id, 'faux'); if (r.dit) retour(msg, r.fini, r.dit, !r.fini && !r.rate); V.dernier = r; if (r.fini) { noter(s.id, 'ok'); fini(); } };
+    Z.addEventListener('click', ev => { const g = ev.target.closest('[data-geste]'); if (g && !g.disabled) V.agir(g.dataset.geste); }); Z.addEventListener('keydown', ev => { const g = ev.target.closest('[data-geste]'); if (g && g.tagName !== 'BUTTON' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); V.agir(g.dataset.geste); } });
+    maj(); bloque(C, s);
+  },
+  question(s) {
+    const Z = cadre(s, { large: s.code && s.etat !== undefined }), fb = el('div', { 'aria-live': 'polite' }), liste = el('div', { class: 'choix' }); Z.append(el('p', { class: 'consigne', html: md(s.q) })); const C = colonnes(Z, espace(Z, s, s.etat, s.code)); if (s.code) tracer(s.code); if (s.etat !== undefined) poser(s.etat, s);
+    melange(s.choix.map((c, i) => ({ c, i })), s.id).forEach(({ c, i }) => { const g = el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), b = el('button', { type: 'button', 'data-i': i, onclick: () => {
+      if (s.prediction) { $$('button', liste).forEach(x => { x.className = ''; $('.signe', x).textContent = '○'; }); b.className = 'pris'; g.textContent = '●'; S.pris['p-' + s.id] = nu(c.t); garder(); retour(fb, 1, s.garde || 'Réponse gardée. On la relira à la fin, quand tu en sauras plus.', 1); return fini(); }
+      b.classList.add(c.ok ? 'oui' : 'non'); g.textContent = c.ok ? '✓' : '✗'; b.disabled = true; if (c.etat !== undefined) poser(c.etat, s); clearTimeout(minut); if (c.code) tracer(c.code);
+      retour(fb, c.ok, c.dit + (c.ok ? '' : ' Essaie une autre réponse.')); if (c.etats) film(c.etats, s, fb); if (c.ok) { $$('button', liste).forEach(x => x.disabled = true); noter(s.id, 'ok'); fini(); } else { noter(s.id, 'faux'); if (s.siFaux) { S.rappels[s.siFaux] = 1; garder(); barre(); } } } }, g, el('span', { html: md(c.t) })); if (s.prediction && S.pris['p-' + s.id] === nu(c.t)) { b.className = 'pris'; g.textContent = '●'; V.fait = true; } liste.append(b); });
+    if (s.siFaux) liste.append(el('button', { type: 'button', 'data-role': 'nsp', onclick: () => { noter(s.id, 'faux'); S.rappels[s.siFaux] = 1; retour(fb, 1, 'Aucun souci. Un court rappel t’attend juste après.', 1); fini(); } }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '○'), el('span', {}, 'Je ne sais pas encore')));
+    C.append(liste, fb); bloque(C, s);
+  },
+  ordre(s) {
+    const Z = cadre(s, { large: true }), k = s.enCode ? ' k' : ''; let q = []; const dispo = el('div', { class: 'lignes', 'aria-label': 'Lignes disponibles' }), ma = el('div', { class: 'lignes ma', 'aria-label': 'Ta réponse' }), fb = el('div', { 'aria-live': 'polite' }); const ids = melange(Object.keys(s.lignes), s.id);
+    Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); espace(Z, s, s.etat, s.code); if (s.code) tracer(s.code); if (s.etat !== undefined) poser(s.etat, s);
+    const aff = id => s.enCode ? color(s.lignes[id]) : md(s.lignes[id]); const maj = () => { dispo.replaceChildren(...ids.filter(i => !q.includes(i)).map(i => el('button', { type: 'button', class: k, 'data-l': i, onclick: () => { q.push(i); maj(); } }, el('span', { class: 'signe', 'aria-hidden': 'true' }, '+'), el('span', { html: aff(i) })))); ma.replaceChildren(...(q.length ? q.map((i, n) => el('button', { type: 'button', class: k, 'data-r': i, onclick: () => { q = q.filter(x => x !== i); maj(); } }, el('span', { class: 'signe' }, n + 1 + '.'), el('span', { html: aff(i) }))) : [el('p', { class: 'genre' }, 'Touche une ligne pour la placer ici. Touche-la encore pour l’enlever.')])); };
+    V.vider = () => { q = []; maj(); fb.replaceChildren(); };
+    Z.append(el('div', { class: 'deux' }, el('div', {}, el('h3', {}, 'À placer'), dispo), el('div', {}, el('h3', {}, 'Ta réponse'), ma)), el('div', { class: 'commandes', style: 'margin-left:0' }, el('button', { class: 'btn p', type: 'button', 'data-role': 'tester', onclick: () => { if (!q.length) return retour(fb, 0, 'Place au moins une ligne.', 1); rendu(s, fb, s.tester([...q], S.lang)); } }, s.defi && s.enCode ? 'Tester mon code' : 'Vérifier')), fb); maj(); bloque(Z, s); corrige(Z, s);
+  },
+  completer(s) {
+    const Z = cadre(s), sel = [], fb = el('div', { 'aria-live': 'polite' }); Z.append(el('p', { class: 'consigne', html: md(s.consigne) })); espace(Z, s, s.etat, s.code); if (s.etat !== undefined) poser(s.etat, s);
+    tracer(s.code, { trou: t => t.split(/(\{\d\})/).map(x => /^\{\d\}$/.test(x) ? `<select data-trou="${x[1]}" aria-label="Trou ${+x[1] + 1}"><option value="">à compléter</option>${melange(s.trous[x[1]].map((o, i) => [o, i]), s.id + x).map(([o, i]) => `<option value="${i}">${ech(o)}</option>`).join('')}</select>` : color(x)).join('') });
+    Z.append(el('div', {}, el('button', { class: 'btn p', type: 'button', 'data-role': 'tester', onclick: () => { const v = s.trous.map((_, i) => $(`[data-trou="${i}"]`, Z).value); if (v.includes('')) return retour(fb, 0, 'Remplis d’abord tous les trous.', 1); rendu(s, fb, s.tester(v.map(Number), S.lang)); } }, 'Tester')), fb); bloque(Z, s); corrige(Z, s);
+  },
+  dire(s) {
+    const Z = cadre(s), t = el('textarea', { 'aria-label': 'Ton explication' }), m = el('div', { 'aria-live': 'polite', class: 'choix' }); t.value = S.pris['t-' + s.id] || ''; t.oninput = () => { S.pris['t-' + s.id] = t.value; garder(); }; Z.append(el('p', { class: 'consigne', html: md(s.consigne) }), t, el('div', {}, el('button', { class: 'btn p', type: 'button', 'data-role': 'comparer', onclick: () => { if (!t.value.trim() && !TEST) return retour(m, 0, 'Écris d’abord une phrase, même maladroite.', 1); m.replaceChildren(el('div', { class: 'retour' }, el('b', { class: 't' }, 'Une réponse possible'), el('span', { html: md(s.modele) })), el('p', { class: 'consigne' }, 'Coche les idées que tu avais :'), ...s.idees.map(i => el('label', {}, el('input', { type: 'checkbox', style: 'width:22px;height:22px;vertical-align:middle;margin-right:.6rem' }), el('span', { html: md(i) })))); fini(); } }, 'Comparer')), m);
+  },
+  programme(s) {
+    const Z = cadre(s, { large: true }), l = COURS.lancer[S.lang], ids = COURS.programme[S.lang], note = el('span', { role: 'status', class: 'genre' }); if (s.dit) Z.append(el('p', { class: 'parole', html: md(s.dit) })); let tout = true; const b = el('button', { class: 'outil', type: 'button', onclick: () => { tout = !tout; b.textContent = tout ? 'Masquer les explications' : 'Montrer les explications'; tracer({ lignes: ids }, { tout }); } }, 'Masquer les explications');
+    Z.append(el('div', { class: 'commandes', style: 'margin-left:0' }, el('button', { class: 'btn p', type: 'button', onclick: async () => { const x = source(S.lang); let ok = true; try { await navigator.clipboard.writeText(x); } catch (e) { const a = el('textarea'); a.value = x; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (z) { ok = false; } a.remove(); } note.textContent = ok ? `Copié. À enregistrer sous le nom ${l.fichier}.` : 'Copie refusée : sélectionne le code à la main.'; } }, 'Copier le programme'), b, note)); espace(Z, s, undefined, true); tracer({ lignes: ids }, { tout: true });
+    Z.append(el('div', { class: 'deux' }, el('div', {}, el('h3', {}, `Pour le lancer (${l.fichier})`), el('div', { class: 'ecran' }, l.commande)), el('div', {}, el('h3', {}, 'Ce qui s’affiche'), el('div', { class: 'ecran' }, l.sortie)))); fini();
+  },
+  bilan(s) {
+    const Z = cadre(s), N = { seul: '✓ Réussi seul', aide: '~ Réussi avec de l’aide', revoir: '↺ À revoir' }, pr = TOUT.find(x => x.prediction), ds = TOUT.filter(x => x.defi), p = pr && S.pris['p-' + pr.id];
+    Z.append(el('div', {}, el('h3', { html: md(COURS.question) }), el('p', { class: 'parole', html: md(COURS.reponse) }))); if (pr) Z.append(el('div', {}, el('h3', {}, 'Ta première idée'), el('p', { html: md(pr.q) }), el('p', { html: p ? `Tu avais répondu : <b>${ech(p)}</b>. ${md(pr.apres || '')}` : 'Tu n’avais pas répondu. ' + md(pr.apres || '') })));
+    if (ds.length) Z.append(el('div', {}, el('h3', {}, 'Tes défis'), el('table', {}, ds.map(d => el('tr', {}, el('td', {}, d.defi), el('td', {}, N[S.res[d.id]] || 'Pas encore fait'), el('td', {}, S.res[d.id] === 'seul' ? '' : el('button', { class: 'outil', type: 'button', onclick: () => aller(S.res[d.id] && d.revoir ? d.revoir : d.id) }, S.res[d.id] && d.revoir ? 'Revoir le cours' : 'Y aller')))))));
+    Z.append(el('div', {}, el('h3', {}, 'À retenir'), el('ol', { class: 'retenir' }, COURS.retenir.map(x => el('li', { html: md(x) }))))); fini();
+  }
+};
+function rendu(s, fb, r) { retour(fb, r.ok, r.dit); if (r.tests) fb.append(el('table', {}, el('tr', {}, ['Test', 'Attendu', 'Obtenu'].map(x => el('th', {}, x))), r.tests.map(t => el('tr', {}, t.map((x, i) => el('td', { html: md(x) + (i === 2 ? (String(t[1]) === String(t[2]) ? ' ✓' : ' ✗') : '') })))))); if (r.etat !== undefined) poser(r.etat, s); if (r.etats) film(r.etats, s, fb); V.dernier = r; if (r.ok) { noter(s.id, 'ok'); V.ouvrir?.(); fini(); } else noter(s.id, 'faux'); }
+function corrige(Z, s) { if (!s.corrige) return; const z = el('div', { class: 'choix' }); const b = el('button', { class: 'outil', type: 'button', 'data-role': 'corrige', onclick: () => { noter(s.id, 'revoir'); V.ouvrir(); fini(); } }, 'Voir le corrigé'); V.ouvrir = () => { b.hidden = true; z.replaceChildren(el('h3', {}, 'Le raisonnement'), el('p', { html: md(s.corrige) })); if (s.corrigeCode) { const g = V.code, u = V.vus; V.code = el('div', { class: 'code' }); V.vus = null; z.append(V.code); tracer({ lignes: s.corrigeCode }, { tout: true }); V.code = g; V.vus = u; } }; V.outils ? V.outils.append(b) : Z.append(b); Z.append(z); }
+const source = L => { const a = S.lang; S.lang = L; const t = COURS.programme[L].map(i => ligne(i).t).join('\n') + '\n'; S.lang = a; return t; };
+function langues() { return el('div', { class: 'langues', role: 'group', 'aria-label': 'Langage du code' }, LGS.map(l => el('button', { type: 'button', 'aria-pressed': String(S.lang === l), onclick: e => { S.lang = l; garder(); charger(); $$('button', e.currentTarget.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); if (S.id && !TOUT.some(s => s.id === S.id)) S.id = TOUT[0].id; if (S.id) { arreter(); afficher(); } } }, COURS.langages[l]))); }
+function afficher() {
+  const s = act(); V = {}; $('#main').replaceChildren(); document.title = s ? `${nu(s.titre)} · ${COURS.titre}` : COURS.titre;
+  if (!s) { S.id = null; const vu = S.dernier, der = TOUT.find(x => x.id === S.dernier) || TOUT[0], P = el('div', { class: 'plateau' }, el('div', { class: 'dessin' })); V.plateau = P;
+    $('#main').append(el('section', { class: 'scene accueil' }, el('div', { class: 'choix', style: 'gap:1.1rem' }, el('h1', { tabindex: '-1' }, COURS.titre), el('p', { class: 'q', html: md(COURS.question) }), el('p', { html: md(COURS.promesse) }), LGS.length > 1 ? el('div', {}, el('h3', { style: 'margin-bottom:.4rem' }, 'Le langage de ton cours'), langues()) : null, el('div', { class: 'outils' }, el('button', { class: 'btn p', type: 'button', id: 'commencer', onclick: () => aller(der.id) }, vu ? 'Reprendre le cours' : 'Commencer')), el('p', { class: 'mode', html: md(`Environ ${COURS.duree}. Avance avec le bouton **Continuer**, en bas de l’écran. Tu peux revenir en arrière ou t’arrêter : ta place est gardée.`) })), P, el('button', { class: 'lien', type: 'button', onclick: () => controle(true) }, 'Contrôler ce site'))); poser(COURS.depart, { type: 'accueil' }); barre(); return; }
+  if (S.faits[s.id] && !['question', 'manip', 'ordre', 'completer'].includes(s.type)) V.fait = true; SCENES[s.type](s); barre();
+}
+/* ---------- fenêtres ---------- */
+function fenetre(t, corps, xl) { const d = $('#dlg'); d.className = xl ? 'xl' : ''; d.replaceChildren(el('div', { class: 'dt' }, el('h2', { id: 'dlg-t' }, t), el('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Fermer')), corps); if (!d.open) d.showModal(); }
+function plan() { const z = el('div', { class: 'plan' }, el('button', { class: 's', type: 'button', onclick: () => { $('#dlg').close(); aller(null); } }, 'Accueil')); PARTIES.forEach((p, i) => { z.append(el('h3', {}, `${i + 1}. ${p.nom}`)); TOUT.filter(s => s.partie === i).forEach(s => z.append(el('button', { class: 's', type: 'button', 'aria-current': s.id === S.id && 'step', onclick: () => { $('#dlg').close(); aller(s.id); } }, el('span', { class: 'signe' }, S.faits[s.id] ? '✓' : ''), el('span', { html: md(s.titre) + (s.rappel ? ' (rappel facultatif)' : '') })))); }); fenetre('Plan du cours', z); $('[aria-current]', z)?.scrollIntoView({ block: 'center' }); }
+function reglages() {
+  const z = el('div'), G = (t, k, o, f) => z.append(el('fieldset', { class: 'reglage' }, el('legend', {}, t), el('div', {}, o.map(([v, n]) => el('button', { type: 'button', 'aria-pressed': String(S[k] === v), onclick: e => { S[k] = v; garder(); $$('button', e.currentTarget.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); f && f(); } }, n)))));
+  G('Taille du texte', 'taille', [['m', 'Normale'], ['g', 'Grande'], ['t', 'Très grande']], habiller); G('Couleurs', 'theme', [['clair', 'Clair'], ['sombre', 'Sombre'], ...(COURS.ambiance ? [['ambiance', COURS.ambiance]] : [])], habiller); G('Les explications', 'mode', [['pas', 'Une phrase à la fois'], ['tout', 'Tout le texte d’un coup']], () => S.id && afficher()); G('Vitesse des animations', 'vit', [[.5, 'Lente'], [1, 'Normale'], [1.5, 'Rapide']], () => S.id && act().type === 'demo' && afficher());
+  if (VOIX()) G('Lire les explications à voix haute', 'voix', [[false, 'Non'], [true, 'Oui']]); if (LGS.length > 1) z.append(el('fieldset', { class: 'reglage' }, el('legend', {}, 'Langage du code'), langues()));
+  z.append(el('button', { class: 'outil', type: 'button', onclick: e => { const b = e.currentTarget; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Confirmer : tout effacer'; return; } const { lang, theme, taille, mode, vit, voix } = S; S = { ...neuf(), lang, theme, taille, mode, vit, voix }; $('#dlg').close(); aller(null); } }, 'Effacer ma progression')); arreter(); fenetre('Réglages', z);
+}
+function habiller() { document.documentElement.dataset.theme = S.theme; document.documentElement.dataset.taille = S.taille; if (V.plateau) requestAnimationFrame(() => flecher(V.plateau)); }
+
+/* ---------- contrôle intégré ---------- */
+async function controle(montrer) {
+  arreter(); const sauve = JSON.stringify(S), R = []; TEST = true; const pb = (L, id, t) => R.push({ langage: L, scene: id, probleme: t }), err = e => pb(S.lang, S.id, 'erreur JavaScript : ' + e.message); addEventListener('error', err); let n = 0; const mots = t => nu(t).split(/\s+/).filter(Boolean).length;
+  try {
+    for (const L of LGS) { S = { ...neuf(), lang: L }; charger(); const att = typeof COURS.attendu === 'function' ? COURS.attendu(L) : COURS.attendu || {}, vus = new Set();
+      for (const s of TOUT) { n++; if (vus.has(s.id)) pb(L, s.id, 'identifiant en double'); vus.add(s.id); const P = t => pb(L, s.id, t); try {
+        S.rappels[s.rappel] = 1; aller(s.id); await 0; const large = () => { if (document.documentElement.scrollWidth > innerWidth + 1) P(`${document.documentElement.dataset.taille === 't' ? 'avec le très grand texte, ' : ''}déborde : ${document.documentElement.scrollWidth} px pour un écran de ${innerWidth} px`); $$('.plateau', $('#main')).forEach(p => { if (p.scrollWidth > p.clientWidth + 2) P('le dessin déborde de son cadre'); }); }; large();
+        if (s.type === 'demo') s.temps.forEach((t, i) => { S.t = i; V.montrer(1); large(); if (mots(t.dit) > 45) P(`explication trop longue au temps ${i + 1} : ${mots(t.dit)} mots`); });
+        if (s.type === 'question' && !s.prediction) { const bons = s.choix.filter(c => c.ok); if (bons.length !== 1) P('il faut exactement une bonne réponse'); else if (att[s.id] === undefined) P('bonne réponse absente de COURS.attendu'); else if (nu(att[s.id]) !== nu(bons[0].t)) P('la bonne réponse diffère de COURS.attendu'); if (new Set(s.choix.map(c => c.dit)).size !== s.choix.length || s.choix.some(c => !c.dit)) P('deux réponses ont la même explication, ou une explication manque'); s.choix.map((c, i) => i).sort((a, b) => (s.choix[a].ok ? 1 : 0) - (s.choix[b].ok ? 1 : 0)).forEach(i => { $(`.choix button[data-i="${i}"]`).click(); large(); if (!!$('.retour.oui') !== !!s.choix[i].ok) P(`la réponse « ${nu(s.choix[i].t)} » est mal jugée`); }); if (!V.fait) P('la bonne réponse ne termine pas la question'); }
+        if (s.type === 'manip') { const joue1 = (seq, ok) => { aller(s.id); let raté = false; for (const g of seq) { const b = $$('[data-geste]', $('#main')).find(x => x.dataset.geste === g); if (!b || b.disabled) { P(`geste introuvable : ${g}`); return; } b.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (V.dernier?.rate) raté = true; large(); } if (ok && !V.fait) P('la solution prévue ne termine pas l’activité'); if (!ok && (V.fait || !raté)) P(`l’erreur ${seq.join(' puis ')} n’est pas signalée`); }; if (!s.solution) P('solution manquante'); else joue1(s.solution, true); (s.erreurs || []).forEach(q => joue1(q, false)); }
+        if (s.type === 'ordre') { const essai = q => { V.vider(); q.forEach(i => $(`[data-l="${i}"]`).click()); V.dernier = null; $('[data-role=tester]').click(); large(); return !!V.dernier?.ok; }; const bon = att[s.id]; if (!bon) P('réponse absente de COURS.attendu'); else { const autres = [[...bon].reverse(), bon.slice(1), bon.slice(0, -1), ...bon.slice(1).map((_, i) => { const q = [...bon]; [q[i], q[i + 1]] = [q[i + 1], q[i]]; return q; })]; for (const q of autres) if (q.length && q.join() !== bon.join() && !(s.aussi || []).some(a => a.join() === q.join()) && essai(q)) P(`réponse fausse acceptée : ${q.join(', ')}`); (s.aussi || []).forEach(q => { if (!essai(q)) P(`ordre annoncé juste mais refusé : ${q.join(', ')}`); }); if (!essai(bon)) P('la bonne réponse est refusée'); } }
+        if (s.type === 'completer') { const bon = att[s.id], essai = v => { aller(s.id); v.forEach((x, i) => $(`[data-trou="${i}"]`).value = x); $('[data-role=tester]').click(); large(); return !!V.dernier?.ok; }; if (!bon) P('réponse absente de COURS.attendu'); else { s.trous.forEach((o, i) => o.forEach((_, j) => { if (j !== bon[i]) { const v = [...bon]; v[i] = j; if (essai(v)) P(`trou ${i + 1} : « ${o[j]} » est accepté à tort`); } })); if (!essai(bon)) P('la bonne réponse est refusée'); } }
+        if (s.type === 'dire') $('[data-role=comparer]').click();
+        const b = $('[data-role=bloque]'); if (b) { if (s.bloque.length !== 3) P('« Je bloque » doit donner trois aides'); while (!b.disabled) b.click(); large(); } else if (s.defi || s.type === 'manip' || (s.type === 'question' && !s.prediction && !s.siFaux)) P('bouton « Je bloque » manquant');
+        document.documentElement.dataset.taille = 't'; large(); document.documentElement.dataset.taille = S.taille;
+        if (/⚠ ligne inconnue|undefined|\[object Object\]|NaN/.test($('#main').innerText)) P('texte cassé à l’écran');
+      } catch (e) { P('erreur : ' + e.message); } }
+      TOUT.forEach(s => { if (s.siFaux && !TOUT.some(x => x.rappel === s.siFaux)) pb(L, s.id, 'rappel introuvable : ' + s.siFaux); if (s.revoir && !vus.has(s.revoir)) pb(L, s.id, 'étape à revoir introuvable : ' + s.revoir); });
+      for (const i of COURS.programme[L]) { const l = ligne(i); if (l.t.trim() && !/^\s*[})\];]+\s*$/.test(l.t) && !l.dit) pb(L, 'programme', 'ligne sans explication : ' + l.t.trim()); } }
+    const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, t = el('i'); document.body.append(t);
+    for (const th of ['clair', 'sombre', ...(COURS.ambiance ? ['ambiance'] : [])]) { document.documentElement.dataset.theme = th; for (const [a, b] of [['texte', 'fond'], ['texte', 'carte'], ['doux', 'fond'], ['doux', 'carte'], ['accent', 'fond'], ['accent', 'carte'], ['sur-accent', 'accent'], ['texte', 'code-fond'], ['doux', 'code-fond'], ['mot', 'code-fond'], ['chaine', 'code-fond'], ['mot', 'code-actif'], ['chaine', 'code-actif'], ['texte', 'code-actif'], ['doux', 'code-actif'], ['oui', 'oui-fond'], ['non', 'non-fond'], ['texte', 'accent-clair']]) { t.style.cssText = `color:var(--${a});background:var(--${b})`; const c = getComputedStyle(t), x = lum(c.color), y = lum(c.backgroundColor), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 4.5) pb('', 'thème ' + th, `contraste ${a}/${b} de ${k.toFixed(1)}, minimum 4,5`); } } t.remove();
+  } finally { removeEventListener('error', err); TEST = false; S = { ...neuf(), ...JSON.parse(sauve) }; charger(); habiller(); afficher(); }
+  const U = [...new Map(R.map(r => [JSON.stringify(r), r])).values()], res = { ok: !U.length, etapes: n, largeur: innerWidth, problemes: U };
+  if (montrer) fenetre('Contrôle du site', el('div', {}, el('p', { html: U.length ? `<b>${U.length} problème(s)</b> sur ${n} étapes jouées.` : `<b>✓ Aucun problème</b> sur ${n} étapes jouées, avec de bonnes et de mauvaises réponses.` }), U.length ? el('table', {}, el('tr', {}, ['Langage', 'Étape', 'Problème'].map(x => el('th', {}, x))), U.map(r => el('tr', {}, el('td', {}, r.langage), el('td', {}, r.scene), el('td', {}, r.probleme)))) : '', el('p', { style: 'margin-top:1rem' }, `Largeur testée : ${innerWidth} px. Ce contrôle ne compile pas le code et ne juge pas la clarté des explications.`)), true); return res;
+}
+/* ---------- démarrage ---------- */
+$('#b-plan').onclick = () => { arreter(); plan(); }; $('#b-reg').onclick = reglages; $('#b-suiv').onclick = () => { if (joue) arreter(); suivant(); }; $('#b-prec').onclick = () => { if (joue) arreter(); precedent(); };
+document.addEventListener('keydown', e => { if ($('#dlg').open || /TEXTAREA|SELECT|INPUT/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { arreter(); suivant(); } if (e.key === 'ArrowLeft') { arreter(); precedent(); } });
+addEventListener('resize', () => V.plateau && flecher(V.plateau)); if ('speechSynthesis' in window) speechSynthesis.getVoices();
+charger(); if (S.id && !act()) S.id = null; const reprise = S.id; S.id = null; habiller(); afficher(); if (reprise && location.hash === '#suite') aller(reprise);
+</script>
+</body>
+</html>

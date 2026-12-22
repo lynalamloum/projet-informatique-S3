@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les listes chaînées, wagon par wagon</title>
+<style>
+:root{color-scheme:dark;--bg:#211819;--card:#2f2426;--card2:#3a2d2f;--line:#5a4547;--txt:#f7ebe2;--dim:#d2bcb3;--pink:#eaa9ad;--pink2:#c9797f;--brown:#a9764f;--ok:#b5d3a4;--ko:#ffb48c;--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;--titre:"Rockwell","Roboto Slab","Bookman Old Style",Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:120px}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(#ffffff0b 2.5px,transparent 3px),radial-gradient(#ffffff0b 2.5px,transparent 3px);background-size:44px 44px;background-position:0 0,22px 22px;color:var(--txt);font:17px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+[hidden]{display:none!important}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff3b8;outline-offset:3px}
+code{font-family:var(--mono);font-size:.88em;background:#ffffff14;border-radius:5px;padding:.08em .32em;overflow-wrap:anywhere}
+a{color:var(--pink)}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:8px 20px;display:flex;align-items:center;gap:22px}
+.stations{list-style:none;display:flex;flex:1;margin:0;padding:0;max-width:760px}
+.stations li{flex:1;position:relative}
+.stations li+li::before{content:"";position:absolute;top:14px;left:-50%;width:100%;height:4px;background:var(--line)}
+.stations li.vu+li::before,.stations li.vu+li.vu::before{background:var(--pink2)}
+.stations button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;background:none;border:0;padding:2px 0;font-size:14px;color:var(--dim)}
+.stations i{width:28px;height:28px;border-radius:50%;background:var(--bg);border:3px solid var(--line);font:700 13px/22px var(--mono);font-style:normal;z-index:1}
+.stations .vu i{border-color:var(--pink2)}
+.stations [aria-current] {color:var(--txt);font-weight:600}
+.stations [aria-current] i{background:var(--pink);border-color:var(--pink);color:#2a1b1c}
+.langs{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;border:0;margin:0}
+.langs label{position:relative}
+.langs input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.langs span{display:block;padding:4px 13px;border-radius:9px;font-weight:600;font-size:15px;color:var(--dim)}
+.langs input:checked+span{background:var(--pink);color:#2a1b1c}
+.langs input:focus-visible+span{outline:3px solid #fff3b8;outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:14px 20px 70px}
+h1{font:700 clamp(26px,3.4vw,40px)/1.12 var(--titre);margin:6px 0 4px}
+h2{font:700 clamp(23px,2.6vw,31px)/1.2 var(--titre);margin:10px 0 6px}
+h3{font:700 20px/1.3 var(--titre);margin:0 0 6px}
+p{margin:.35em 0;max-width:68ch}
+.step>*{animation:in .35s both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:22px 0}
+.scene{background:linear-gradient(#2b2334,#4b3340 62%,#5a3b3f);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+.scene svg{display:block;width:100%;height:auto;max-height:min(54vh,520px);user-select:none;-webkit-user-select:none}
+.say{min-height:3.1em;margin:10px 0 6px;font-size:18px;max-width:70ch}
+.say.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
+.say.ko::before{content:"✗ ";color:var(--ko);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.btn{background:var(--card2);border:1.5px solid var(--line);border-radius:13px;padding:9px 17px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--pink)}
+.btn.go{background:var(--pink);border-color:var(--pink);color:#2a1b1c}
+.btn.go:hover{background:#f5c0c2}
+.btn:disabled{opacity:.45;cursor:default}
+.opts{display:grid;gap:9px;margin:10px 0}
+.opts.h{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:13px;padding:10px 14px;line-height:1.4}
+.opt:hover{border-color:var(--pink)}
+.opt pre{margin:0;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.opt.ok{border-color:var(--ok)}.opt.ko{border-color:var(--ko);border-style:dashed}
+.opt.ok::after{content:"✓ ça marche";color:var(--ok);font-size:14px;font-weight:700;display:block}
+.opt.ko::after{content:"✗ essayé";color:var(--ko);font-size:14px;font-weight:700;display:block}
+.fb{border-left:4px solid var(--line);padding:4px 0 4px 14px;margin:12px 0;max-width:66ch}
+.fb.ok{border-color:var(--ok)}.fb.ko{border-color:var(--ko)}
+details{margin:12px 0;max-width:70ch}
+summary{cursor:pointer;font-weight:600;color:var(--pink)}
+.next{margin-top:26px}
+/* scène */
+.w,.hook{outline:none}
+.w:focus-visible .body,.hook:focus-visible .grip{stroke:#fff3b8;stroke-width:5}
+.hook[role]{cursor:grab;touch-action:none}
+.hook[role]:hover .grip{fill:#fff3b8}
+.hook.sel .grip{fill:#fff3b8;stroke:#fff}
+.target .w{cursor:pointer}.target .w:hover .body{stroke:#fff3b8;stroke-width:4}
+.part [role]{cursor:pointer}
+.part .w:hover .body,.part .crates:hover rect{stroke:#fff3b8;stroke-width:3}
+.crates:focus-visible rect{stroke:#fff3b8;stroke-width:3}
+.crates{outline:none}
+.smoke circle{animation:sm 2.8s infinite ease-out;opacity:0}
+.smoke circle:nth-child(2){animation-delay:.9s}.smoke circle:nth-child(3){animation-delay:1.8s}
+@keyframes sm{0%{opacity:.55;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(34px,-46px) scale(1.7)}}
+/* atelier */
+.atelier{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
+.gauche .scene,.droite{position:sticky;top:84px}
+.gauche .scene{z-index:5;box-shadow:0 0 0 6px var(--bg)}
+.fb:empty{visibility:hidden}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.dots button{min-width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font:600 14px var(--mono);padding:0 7px}
+.dots .fait{border-color:var(--ok)}.dots .fait::after{content:"✓";color:var(--ok);margin-left:2px}
+.dots [aria-current]{background:var(--pink);border-color:var(--pink);color:#2a1b1c}
+.dots [aria-current].fait::after{color:#2a1b1c}
+.code{background:#191213;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.code header{position:static;background:var(--card);padding:7px 14px;font:600 14px var(--mono);display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:var(--line)}
+.lines{padding:8px 0}
+.atelier .lines{max-height:calc(100vh - 230px);min-height:260px;overflow:auto}
+.ln{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;padding:3px 14px;border-left:4px solid transparent}
+.ln:nth-child(even){background:#ffffff05}
+.ln pre{margin:0;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding-left:2ch;text-indent:-2ch}
+.ln span.x{color:var(--dim);font-size:15px;line-height:1.42}
+.ln.new{border-color:var(--pink);background:#eaa9ad1c}
+.vide{padding:26px 16px;color:var(--dim)}
+.k{color:#f0b3b6}.s{color:#c6d8a8}.n{color:#f3cf94}.p{color:#c9b1e0}
+.out{background:#120d0e;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font:14.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+/* mémoire */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;max-width:760px}
+.cell{background:var(--card2);border:1.5px solid var(--line);border-radius:13px;padding:8px 10px;text-align:left;font:15px/1.4 var(--mono);min-height:84px}
+.cell b{display:block;color:var(--pink);font-size:13px}
+.cell.vis{border-color:var(--ok);background:#35382f}
+.mots{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:10px 0}
+.mots li{padding:4px 12px;border-radius:20px;border:1.5px dashed var(--line);font-size:15px}
+.mots li.ok{border:1.5px solid var(--ok)}.mots li.ok::before{content:"✓ ";color:var(--ok)}
+/* défis */
+.meter{display:grid;grid-template-columns:minmax(120px,230px) 1fr;gap:6px 12px;align-items:center;margin:12px 0;max-width:820px;font-size:16px}
+.meter div{height:24px;border-radius:7px;background:var(--pink2);min-width:4px;transition:width .5s;position:relative}
+.meter div.t{background:var(--brown)}
+.meter .v{height:auto;background:none!important;font:600 14px var(--mono)}
+.meter .cellb{display:flex;align-items:center;gap:8px;height:auto;background:none}
+input[type=range]{width:min(420px,100%);accent-color:var(--pink)}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick button{min-width:56px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);font:700 18px var(--mono)}
+.slots{font:700 18px var(--mono);min-height:1.6em}
+.fixln{display:block;width:100%;border:0;background:none;text-align:left;padding:0}
+button.ln{width:100%;border:0;border-left:4px solid transparent;background:none;text-align:left}
+button.ln:hover{background:#ffffff12}
+button.ln.new{border-color:var(--ok)}
+textarea{width:100%;min-height:210px;background:#191213;border:1px solid var(--line);border-radius:14px;padding:12px;font:14.5px/1.5 var(--mono);resize:vertical}
+.fin li{margin:.35em 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:980px){
+ .atelier{grid-template-columns:minmax(0,1fr)}
+ .gauche{display:contents}
+ .droite{position:static}
+ .gauche .scene{box-shadow:none}
+ .atelier .scene{position:sticky;top:var(--hh,104px);z-index:10;margin:0 -14px;border-radius:0;order:0}
+ .atelier .scene svg{max-height:30vh}
+ .q{order:1}.dots{order:-1;margin:0}.droite{order:2}
+ .atelier .lines{max-height:none}
+}
+@media(max-width:700px){
+ body{font-size:16px}
+ main{padding:10px 14px 60px}
+ .bar{flex-direction:column;gap:6px;padding:6px 10px;align-items:stretch}
+ .langs{align-self:center}
+ .stations button{font-size:12.5px}
+ .scene{margin:0 -14px;border-radius:0}
+ .card .scene{margin:0 -21px}
+ .ln{grid-template-columns:minmax(0,1fr);gap:0;padding:5px 12px}
+ .ln pre{font-size:13px}
+ .mem{grid-template-columns:repeat(2,1fr)}
+ .card{padding:16px;margin:18px 0}
+ .meter{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"><div class="bar">
+<nav aria-label="Étapes" style="flex:1"><ol class="stations" id="stations"></ol></nav>
+<fieldset class="langs" id="langs"><legend class="sr">Langage du code</legend></fieldset>
+</div></header>
+<main id="main"></main>
+<noscript><p style="padding:20px">Ce site a besoin de JavaScript pour les manipulations.</p></noscript>
+<script>
+/* Lignes de programme : [étape d'apparition, code, explication, dernière étape (facultatif)]
+   L'étape 20 correspond au corrigé du dernier défi. */
+const LINES={
+c:[
+[4,"#include <stdio.h>","Donne accès à `printf`, dont on a besoin pour afficher le train."],
+[2,"#include <stdlib.h>","Donne accès à `malloc`, qui réserve la place d'un wagon."],
+[6,"#include <stdbool.h>","Donne `bool`, `true` et `false`, pour répondre « trouvé » ou « pas trouvé »."],
+[2,"",""],
+[1,"typedef struct Wagon {","On invente un type : un wagon regroupe plusieurs informations."],
+[1,"    int caisses;","Ce que le wagon transporte : sa valeur."],
+[1,"    struct Wagon *suivant;","Son crochet : l'adresse du wagon d'après. C'est elle qui fait tenir le train."],
+[1,"} Wagon;","Grâce à ce nom court, on écrira `Wagon` au lieu de `struct Wagon`."],
+[1,"",""],
+[3,"typedef struct {","Un deuxième type, pour la locomotive."],
+[3,"    Wagon *tete;","Elle ne tient que le premier wagon. Tous les autres se retrouvent par les crochets."],
+[3,"} Train;","On passera un `Train` aux fonctions, pour qu'elles puissent changer sa tête."],
+[3,"",""],
+[2,"Wagon *creer_wagon(int caisses) {","Fabriquer un wagon servira plusieurs fois, donc on en fait une fonction. Elle renvoie son adresse."],
+[2,"    Wagon *nouveau = malloc(sizeof *nouveau);","Réserve une place qui survit à la fin de la fonction. Une variable locale disparaîtrait."],
+[10,"    if (nouveau == NULL) {","`malloc` renvoie `NULL` quand il n'y a plus de place. Il faut le voir avant d'écrire dedans."],
+[10,"        fprintf(stderr, \"Memoire insuffisante\\n\");","Le message part sur la sortie d'erreur, pour ne pas se mélanger aux résultats."],
+[10,"        exit(EXIT_FAILURE);","On arrête tout, avec un code qui signale l'échec."],
+[10,"    }",""],
+[2,"    nouveau->caisses = caisses;","Charge le wagon. Sans cette ligne, il contiendrait une valeur au hasard."],
+[2,"    nouveau->suivant = NULL;","Le crochet ne tient rien, et on l'écrit clairement."],
+[2,"    return nouveau;","Donne l'adresse du wagon à celui qui l'a demandé."],
+[2,"}",""],
+[2,"",""],
+[3,"void ajouter_en_tete(Train *train, int caisses) {","On reçoit l'adresse du train : avec une copie, la vraie tête ne changerait pas."],
+[3,"    Wagon *nouveau = creer_wagon(caisses);","Le wagon existe, mais il est encore à part."],
+[3,"    nouveau->suivant = train->tete;","Il tient d'abord l'ancien premier. Si le train est vide, il reçoit `NULL`, et ça marche aussi."],
+[3,"    train->tete = nouveau;","La loco peut maintenant changer de wagon sans rien perdre."],
+[3,"}",""],
+[3,"",""],
+[4,"void afficher(const Train *train) {","`const` promet qu'afficher ne modifie pas la tête du train."],
+[4,"    const Wagon *courant = train->tete;","On se promène avec `courant`, pour laisser la tête en place."],
+[4,"    while (courant != NULL) {","Tant qu'il y a un wagon. Un train vide n'entre même pas dans la boucle."],
+[4,"        printf(\"%d -> \", courant->caisses);","Montre la valeur, puis une flèche pour le crochet."],
+[4,"        courant = courant->suivant;","Suit le crochet. Sans cette ligne, on afficherait le même wagon sans fin."],
+[4,"    }",""],
+[4,"    printf(\"fin\\n\");","Marque le bout du train et va à la ligne."],
+[4,"}",""],
+[4,"",""],
+[5,"void inserer_apres(Train *train, int repere, int caisses) {","`repere` dit après quel wagon s'arrêter, `caisses` ce que contient le nouveau.",5],
+[6,"bool inserer_apres(Train *train, int repere, int caisses) {","La fonction répond maintenant `true` ou `false` : l'appelant sait si le repère existait."],
+[5,"    Wagon *courant = train->tete;","On entre toujours par la tête, il n'y a pas d'autre porte."],
+[5,"    while (courant->caisses != repere) {","On avance tant que ce n'est pas le bon wagon.",5],
+[6,"    while (courant != NULL && courant->caisses != repere) {","On vérifie d'abord qu'il y a un wagon. `&&` s'arrête là si ce n'est pas le cas."],
+[5,"        courant = courant->suivant;","Passe au wagon d'après."],
+[5,"    }",""],
+[6,"    if (courant == NULL) {","On est arrivé au bout sans trouver le repère."],
+[6,"        return false;","On le dit, et le train n'a pas bougé."],
+[6,"    }",""],
+[5,"    Wagon *nouveau = creer_wagon(caisses);","On ne fabrique le wagon qu'une fois l'endroit trouvé."],
+[5,"    nouveau->suivant = courant->suivant;","La règle de la pente : le nouveau tient la suite en premier."],
+[5,"    courant->suivant = nouveau;","Le wagon repère peut lâcher la suite, elle est déjà tenue."],
+[6,"    return true;","L'insertion a eu lieu."],
+[5,"}",""],
+[5,"",""],
+[7,"bool retirer(Train *train, int caisses) {","Comme l'insertion : `false` voudra dire « ce wagon n'existe pas »."],
+[7,"    Wagon *precedent = NULL;","Le wagon juste derrière nous. Au départ, il n'y en a pas."],
+[7,"    Wagon *courant = train->tete;","Le wagon qu'on examine."],
+[7,"    while (courant != NULL && courant->caisses != caisses) {","Même recherche prudente que pour l'insertion."],
+[7,"        precedent = courant;","On retient ce wagon avant d'avancer : aucun crochet ne permet de revenir."],
+[7,"        courant = courant->suivant;","Puis on avance."],
+[7,"    }",""],
+[7,"    if (courant == NULL) {","Personne ne transporte ce nombre de caisses."],
+[7,"        return false;","On le signale sans rien changer."],
+[7,"    }",""],
+[7,"    precedent->suivant = courant->suivant;","Le wagon d'avant saute par-dessus celui qu'on retire.",7],
+[8,"    if (precedent == NULL) {","Pas de wagon avant : on retire le premier."],
+[8,"        train->tete = courant->suivant;","C'est donc la loco qui change de crochet."],
+[8,"    } else {","Dans tous les autres cas, il y a un wagon avant."],
+[8,"        precedent->suivant = courant->suivant;","Il saute par-dessus celui qu'on retire."],
+[8,"    }",""],
+[9,"    free(courant);","Rend la place du wagon retiré. En C, personne ne le fait pour toi."],
+[7,"    return true;","Le wagon a été retiré."],
+[7,"}",""],
+[7,"",""],
+[9,"void liberer_train(Train *train) {","À la fin, chaque `malloc` doit avoir son `free`."],
+[9,"    Wagon *courant = train->tete;","On part de la tête, comme toujours."],
+[9,"    while (courant != NULL) {","Jusqu'au dernier wagon."],
+[9,"        Wagon *suivant = courant->suivant;","On note la suite tant que le wagon existe encore."],
+[9,"        free(courant);","Maintenant on peut le détruire."],
+[9,"        courant = suivant;","On continue grâce à l'adresse notée."],
+[9,"    }",""],
+[9,"    train->tete = NULL;","Sans elle, la tête garderait l'adresse d'un wagon détruit."],
+[9,"}",""],
+[9,"",""],
+[20,"void inverser(Train *train) {","On modifie la tête, donc on reçoit l'adresse du train."],
+[20,"    Wagon *precedent = NULL;","Le premier wagon deviendra le dernier : son crochet devra ne rien tenir."],
+[20,"    Wagon *courant = train->tete;","On commence par la tête."],
+[20,"    while (courant != NULL) {","Chaque crochet doit être retourné une fois."],
+[20,"        Wagon *suivant = courant->suivant;","On note la suite : la ligne d'après va lâcher ce crochet."],
+[20,"        courant->suivant = precedent;","Le crochet se retourne vers l'arrière."],
+[20,"        precedent = courant;","Ce wagon sera derrière nous au prochain tour."],
+[20,"        courant = suivant;","On avance grâce à l'adresse notée."],
+[20,"    }",""],
+[20,"    train->tete = precedent;","`courant` vaut `NULL`, donc `precedent` est l'ancien dernier : la nouvelle tête."],
+[20,"}",""],
+[20,"",""],
+[1,"int main(void) {","Le programme commence ici."],
+[3,"    Train train = { NULL };","Une loco seule. Sans `NULL`, sa tête contiendrait une adresse au hasard."],
+[3,"    ajouter_en_tete(&train, 4);","Chaque ajout passe devant, donc on commence par le dernier wagon."],
+[3,"    ajouter_en_tete(&train, 5);","Le train devient 5, 4."],
+[3,"    ajouter_en_tete(&train, 2);","Le train devient 2, 5, 4."],
+[4,"    afficher(&train);","Vérifie le train de départ."],
+[5,"    inserer_apres(&train, 2, 3);","Ta mission de tout à l'heure : le 3 juste après le 2."],
+[5,"    afficher(&train);","On doit voir 2, 3, 5, 4."],
+[6,"    if (!inserer_apres(&train, 9, 1)) {","Teste exprès un repère qui n'existe pas."],
+[6,"        printf(\"Aucun wagon de 9 caisses\\n\");","L'échec se voit, au lieu de passer inaperçu."],
+[6,"    }",""],
+[7,"    retirer(&train, 5);","Un retrait au milieu."],
+[7,"    afficher(&train);","Il reste 2, 3, 4."],
+[8,"    retirer(&train, 2);","Un retrait en tête, le cas qui plantait."],
+[8,"    afficher(&train);","Il reste 3, 4."],
+[20,"    inverser(&train);","Retourne ce qu'il reste."],
+[20,"    afficher(&train);","On doit voir 4, 3."],
+[9,"    liberer_train(&train);","Rend toute la mémoire avant de partir."],
+[1,"    return 0;","Dit au système que tout s'est bien passé."],
+[1,"}",""],
+],
+py:[
+[1,"class Wagon:","On invente un type : un wagon regroupe plusieurs informations."],
+[1,"    def __init__(self, caisses):","Cette méthode s'exécute à chaque wagon créé. `self` est ce wagon-là."],
+[1,"        self.caisses = caisses","Ce que le wagon transporte : sa valeur."],
+[2,"        self.suivant = None","Son crochet. Il ne tient encore rien, et `None` le dit clairement."],
+[1,"",""],
+[1,"",""],
+[3,"class Train:","Un deuxième type, pour la locomotive."],
+[3,"    def __init__(self):","Prépare un train neuf."],
+[3,"        self.tete = None","La loco ne tient que le premier wagon. Au départ, il n'y en a aucun."],
+[3,"",""],
+[3,"    def ajouter_en_tete(self, caisses):","`self` est le train : la méthode peut donc changer sa tête."],
+[3,"        nouveau = Wagon(caisses)","Le wagon existe, mais il est encore à part."],
+[3,"        nouveau.suivant = self.tete","Il tient d'abord l'ancien premier. Si le train est vide, il reçoit `None`, et ça marche aussi."],
+[3,"        self.tete = nouveau","La loco peut maintenant changer de wagon sans rien perdre."],
+[3,"",""],
+[4,"    def afficher(self):","Une méthode qui regarde le train sans le modifier."],
+[4,"        courant = self.tete","On se promène avec `courant`, pour laisser la tête en place."],
+[4,"        while courant is not None:","Tant qu'il y a un wagon. Un train vide n'entre même pas dans la boucle."],
+[4,"            print(courant.caisses, end=\" -> \")","`end` remplace le retour à la ligne par une flèche."],
+[4,"            courant = courant.suivant","Suit le crochet. Sans cette ligne, on afficherait le même wagon sans fin."],
+[4,"        print(\"fin\")","Marque le bout du train et va à la ligne."],
+[4,"",""],
+[5,"    def inserer_apres(self, repere, caisses):","`repere` dit après quel wagon s'arrêter, `caisses` ce que contient le nouveau."],
+[5,"        courant = self.tete","On entre toujours par la tête, il n'y a pas d'autre porte."],
+[5,"        while courant.caisses != repere:","On avance tant que ce n'est pas le bon wagon.",5],
+[6,"        while courant is not None and courant.caisses != repere:","On vérifie d'abord qu'il y a un wagon. `and` s'arrête là si ce n'est pas le cas."],
+[5,"            courant = courant.suivant","Passe au wagon d'après."],
+[6,"        if courant is None:","On est arrivé au bout sans trouver le repère."],
+[6,"            return False","On le dit, et le train n'a pas bougé."],
+[5,"        nouveau = Wagon(caisses)","On ne fabrique le wagon qu'une fois l'endroit trouvé."],
+[5,"        nouveau.suivant = courant.suivant","La règle de la pente : le nouveau tient la suite en premier."],
+[5,"        courant.suivant = nouveau","Le wagon repère peut lâcher la suite, elle est déjà tenue."],
+[6,"        return True","L'insertion a eu lieu, l'appelant peut le savoir."],
+[5,"",""],
+[7,"    def retirer(self, caisses):","Comme l'insertion : `False` voudra dire « ce wagon n'existe pas »."],
+[7,"        precedent = None","Le wagon juste derrière nous. Au départ, il n'y en a pas."],
+[7,"        courant = self.tete","Le wagon qu'on examine."],
+[7,"        while courant is not None and courant.caisses != caisses:","Même recherche prudente que pour l'insertion."],
+[7,"            precedent = courant","On retient ce wagon avant d'avancer : aucun crochet ne permet de revenir."],
+[7,"            courant = courant.suivant","Puis on avance."],
+[7,"        if courant is None:","Personne ne transporte ce nombre de caisses."],
+[7,"            return False","On le signale sans rien changer."],
+[7,"        precedent.suivant = courant.suivant","Le wagon d'avant saute par-dessus celui qu'on retire.",7],
+[8,"        if precedent is None:","Pas de wagon avant : on retire le premier."],
+[8,"            self.tete = courant.suivant","C'est donc la loco qui change de crochet."],
+[8,"        else:","Dans tous les autres cas, il y a un wagon avant."],
+[8,"            precedent.suivant = courant.suivant","Il saute par-dessus celui qu'on retire."],
+[7,"        return True","Le wagon a été retiré."],
+[7,"",""],
+[20,"    def inverser(self):","`self` est le train dont on va changer la tête."],
+[20,"        precedent = None","Le premier wagon deviendra le dernier : son crochet devra ne rien tenir."],
+[20,"        courant = self.tete","On commence par la tête."],
+[20,"        while courant is not None:","Chaque crochet doit être retourné une fois."],
+[20,"            suivant = courant.suivant","On note la suite : la ligne d'après va lâcher ce crochet."],
+[20,"            courant.suivant = precedent","Le crochet se retourne vers l'arrière."],
+[20,"            precedent = courant","Ce wagon sera derrière nous au prochain tour."],
+[20,"            courant = suivant","On avance grâce à la référence notée."],
+[20,"        self.tete = precedent","`courant` vaut `None`, donc `precedent` est l'ancien dernier : la nouvelle tête."],
+[20,"",""],
+[3,"",""],
+[3,"train = Train()","Une loco seule, prête à tirer."],
+[3,"train.ajouter_en_tete(4)","Chaque ajout passe devant, donc on commence par le dernier wagon."],
+[3,"train.ajouter_en_tete(5)","Le train devient 5, 4."],
+[3,"train.ajouter_en_tete(2)","Le train devient 2, 5, 4."],
+[4,"train.afficher()","Vérifie le train de départ."],
+[5,"train.inserer_apres(2, 3)","Ta mission de tout à l'heure : le 3 juste après le 2."],
+[5,"train.afficher()","On doit voir 2, 3, 5, 4."],
+[6,"if not train.inserer_apres(9, 1):","Teste exprès un repère qui n'existe pas."],
+[6,"    print(\"Aucun wagon de 9 caisses\")","L'échec se voit, au lieu de passer inaperçu."],
+[7,"train.retirer(5)","Un retrait au milieu."],
+[7,"train.afficher()","Il reste 2, 3, 4."],
+[8,"train.retirer(2)","Un retrait en tête, le cas qui plantait."],
+[8,"train.afficher()","Il reste 3, 4."],
+[20,"train.inverser()","Retourne ce qu'il reste."],
+[20,"train.afficher()","On doit voir 4, 3."],
+],
+java:[
+[1,"class Wagon {","On invente un type : un wagon regroupe plusieurs informations."],
+[1,"    int caisses;","Ce que le wagon transporte : sa valeur."],
+[1,"    Wagon suivant;","Son crochet : une référence vers le wagon d'après. C'est elle qui fait tenir le train."],
+[2,"",""],
+[2,"    Wagon(int caisses) {","Le constructeur s'exécute à chaque `new Wagon(...)`."],
+[2,"        this.caisses = caisses;","`this.caisses` est celui du wagon, `caisses` celui qu'on vient de recevoir."],
+[2,"        this.suivant = null;","Le crochet ne tient rien. Java le ferait seul, mais l'écrire évite le doute."],
+[2,"    }",""],
+[1,"}",""],
+[1,"",""],
+[3,"class Train {","Un deuxième type, pour la locomotive."],
+[3,"    Wagon tete = null;","La loco ne tient que le premier wagon. Au départ, il n'y en a aucun."],
+[3,"",""],
+[3,"    void ajouterEnTete(int caisses) {","La méthode appartient au train : elle peut donc changer sa tête."],
+[3,"        Wagon nouveau = new Wagon(caisses);","Le wagon existe, mais il est encore à part."],
+[3,"        nouveau.suivant = tete;","Il tient d'abord l'ancien premier. Si le train est vide, il reçoit `null`, et ça marche aussi."],
+[3,"        tete = nouveau;","La loco peut maintenant changer de wagon sans rien perdre."],
+[3,"    }",""],
+[4,"",""],
+[4,"    void afficher() {","Une méthode qui regarde le train sans le modifier."],
+[4,"        Wagon courant = tete;","On se promène avec `courant`, pour laisser la tête en place."],
+[4,"        while (courant != null) {","Tant qu'il y a un wagon. Un train vide n'entre même pas dans la boucle."],
+[4,"            System.out.print(courant.caisses + \" -> \");","`print` sans `ln` reste sur la même ligne."],
+[4,"            courant = courant.suivant;","Suit le crochet. Sans cette ligne, on afficherait le même wagon sans fin."],
+[4,"        }",""],
+[4,"        System.out.println(\"fin\");","Marque le bout du train et va à la ligne."],
+[4,"    }",""],
+[5,"",""],
+[5,"    void insererApres(int repere, int caisses) {","`repere` dit après quel wagon s'arrêter, `caisses` ce que contient le nouveau.",5],
+[6,"    boolean insererApres(int repere, int caisses) {","La méthode répond maintenant `true` ou `false` : l'appelant sait si le repère existait."],
+[5,"        Wagon courant = tete;","On entre toujours par la tête, il n'y a pas d'autre porte."],
+[5,"        while (courant.caisses != repere) {","On avance tant que ce n'est pas le bon wagon.",5],
+[6,"        while (courant != null && courant.caisses != repere) {","On vérifie d'abord qu'il y a un wagon. `&&` s'arrête là si ce n'est pas le cas."],
+[5,"            courant = courant.suivant;","Passe au wagon d'après."],
+[5,"        }",""],
+[6,"        if (courant == null) {","On est arrivé au bout sans trouver le repère."],
+[6,"            return false;","On le dit, et le train n'a pas bougé."],
+[6,"        }",""],
+[5,"        Wagon nouveau = new Wagon(caisses);","On ne fabrique le wagon qu'une fois l'endroit trouvé."],
+[5,"        nouveau.suivant = courant.suivant;","La règle de la pente : le nouveau tient la suite en premier."],
+[5,"        courant.suivant = nouveau;","Le wagon repère peut lâcher la suite, elle est déjà tenue."],
+[6,"        return true;","L'insertion a eu lieu."],
+[5,"    }",""],
+[7,"",""],
+[7,"    boolean retirer(int caisses) {","Comme l'insertion : `false` voudra dire « ce wagon n'existe pas »."],
+[7,"        Wagon precedent = null;","Le wagon juste derrière nous. Au départ, il n'y en a pas."],
+[7,"        Wagon courant = tete;","Le wagon qu'on examine."],
+[7,"        while (courant != null && courant.caisses != caisses) {","Même recherche prudente que pour l'insertion."],
+[7,"            precedent = courant;","On retient ce wagon avant d'avancer : aucun crochet ne permet de revenir."],
+[7,"            courant = courant.suivant;","Puis on avance."],
+[7,"        }",""],
+[7,"        if (courant == null) {","Personne ne transporte ce nombre de caisses."],
+[7,"            return false;","On le signale sans rien changer."],
+[7,"        }",""],
+[7,"        precedent.suivant = courant.suivant;","Le wagon d'avant saute par-dessus celui qu'on retire.",7],
+[8,"        if (precedent == null) {","Pas de wagon avant : on retire le premier."],
+[8,"            tete = courant.suivant;","C'est donc la loco qui change de crochet."],
+[8,"        } else {","Dans tous les autres cas, il y a un wagon avant."],
+[8,"            precedent.suivant = courant.suivant;","Il saute par-dessus celui qu'on retire."],
+[8,"        }",""],
+[7,"        return true;","Le wagon a été retiré."],
+[7,"    }",""],
+[20,"",""],
+[20,"    void inverser() {","La méthode appartient au train dont on va changer la tête."],
+[20,"        Wagon precedent = null;","Le premier wagon deviendra le dernier : son crochet devra ne rien tenir."],
+[20,"        Wagon courant = tete;","On commence par la tête."],
+[20,"        while (courant != null) {","Chaque crochet doit être retourné une fois."],
+[20,"            Wagon suivant = courant.suivant;","On note la suite : la ligne d'après va lâcher ce crochet."],
+[20,"            courant.suivant = precedent;","Le crochet se retourne vers l'arrière."],
+[20,"            precedent = courant;","Ce wagon sera derrière nous au prochain tour."],
+[20,"            courant = suivant;","On avance grâce à la référence notée."],
+[20,"        }",""],
+[20,"        tete = precedent;","`courant` vaut `null`, donc `precedent` est l'ancien dernier : la nouvelle tête."],
+[20,"    }",""],
+[3,"}",""],
+[3,"",""],
+[1,"public class Main {","Java range tout dans des classes. Celle-ci donne son nom au fichier, `Main.java`."],
+[1,"    public static void main(String[] args) {","Le programme commence ici."],
+[3,"        Train train = new Train();","Une loco seule, prête à tirer."],
+[3,"        train.ajouterEnTete(4);","Chaque ajout passe devant, donc on commence par le dernier wagon."],
+[3,"        train.ajouterEnTete(5);","Le train devient 5, 4."],
+[3,"        train.ajouterEnTete(2);","Le train devient 2, 5, 4."],
+[4,"        train.afficher();","Vérifie le train de départ."],
+[5,"        train.insererApres(2, 3);","Ta mission de tout à l'heure : le 3 juste après le 2."],
+[5,"        train.afficher();","On doit voir 2, 3, 5, 4."],
+[6,"        if (!train.insererApres(9, 1)) {","Teste exprès un repère qui n'existe pas."],
+[6,"            System.out.println(\"Aucun wagon de 9 caisses\");","L'échec se voit, au lieu de passer inaperçu."],
+[6,"        }",""],
+[7,"        train.retirer(5);","Un retrait au milieu."],
+[7,"        train.afficher();","Il reste 2, 3, 4."],
+[8,"        train.retirer(2);","Un retrait en tête, le cas qui plantait."],
+[8,"        train.afficher();","Il reste 3, 4."],
+[20,"        train.inverser();","Retourne ce qu'il reste."],
+[20,"        train.afficher();","On doit voir 4, 3."],
+[1,"    }",""],
+[1,"}",""],
+]};
+const OUTPUT=["2 -> 5 -> 4 -> fin","2 -> 3 -> 5 -> 4 -> fin","Aucun wagon de 9 caisses","2 -> 3 -> 4 -> fin","3 -> 4 -> fin"];
+const LANG={
+c:{nom:"C",nul:"NULL",fichier:"train.c",cmd:"gcc -Wall -Wextra train.c -o train\n./train",cmdWin:"gcc -Wall -Wextra train.c -o train.exe\n.\\train.exe",lien:"adresse",
+ std:"La bibliothèque standard du C n'a pas de liste chaînée. On l'écrit soi-même, comme tu vas le faire."},
+py:{nom:"Python",nul:"None",fichier:"train.py",cmd:"python3 train.py",cmdWin:"py train.py",lien:"référence",
+ std:"Attention au nom : la `list` de Python est un tableau qui s'agrandit, pas une liste chaînée. On construit donc la nôtre avec des classes."},
+java:{nom:"Java",nul:"null",fichier:"Main.java",cmd:"javac Main.java\njava Main",cmdWin:"javac Main.java\njava Main",lien:"référence",
+ std:"Java en fournit une, `java.util.LinkedList`. Ses wagons ont deux crochets, un vers l'avant et un vers l'arrière. On en construit une plus simple pour comprendre."}
+};
+/* Défi 1 : prévoir */
+const PREVOIR={
+c:[["Train t = { NULL };","Le train est vide."],["ajouter_en_tete(&t, 3);","Le 3 est seul."],["ajouter_en_tete(&t, 1);","Le 1 passe devant : 1, 3."],["inserer_apres(&t, 1, 6);","Le 6 se glisse derrière le 1 : 1, 6, 3."],["ajouter_en_tete(&t, 2);","Le 2 passe devant : 2, 1, 6, 3."],["retirer(&t, 1);","Le 2 saute par-dessus le 1 : 2, 6, 3."],["afficher(&t);","Affiche `2 -> 6 -> 3 -> fin`."]],
+py:[["t = Train()","Le train est vide."],["t.ajouter_en_tete(3)","Le 3 est seul."],["t.ajouter_en_tete(1)","Le 1 passe devant : 1, 3."],["t.inserer_apres(1, 6)","Le 6 se glisse derrière le 1 : 1, 6, 3."],["t.ajouter_en_tete(2)","Le 2 passe devant : 2, 1, 6, 3."],["t.retirer(1)","Le 2 saute par-dessus le 1 : 2, 6, 3."],["t.afficher()","Affiche `2 -> 6 -> 3 -> fin`."]],
+java:[["Train t = new Train();","Le train est vide."],["t.ajouterEnTete(3);","Le 3 est seul."],["t.ajouterEnTete(1);","Le 1 passe devant : 1, 3."],["t.insererApres(1, 6);","Le 6 se glisse derrière le 1 : 1, 6, 3."],["t.ajouterEnTete(2);","Le 2 passe devant : 2, 1, 6, 3."],["t.retirer(1);","Le 2 saute par-dessus le 1 : 2, 6, 3."],["t.afficher();","Affiche `2 -> 6 -> 3 -> fin`."]]
+};
+/* Défi 2 : réparer. bug = indice de la ligne fautive */
+const REPARER={
+c:{bug:2,fix:"    while (courant != NULL) {",alt:["    while (train->tete != NULL) {","    while (courant->caisses != 0) {"],l:[
+["void afficher(const Train *train) {","Reçoit le train à montrer."],
+["    const Wagon *courant = train->tete;","Part du premier wagon."],
+["    while (courant->suivant != NULL) {","Décide si on fait un tour de plus."],
+["        printf(\"%d -> \", courant->caisses);","Montre le wagon où l'on se trouve."],
+["        courant = courant->suivant;","Suit le crochet."],
+["    }",""],
+["    printf(\"fin\\n\");","Marque le bout du train."],
+["}",""]]},
+py:{bug:2,fix:"    while courant is not None:",alt:["    while self.tete is not None:","    while courant.caisses != 0:"],l:[
+["def afficher(self):","`self` est le train à montrer."],
+["    courant = self.tete","Part du premier wagon."],
+["    while courant.suivant is not None:","Décide si on fait un tour de plus."],
+["        print(courant.caisses, end=\" -> \")","Montre le wagon où l'on se trouve."],
+["        courant = courant.suivant","Suit le crochet."],
+["    print(\"fin\")","Marque le bout du train."]]},
+java:{bug:2,fix:"    while (courant != null) {",alt:["    while (tete != null) {","    while (courant.caisses != 0) {"],l:[
+["void afficher() {","Montre le train auquel elle appartient."],
+["    Wagon courant = tete;","Part du premier wagon."],
+["    while (courant.suivant != null) {","Décide si on fait un tour de plus."],
+["        System.out.print(courant.caisses + \" -> \");","Montre le wagon où l'on se trouve."],
+["        courant = courant.suivant;","Suit le crochet."],
+["    }",""],
+["    System.out.println(\"fin\");","Marque le bout du train."],
+["}",""]]}
+};
+const PLANTE={
+c:"Le programme lit une adresse `NULL`. En C, le comportement est indéterminé : le plus souvent, « Segmentation fault ».",
+py:"`AttributeError: 'NoneType' object has no attribute 'caisses'`",
+java:"`NullPointerException` : on demande ses caisses à un wagon qui n'existe pas."
+};
+const planteAttr=a=>({c:PLANTE.c,py:PLANTE.py.replace("caisses",a),java:"`NullPointerException` : on demande le crochet d'un wagon qui n'existe pas."});
+/* Décisions de l'étape 4. Dessin : L = loco, > = crochet, nom:x = variable, ? = n'importe où, 0 = rien, Z = wagon à 0 caisse, ! = plantage */
+const STAGES=[
+{id:1,nom:"Le wagon",depart:"L>2>5>4",
+ q:"Un wagon transporte des caisses. Que lui faut-il d'autre pour que la suite du train reste avec lui ?",
+ o:[{t:"Rien, les caisses suffisent",f:["L>2"],d:"La loco tient le 2, mais le 2 ne tient personne. Le 5 et le 4 sont perdus."},
+ {t:"Son numéro dans le train",f:["L>2>5>4|n°1:2|n°2:5|n°3:4","L>2>3>5>4|n°1:2|n°2:3|n°3:5|n°4:4"],d:"On ajoute le 3 et il faut renuméroter le 5 et le 4. Et un numéro ne dit toujours pas où se trouve le wagon."},
+ {t:"L'accès au wagon suivant",ok:1,f:["L>2>5>4"],d:{c:"Un wagon, c'est une valeur et un crochet. En C, le crochet est un pointeur.",py:"Un wagon, c'est une valeur et un crochet. En Python, un attribut naît quand on lui donne une valeur : le crochet arrive à la question suivante.",java:"Un wagon, c'est une valeur et un crochet. En Java, le crochet est une référence."}}]},
+{id:2,nom:"Un wagon neuf",depart:"L>2>5>4|nouveau:3",
+ q:"Le wagon 3 sort de l'usine. Il n'est accroché à personne. Que met-on dans son crochet ?",
+ o:[{t:"On n'écrit rien",half:{java:1},f:["L>2>5>4|nouveau:3>?"],d:{c:"`malloc` ne nettoie pas la mémoire. Le crochet contient ce qui traînait là, et le train partirait n'importe où.",py:"L'attribut n'existe pas. Dès qu'on suivra ce crochet : `AttributeError: 'Wagon' object has no attribute 'suivant'`.",java:"Ça marche aussi ! Java met `null` tout seul dans ce champ. On va quand même l'écrire, pour que l'intention se voie."},
+   fj:["L>2>5>4|nouveau:3"]},
+ {t:"Un wagon spécial de 0 caisse",f:["L>2>5>4|nouveau:3>Z"],d:"Il serait affiché et compté comme un vrai. Et son propre crochet, il mène où ? Le problème est seulement repoussé."},
+ {t:{c:"`NULL`, qui veut dire « rien »",py:"`None`, qui veut dire « rien »",java:"`null`, qui veut dire « rien »"},ok:1,f:["L>2>5>4|nouveau:3"],d:"On pourra demander « y a-t-il une suite ? » et avoir une réponse sûre."}]},
+{id:3,nom:"Ajouter en tête",depart:"L>5>4|nouveau:2",
+ q:"Le 2 doit passer juste derrière la loco. Quelles lignes écrire, et dans quel ordre ?",
+ o:[{code:{c:"train->tete = nouveau;\nnouveau->suivant = train->tete;",py:"self.tete = nouveau\nnouveau.suivant = self.tete",java:"tete = nouveau;\nnouveau.suivant = tete;"},f:["L>5>4|nouveau:2","L>2|nouveau:2","L>2>2|nouveau:2"],d:"La loco lâche le 5 trop tôt. Ensuite la tête, c'est déjà le 2 : il s'accroche à lui-même et tourne en rond."},
+ {code:{c:"nouveau->suivant = train->tete;\ntrain->tete = nouveau;",py:"nouveau.suivant = self.tete\nself.tete = nouveau",java:"nouveau.suivant = tete;\ntete = nouveau;"},ok:1,f:["L>5>4|nouveau:2","L>5>4|nouveau:2>5","L>2>5>4|nouveau:2","L>2>5>4"],d:"Ta règle marche aussi ici : le nouveau tient la suite, puis la loco change de wagon."},
+ {code:{c:"train->tete = nouveau;",py:"self.tete = nouveau",java:"tete = nouveau;"},f:["L>5>4|nouveau:2","L>2|nouveau:2"],d:"Le 2 est bien en tête, mais il est tout seul. Plus personne ne tient le 5."}]},
+{id:4,nom:"Parcourir",depart:"L>2>5>4|courant:2",
+ q:"Pour afficher le train, `courant` montre le wagon où l'on est. Comment passer au wagon d'après ?",
+ o:[{code:{c:"courant = courant->suivant;",py:"courant = courant.suivant",java:"courant = courant.suivant;"},ok:1,f:["L>2>5>4|courant:2","L>2>5>4|courant:5","L>2>5>4|courant:4","L>2>5>4|courant:0"],d:{c:"On suit les crochets un par un. Quand `courant` vaut `NULL`, le train est fini.",py:"On suit les crochets un par un. Quand `courant` vaut `None`, le train est fini.",java:"On suit les crochets un par un. Quand `courant` vaut `null`, le train est fini."}},
+ {code:{c:"courant = courant + 1;",py:"courant = courant + 1",java:"courant = courant + 1;"},f:["L>2>5>4|courant:?"],d:{c:"C'est l'adresse juste à côté en mémoire. Rien ne dit que le 5 s'y trouve : ce geste marche dans un tableau.",py:"Python refuse : `TypeError`, on ne peut pas additionner un `Wagon` et un nombre.",java:"Java refuse de compiler : on ne peut pas additionner un `Wagon` et un nombre."}},
+ {code:{c:"train->tete = train->tete->suivant;",py:"self.tete = self.tete.suivant",java:"tete = tete.suivant;"},f:["L>2>5>4","L>5>4","L>4","L"],d:"On avance bien, mais en déplaçant la tête. À la fin de l'affichage, le train a disparu."}]},
+{id:5,nom:"Insérer",depart:"L>2>5>4|courant:2|nouveau:3",
+ q:{c:"`courant` a trouvé le 2. Complète la ligne : `nouveau->suivant = ... ;`",py:"`courant` a trouvé le 2. Complète la ligne : `nouveau.suivant = ...`",java:"`courant` a trouvé le 2. Complète la ligne : `nouveau.suivant = ... ;`"},
+ o:[{code:{c:"courant",py:"courant",java:"courant"},f:["L>2>5>4|courant:2|nouveau:3>2","L>2>3>2|courant:2|nouveau:3"],d:"Le 3 tient le 2, puis le 2 tient le 3. Le train tourne en boucle, et le 5 et le 4 sont partis."},
+ {code:{c:"NULL",py:"None",java:"null"},f:["L>2>5>4|courant:2|nouveau:3","L>2>3|courant:2|nouveau:3"],d:"C'est la première erreur de la pente : personne ne tient le 5 quand le 2 le lâche."},
+ {code:{c:"courant->suivant",py:"courant.suivant",java:"courant.suivant"},ok:1,f:["L>2>5>4|courant:2|nouveau:3>5","L>2>3>5>4|courant:2|nouveau:3","L>2>3>5>4"],d:"Le 3 copie le crochet du 2, donc il tient le 5. Le 2 peut ensuite tenir le 3."}]},
+{id:6,nom:"Repère absent",depart:"L>2>3>5>4|courant:2",
+ pre:{b:"Insérer après le 9",f:["L>2>3>5>4|courant:2","L>2>3>5>4|courant:3","L>2>3>5>4|courant:5","L>2>3>5>4|courant:4","L>2>3>5>4|courant:0!"],d:PLANTE},
+ q:"Aucun wagon n'a 9 caisses. Lance le code actuel, puis choisis comment le protéger.",
+ o:[{code:{c:"while (courant->caisses != repere\n       && courant != NULL)",py:"while courant.caisses != repere \\\n      and courant is not None:",java:"while (courant.caisses != repere\n       && courant != null)"},f:["L>2>3>5>4|courant:4","L>2>3>5>4|courant:0!"],d:"Le test arrive trop tard : on lit les caisses avant de savoir s'il y a un wagon. Même plantage."},
+ {code:{c:"while (courant != NULL\n       && courant->caisses != repere)",py:"while courant is not None \\\n      and courant.caisses != repere:",java:"while (courant != null\n       && courant.caisses != repere)"},ok:1,f:["L>2>3>5>4|courant:4","L>2>3>5>4|courant:0"],d:"On s'arrête au bout sans rien lire d'interdit. Il reste à répondre « pas trouvé »."},
+ {t:"Accrocher le nouveau au bout, sans rien dire",f:["L>2>3>5>4|nouveau:1","L>2>3>5>4>1"],d:"Pas de plantage, mais le 1 est au mauvais endroit et personne ne sait que le 9 n'existait pas."}]},
+{id:7,nom:"Retirer",depart:"L>2>3>5>4",
+ q:"On veut retirer le 5. Quel crochet faut-il changer ?",
+ o:[{t:"Celui du 5",f:["L>2>3>5"],d:"On vient de perdre le 4, et le 5 est toujours là : le 3 le tient encore."},
+ {t:"Celui du 3, juste avant",ok:1,f:["L>2>3>5>4|precedent:3|courant:5","L>2>3>4|precedent:3|courant:5>4","L>2>3>4"],d:"Le 3 saute par-dessus le 5. Il faut donc retenir le wagon précédent pendant qu'on avance."},
+ {t:"Celui du 4, juste après",f:["L>2>3>5>4>5"],d:"Le 4 s'accroche au 5 et le train boucle. Le 3 tient toujours le 5."}]},
+{id:8,nom:"Retirer le premier",depart:"L>2>3>4|courant:2|precedent:0",
+ pre:{b:"Retirer le 2",f:["L>2>3>4|courant:2|precedent:0!"],d:planteAttr("suivant")},
+ q:"Le 2 est le premier wagon : il n'a pas de précédent. Lance le code, puis choisis la ligne à écrire dans ce cas.",
+ o:[{code:{c:"courant = NULL;",py:"courant = None",java:"courant = null;"},f:["L>2>3>4|courant:0|precedent:0"],d:"On a seulement déplacé notre étiquette. La loco tient toujours le 2."},
+ {code:{c:"train->tete = NULL;",py:"self.tete = None",java:"tete = null;"},f:["L|courant:2>3>4","L"],d:"Le 2 est parti, avec tous les autres derrière lui."},
+ {code:{c:"train->tete = courant->suivant;",py:"self.tete = courant.suivant",java:"tete = courant.suivant;"},ok:1,f:["L>3>4|courant:2>3","L>3>4"],d:"Devant le premier wagon, il y a la loco. C'est son crochet à elle qui saute."}]},
+{id:9,nom:"La mémoire",depart:{c:"L>3>4|courant:3",py:"L>3>4|courant:2>3",java:"L>3>4|courant:2>3"},
+ q:{c:"En C, chaque wagon créé doit être détruit avec `free`. Comment vider tout le train ?",py:"Le 2 vient d'être retiré. Que faut-il écrire pour libérer sa place en mémoire ?",java:"Le 2 vient d'être retiré. Que faut-il écrire pour libérer sa place en mémoire ?"},
+ oL:{c:[{code:"free(courant);\ncourant = courant->suivant;",f:["L>3>4|courant:3","L>?|courant:?!"],d:"On lit le crochet d'un wagon déjà détruit. Le résultat est imprévisible, et le 4 est perdu."},
+  {code:"free(train->tete);",f:["L>?"],d:"Seul le 3 est détruit. Le 4 occupe toujours la mémoire, mais plus personne ne sait où : c'est une fuite."},
+  {code:"Wagon *suivant = courant->suivant;\nfree(courant);\ncourant = suivant;",ok:1,f:["L>3>4|courant:3|suivant:4","L>?|courant:4|suivant:4","L>?|courant:0","L"],d:"On note la suite, puis on détruit. Encore la règle de la pente. Le même `free` manquait aussi dans `retirer`."}],
+ py:[{code:"del courant",f:["L>3>4"],d:"Inutile : `del` efface seulement le nom `courant`, qui disparaît de toute façon à la fin de la méthode."},
+  {t:"Rien du tout",ok:1,f:["L>3>4"],d:"Quand plus rien ne mène à un objet, Python récupère sa place tout seul. Aucune ligne à ajouter."},
+  {code:"courant.suivant = None",f:["L>3>4|courant:2","L>3>4"],d:"Ça marche, mais ça ne sert à rien : le 2 disparaît parce que plus rien ne mène à lui."}],
+ java:[{code:"courant = null;",f:["L>3>4"],d:"Inutile : on efface seulement la variable `courant`, qui disparaît de toute façon à la fin de la méthode."},
+  {t:"Rien du tout",ok:1,f:["L>3>4"],d:"Quand plus rien ne mène à un objet, le ramasse-miettes de Java peut récupérer sa place. Aucune ligne à ajouter."},
+  {code:"courant.suivant = null;",f:["L>3>4|courant:2","L>3>4"],d:"Ça marche, mais ça ne sert à rien : le 2 est récupéré parce que plus rien ne mène à lui."}]}},
+{id:10,only:"c",nom:"Plus de place",depart:"L>3>4|nouveau:0",
+ q:"Il n'y a plus de mémoire : `malloc` renvoie `NULL`. Que doit faire `creer_wagon` ?",
+ o:[{t:"Continuer comme si de rien n'était",f:["L>3>4|nouveau:0!"],d:"Dès `nouveau->caisses = caisses`, on écrit dans un wagon qui n'existe pas. Plantage."},
+ {t:"Afficher l'erreur et arrêter le programme",ok:1,f:["L>3>4|nouveau:0"],d:"L'échec est visible, au bon endroit, et rien d'autre ne s'exécute avec un wagon absent."},
+ {t:"Renvoyer `NULL` sans rien dire",f:["L>3>4|nouveau:0!"],d:"`ajouter_en_tete` et `inserer_apres` ne le vérifient pas : le plantage arrive un peu plus loin, et il est plus dur à trouver."}]}
+];
+
+/* ---------- outils ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const NS="http://www.w3.org/2000/svg";
+const sv=(tag,at={},par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.append(e);return e};
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem("wagons-"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("wagons-"+k,JSON.stringify(v))}catch(e){}}};
+const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let lang=mem.get("lang","c");if(!LANG[lang])lang="c";
+const t=x=>x&&typeof x==="object"&&!Array.isArray(x)&&("c" in x)?x[lang]:x;
+const KW=/("(?:[^"\\]|\\.)*")|(#include)|(<\w+\.h>)|\b(typedef|struct|int|void|bool|boolean|return|while|if|else|const|class|def|self|this|new|not|and|is|public|static|import|sizeof)\b|\b(NULL|None|null|true|false|True|False|\d+)\b/g;
+function hl(s){let o="",i=0;for(const m of s.matchAll(KW)){o+=esc(s.slice(i,m.index));const c=m[1]||m[3]?"s":m[2]?"p":m[4]?"k":"n";o+=`<i class="${c}" style="font-style:normal">${esc(m[0])}</i>`;i=m.index+m[0].length}return o+esc(s.slice(i))}
+const prog=(l,n)=>LINES[l].filter(x=>x[0]<=n&&(!x[3]||n<=x[3]));
+const source=(l,n)=>prog(l,n).map(x=>x[1]).join("\n").replace(/\n{4,}/g,"\n\n\n").trim()+"\n";
+function ligne(code,exp,neuf,tag="div"){const d=el(tag,"ln"+(neuf?" new":""));d.innerHTML=`<pre>${hl(code)||" "}</pre><span class="x">${md(exp||"")}</span>`;return d}
+function copier(b,txt){const fini=ok=>{const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=ok?"Copié ✓":"Copie refusée, sélectionne le code";setTimeout(()=>b.textContent=o,1800)};
+ const vieux=()=>{const a=el("textarea");a.value=txt;a.style.position="fixed";a.style.opacity=0;document.body.append(a);a.select();let r=false;try{r=document.execCommand("copy")}catch(e){}a.remove();b.focus();fini(r)};
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>fini(true),vieux);else vieux()}
+const btn=(txt,fn,cls="")=>{const b=el("button","btn "+cls);b.type="button";b.textContent=txt;b.onclick=fn;return b};
+function dire(e,txt,k=""){e.className=e.dataset.base+(k?" "+k:"");e.innerHTML=md(txt)}
+const parole=(base="say",txt="")=>{const p=el("p",base);p.dataset.base=base;p.setAttribute("aria-live","polite");p.innerHTML=md(txt);return p};
+const valeur=id=>id==="Z"?0:+id;
+const nomW=id=>id==="L"?"la loco":"le "+valeur(id);
+
+/* ---------- état du train ---------- */
+function parse(s){const st={next:{},labels:[],bang:false};if(s.endsWith("!")){st.bang=true;s=s.slice(0,-1)}
+ for(const seg of s.split("|")){let [a,b]=seg.split(":"),ch=(b===undefined?a:b).split(">");if(b!==undefined)st.labels.push([a,ch[0]]);
+  ch.forEach((id,i)=>{if(id==="?"||id==="0")return;const n=ch[i+1];if(n)st.next[id]=n;else if(!(id in st.next))st.next[id]="0"})}
+ return st}
+function suite(st,d="L"){const r=[];let c=st.next[d];while(c&&st.next[c]!==undefined&&!r.includes(c)){r.push(c);c=st.next[c]}return {ids:r,boucle:r.includes(c)?c:null,bout:c}}
+const mots=st=>{const s=suite(st);return s.ids.length?s.ids.map(valeur).join(", ")+(s.boucle?", puis encore le "+valeur(s.boucle):""):"vide"};
+
+/* ---------- scène ---------- */
+const W=74,PAS=96,X0=132,Y1=112,Y2=236,COUL={2:"#eaa9ad",3:"#f0dcc4",4:"#d9966f",5:"#c9a3cf",1:"#e8c77f",6:"#a9c4a0",Z:"#b9aaa5"};
+let uid=0;
+class Scene{
+ constructor(o={}){this.o=o;this.v={};this.st={next:{L:"0"},labels:[]};this.sel=null;this.tok=0;const id="d"+(++uid);this.id=id;
+  this.el=el("div","scene");const s=this.svg=sv("svg",{viewBox:"0 0 600 345",role:"group","aria-label":"Dessin du train"},null);this.el.append(s);
+  s.innerHTML=`<defs><pattern id="${id}" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.7" fill="#fff" opacity=".5"/><circle cx="10" cy="10" r="1.7" fill="#fff" opacity=".5"/></pattern></defs>
+  <circle cx="520" cy="46" r="21" fill="#f7e6d2"/><circle cx="511" cy="41" r="19" fill="#392a38"/>
+  <g fill="#f7e6d2" opacity=".75"><circle cx="60" cy="30" r="1.6"/><circle cx="170" cy="50" r="1.3"/><circle cx="250" cy="22" r="1.7"/><circle cx="345" cy="44" r="1.3"/><circle cx="430" cy="24" r="1.6"/><circle cx="575" cy="84" r="1.4"/></g>
+  <path d="M-900 128Q-700 70 -500 118T-200 110T0 128Q90 74 190 120T400 104T600 128Q720 80 860 120T1500 110V345H-900Z" fill="#3d2b35"/><path d="M-900 160Q-600 190 -300 165T0 172Q140 128 300 166T600 160T1500 175V345H-900Z" fill="#352529"/>`;
+  const r=this.r=sv("g",{transform:"rotate(2 0 150)"},s);
+  for(const [y,op] of [[Y1+55,1],[Y2+55,.6]]){const g=sv("g",{opacity:op},r);for(let x=-702;x<1300;x+=22)sv("rect",{x,y:y+2,width:11,height:5,rx:2,fill:"#7a573f"},g);sv("path",{d:`M-700 ${y}H1300`,stroke:"#cbb3a3","stroke-width":3},g)}
+  this.gW=sv("g",{},r);this.gL=sv("g",{},r);this.gH=sv("g",{},r);this.gT=sv("g",{},r);this.tmp=sv("path",{fill:"none",stroke:"#fff3b8","stroke-width":4,"stroke-dasharray":"7 5"},r);
+  this.bang=sv("g",{transform:"translate(300 60)",visibility:"hidden"},s);this.bang.innerHTML=`<path d="M-86 0l22-12-9-18 28 5 12-19 18 15 20-17 10 20 30-6-9 20 22 12-22 11 9 19-29-5-12 18-19-14-19 14-11-18-29 5 9-18z" transform="translate(10 2)" fill="#ffb48c"/><text text-anchor="middle" y="6" font-size="17" font-weight="700" fill="#33191a">plantage</text>`;
+  this.mk("L");this.pose(parse("L"),true);
+  if(o.lien)this.brancher();
+  if(o.part)s.classList.add("part");
+ }
+ mk(id){const v=this.v[id]={x:X0-114,y:Y1,o:1};const g=v.g=sv("g",{},this.gW);
+  if(id==="L"){g.innerHTML=`<g class="smoke" fill="#e9d8d0"><circle cx="22" cy="-26" r="7"/><circle cx="22" cy="-26" r="7"/><circle cx="22" cy="-26" r="7"/></g><path d="M16 -20h13l-2 22H18z" fill="#8a5a3c"/><rect x="8" y="2" width="60" height="37" rx="13" fill="#a9764f"/><path d="M54 -20h34a5 5 0 0 1 5 5v54H54z" fill="#8a5a3c"/><rect x="62" y="-11" width="22" height="19" rx="4" fill="#ffe7ad"/><rect x="50" y="-26" width="46" height="8" rx="4" fill="#eaa9ad"/><circle cx="9" cy="18" r="6" fill="#ffe7ad"/><path d="M9 39h84v6H3z" fill="#eaa9ad"/>`;for(const x of [24,50,77]){sv("circle",{cx:x,cy:45,r:9.5,fill:"#2a1b1c",stroke:"#f0dcc4","stroke-width":3},g)}}
+  else{g.classList.add("w");g.dataset.w=id;const n=valeur(id),cr=sv("g",{class:"crates"},g);
+   if(this.o.part){cr.setAttribute("role","button");cr.setAttribute("tabindex","0");cr.setAttribute("aria-label",`Les caisses du wagon ${n}`);cr.dataset.p="valeur"}
+   for(let i=0;i<n;i++){const bas=Math.min(n,3),l=i<3?0:1,k=i%3,c=l?n-3:bas;const x=W/2-c*9.5+k*19,y=-14-l*15;sv("rect",{x,y,width:17,height:14,rx:2,fill:"#b9835a",stroke:"#5e3c28","stroke-width":1.5},cr);sv("path",{d:`M${x+3} ${y+7}h11`,stroke:"#5e3c28","stroke-width":1.5},cr)}
+   if(!n)cr.innerHTML="";
+   const b=sv("g",{},g);b.innerHTML=`<rect class="body" x="0" y="0" width="${W}" height="41" rx="11" fill="${COUL[id]||"#eaa9ad"}" stroke="#2a1b1c" stroke-width="2"/><rect x="0" y="0" width="${W}" height="41" rx="11" fill="url(#${this.id})" pointer-events="none"/><circle cx="${W/2}" cy="20" r="14.5" fill="#fff8f0" pointer-events="none"/><text x="${W/2}" y="26.5" text-anchor="middle" font-size="19" font-weight="700" fill="#2a1b1c" pointer-events="none">${n}</text>`;
+   for(const x of [17,W-17])sv("circle",{cx:x,cy:45,r:8.5,fill:"#2a1b1c",stroke:"#f0dcc4","stroke-width":2.5},g);
+   sv("circle",{cx:-3,cy:29,r:4.5,fill:"none",stroke:"#f0dcc4","stroke-width":2.5},g);
+   if(this.o.part){b.setAttribute("role","button");b.setAttribute("tabindex","0");b.setAttribute("aria-label",`Le wagon ${n} entier`);b.dataset.p="maillon"}}
+  v.link=sv("path",{fill:"none",stroke:"#fff1df","stroke-width":4,"stroke-linecap":"round"},this.gL);v.tip=sv("path",{fill:"#fff1df"},this.gL);v.nul=sv("text",{"text-anchor":"middle","font-size":14,"font-family":"monospace","font-weight":700,fill:"#fff1df"},this.gL);
+  const h=v.h=sv("g",{class:"hook"},this.gH);sv("circle",{r:20,fill:"transparent"},h);sv("circle",{class:"grip",r:7.5,fill:"#eaa9ad",stroke:"#fff8f0","stroke-width":2.5},h);h.dataset.h=id;
+  if(this.o.lien||this.o.part){h.setAttribute("role","button");h.setAttribute("tabindex","0")}
+  if(this.o.part){h.dataset.p=id==="L"?"tete":"suivant"}
+  if(this.o.part)for(const e of [h,...g.querySelectorAll("[data-p]")]){const f=()=>this.o.part(e.dataset.p,id);e.addEventListener("click",f);e.addEventListener("keydown",k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();f()}})}
+  return v}
+ rear(v,id){return id==="L"?[v.x+101,v.y+29]:[v.x+W+7,v.y+29]}
+ pose(st,direct){this.st=st;const main=suite(st).ids,rest=Object.keys(st.next).filter(i=>i!=="L"&&!main.includes(i));
+  const vise=new Set(rest.map(i=>st.next[i]));const ordre=[];const aller=i=>{while(i&&rest.includes(i)&&!ordre.includes(i)){ordre.push(i);i=st.next[i]}};
+  rest.sort((a,b)=>(this.o.ordre||[]).indexOf(a)-(this.o.ordre||[]).indexOf(b));rest.filter(i=>!vise.has(i)).forEach(aller);rest.forEach(aller);
+  const but={L:[X0-114,Y1,1]};main.forEach((i,k)=>but[i]=[X0+k*(main.length>4?86:PAS),Y1,1]);ordre.forEach((i,k)=>but[i]=[X0+(k+.5)*PAS,Y2,1]);
+  this.nMain=main.length;
+  for(const i in but)if(!this.v[i]){const v=this.mk(i);[v.x,v.y]=but[i]}else if(this.v[i].gone){this.v[i].gone=false;[this.v[i].x,this.v[i].y]=but[i]}
+  for(const i in this.v){const v=this.v[i];if(but[i]||(v.gone&&v.o<=.01))continue;if(!v.gone)v.fx=v.x+640;v.gone=true;but[i]=[v.fx,v.y,0]}
+  this.bang.setAttribute("visibility",st.bang?"visible":"hidden");
+  this.maj();return this.glisse(but,direct?0:650)}
+ glisse(but,ms){cancelAnimationFrame(this.raf);const dep={};for(const i in but)dep[i]=[this.v[i].x,this.v[i].y,this.v[i].o];const t0=performance.now();if(calme)ms=0;
+  return new Promise(ok=>{const pas=n=>{const k=ms?Math.min(1,(n-t0)/ms):1,e=k<.5?2*k*k:1-2*(1-k)**2;for(const i in but){const v=this.v[i];v.x=dep[i][0]+(but[i][0]-dep[i][0])*e;v.y=dep[i][1]+(but[i][1]-dep[i][1])*e;v.o=v.gone?Math.min(dep[i][2],1-Math.max(0,e*1.6-.6)):1}
+   this.trace();if(k<1)this.raf=requestAnimationFrame(pas);else ok()};if(ms)this.raf=requestAnimationFrame(pas);else pas(t0)})}
+ trace(){for(const i in this.v){const v=this.v[i],cache=v.gone&&v.o<=.01;for(const e of [v.g,v.h,v.link,v.tip,v.nul]){e.setAttribute("visibility",cache?"hidden":"visible");e.setAttribute("opacity",v.o)}
+   v.g.setAttribute("transform",`translate(${v.x} ${v.y})`);const [hx,hy]=this.rear(v,i);v.h.setAttribute("transform",`translate(${hx} ${hy})`);
+   const n=v.gone?"0":this.st.next[i];let d="",tip="",nul="";
+   if(n==="?"){d=`M${hx} ${hy}q14 24 30 16`;nul="?";v.nul.setAttribute("x",hx+42);v.nul.setAttribute("y",hy+24);v.nul.setAttribute("font-size",26)}
+   else if(n&&n!=="0"&&this.v[n]){const c=this.v[n],fx=c.x-5,fy=c.y+29;
+     if(fx>hx-2&&Math.abs(fy-hy)<8)d=`M${hx} ${hy}L${fx} ${fy}`;
+     else if(fx>hx-60)d=`M${hx} ${hy}C${hx+26} ${hy} ${fx-26} ${fy} ${fx} ${fy}`;
+     else if(Math.abs(fy-hy)<40){const h=Math.min(hy,fy)-96;d=`M${hx} ${hy}C${hx+48} ${h} ${fx-48} ${h} ${fx} ${fy}`}
+     else d=`M${hx} ${hy}C${hx+46} ${hy+(fy-hy)*.5} ${fx-46} ${hy+(fy-hy)*.5} ${fx} ${fy}`;
+     tip=`M${fx+5} ${fy}l-10 -6v12z`}
+   else{d=`M${hx} ${hy}q2 12 8 14`;if(this.o.nul){nul=LANG[lang].nul;v.nul.setAttribute("x",Math.min(hx+12,570));v.nul.setAttribute("y",hy-14);v.nul.setAttribute("font-size",14)}}
+   v.link.setAttribute("d",d);v.tip.setAttribute("d",tip);v.nul.textContent=v.gone?"":nul}
+  this.gT.textContent="";const pile={};const tags=(this.o.nul?[["tete","L"]]:[]).concat(this.st.labels);
+  for(let [nom,id] of tags){let x,y,suf="";if(id==="0"||id==="?"){x=Math.min(X0+this.nMain*PAS+38,548);y=Y1+60;suf=id==="0"?LANG[lang].nul:"?";id="fin"}else if(id==="L"){x=this.v.L.x+60;y=this.v.L.y+60}else{const v=this.v[id];if(!v)continue;x=v.x+W/2;y=v.y+60}
+   const k=pile[id]=(pile[id]||0)+1;const w=nom.length*9+14;const g=sv("g",{transform:`translate(${x} ${y+(k-1)*21})`},this.gT);sv("rect",{x:-w/2,y:0,width:w,height:19,rx:7,fill:"#fff8f0"},g);const tx=sv("text",{"text-anchor":"middle",y:14.5,"font-size":14.5,"font-family":"ui-monospace,Consolas,Menlo,monospace","font-weight":700,fill:"#2a1b1c"},g);tx.textContent=nom;
+   if(suf){const u=sv("text",{"text-anchor":"middle",y:33,"font-size":15,"font-family":"monospace","font-weight":700,fill:"#fff1df"},g);u.textContent=suf;g.parentNode.querySelectorAll(".fin").forEach(q=>q.remove());u.setAttribute("class","fin")}}}
+ maj(){for(const i in this.v){const v=this.v[i],n=this.st.next[i];if(this.o.lien){v.h.setAttribute("aria-label",`Crochet ${i==="L"?"de la loco":"du wagon "+valeur(i)}, ${n&&n!=="0"?"accroché au "+valeur(n):"libre"}`);v.h.setAttribute("tabindex",v.gone?-1:0);if(i!=="L"){if(this.sel){v.g.setAttribute("role","button");v.g.setAttribute("tabindex",v.gone||i===this.sel?-1:0);v.g.setAttribute("aria-label","Accrocher au wagon "+valeur(i))}else{v.g.removeAttribute("role");v.g.removeAttribute("tabindex")}}}
+   v.h.classList.toggle("sel",this.sel===i)}
+  this.svg.classList.toggle("target",!!this.sel);this.svg.setAttribute("aria-label","Dessin du train : "+mots(this.st));this.o.choix&&this.o.choix(this.sel)}
+ async play(fr,ms=1100){const k=++this.tok;for(let i=0;i<fr.length;i++){if(i)await new Promise(r=>setTimeout(r,ms));if(k!==this.tok)return false;this.pose(parse(fr[i]))}return true}
+ stop(){this.tok++}
+ choisir(i){this.sel=this.sel===i?null:i;this.maj()}
+ lier(a,b){if(!a||a===b)return;this.sel=null;this.tok++;this.o.lien(a,b);this.maj()}
+ brancher(){const s=this.svg;let d=null;
+  const loc=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(this.r.getScreenCTM().inverse());return [p.x,p.y]};
+  s.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-h]");if(!h)return;e.preventDefault();h.focus({preventScroll:true});if(h.hasPointerCapture&&h.hasPointerCapture(e.pointerId))h.releasePointerCapture(e.pointerId);const deja=this.sel===h.dataset.h;d={i:h.dataset.h,x:e.clientX,y:e.clientY,bouge:false,deja};this.sel=d.i;this.maj()});
+  addEventListener("pointermove",e=>{if(!d)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>9)d.bouge=true;if(d.bouge){const [x,y]=loc(e),[a,b]=this.rear(this.v[d.i],d.i);this.tmp.setAttribute("d",`M${a} ${b}L${x} ${y}`)}});
+  const fin=e=>{if(!d)return;const c=d;d=null;this.tmp.setAttribute("d","");if(e.type==="pointercancel"||!c.bouge){if(c.deja){this.sel=null;this.maj()}return}
+   const w=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest&&x.closest("[data-w]")).find(x=>x&&s.contains(x));
+   if(w&&w.dataset.w!==c.i)this.lier(c.i,w.dataset.w);else{this.sel=null;this.maj()}};
+  addEventListener("pointerup",fin);addEventListener("pointercancel",fin);
+  s.addEventListener("click",e=>{const w=e.target.closest("[data-w]");if(w&&this.sel)this.lier(this.sel,w.dataset.w)});
+  s.addEventListener("keydown",e=>{if(e.key==="Escape"&&this.sel){this.sel=null;this.maj()}if(e.key!=="Enter"&&e.key!==" ")return;const h=e.target.closest("[data-h]"),w=e.target.closest("[data-w]");if(h){e.preventDefault();this.choisir(h.dataset.h)}else if(w&&this.sel){e.preventDefault();const a=this.sel;this.lier(a,w.dataset.w);this.v[a].h.focus()}})}
+}
+/* Mission sur la pente : tout ce qui n'est plus tenu s'en va */
+function mission(depart,rendu,tenu=["nouveau"]){let st;const sc=new Scene({ordre:["3","2","5","4"],lien(a,b){if(st.next[a]===undefined||st.next[b]===undefined)return;const avant=suite(st).ids;st.next[a]=b;
+   const garde=new Set(["L"]);const suivre=i=>{while(i&&st.next[i]!==undefined&&!garde.has(i)){garde.add(i);i=st.next[i]}};suivre(st.next.L);st.labels.filter(l=>tenu.includes(l[0])).forEach(l=>suivre(l[1]));
+   const perdus=Object.keys(st.next).filter(i=>!garde.has(i)).sort((x,y)=>avant.indexOf(x)-avant.indexOf(y));perdus.forEach(i=>delete st.next[i]);st.labels=st.labels.filter(l=>garde.has(l[1])&&!suite(st).ids.includes(l[1]));sc.pose(st);rendu({st,a,b,perdus,suite:suite(st)})}});
+ const go=()=>{sc.stop();st=parse(depart);sc.sel=null;sc.pose(st)};go();return {sc,go}}
+
+/* ---------- navigation ---------- */
+const ETAPES=[["Essayer",essayer],["Se tromper",tromper],["Trouver",trouver],["Construire",construire],["S'en servir",servir]];
+let etape=0;const vus=new Set(mem.get("vus",[]));
+function nav(){const o=$("#stations");o.textContent="";ETAPES.forEach(([n],i)=>{const li=el("li",vus.has(i)?"vu":"");const b=el("button","",`<i>${i+1}</i>${n}`);b.type="button";if(i===etape)b.setAttribute("aria-current","step");b.onclick=()=>aller(i);li.append(b);o.append(li)})}
+function aller(i,haut=true){etape=i;vus.add(i);mem.set("vus",[...vus]);nav();const m=$("#main");m.textContent="";const s=el("section","step");m.append(s);ETAPES[i][1](s);if(i<4&&i!==3){const p=el("p","next");p.append(btn(ETAPES[i+1][0]+" →",()=>aller(i+1)));s.append(p)}
+ history.replaceState(null,"","#"+(i+1));if(haut){scrollTo(0,0);const h=$("h1,h2",s);h.tabIndex=-1;h.style.outline="none";h.focus({preventScroll:true})}}
+for(const k in LANG){const l=el("label","",`<input type="radio" name="lang" value="${k}"${k===lang?" checked":""}><span>${LANG[k].nom}</span>`);$("#langs").append(l);$("input",l).onchange=()=>{lang=k;mem.set("lang",k);const y=scrollY;aller(etape,false);scrollTo(0,y)}}
+const mesure=()=>document.documentElement.style.setProperty("--hh",$("#top").offsetHeight+"px");addEventListener("resize",mesure);
+
+/* ---------- 1. essayer ---------- */
+function essayer(s){
+ s.append(el("h1","","Les listes chaînées, wagon par wagon"));
+ let st,dec;const p=parole("say","Fais glisser un crochet rose jusqu'à un wagon pour l'accrocher. Compose ton train, puis lance le départ.");
+ const sc=new Scene({ordre:["2","5","4"],lien(a,b){st.next[a]=b;sc.pose(st);const x=suite(st);dire(p,`${a==="L"?"La loco":"Le "+a} tient le ${b}. `+(x.ids.length?`En suivant les crochets depuis la loco : ${mots(st)}.`:"La loco, elle, ne tient encore personne."))},choix(i){if(dec)dec.disabled=!i}});
+ const depart=btn("Départ !",async()=>{const x=suite(st),reste=["2","5","4"].filter(i=>!x.ids.includes(i));sc.sel=null;sc.maj();depart.disabled=true;
+  if(!x.boucle){const but={};for(const i of ["L",...x.ids])but[i]=[sc.v[i].x-720,sc.v[i].y,1];await sc.glisse(but,1500)}
+  dire(p,x.boucle?`Le dernier wagon tient le ${x.boucle}, déjà dans le train. En suivant les crochets, tu tournerais en rond sans jamais trouver la fin.`:!x.ids.length?"La loco est partie seule : son crochet ne tenait rien.":reste.length?`Partis : ${x.ids.join(", ")}. Resté à quai : ${reste.join(", ")}, car aucun crochet du train n'y mène.`:"Les trois wagons sont partis, alors que la loco n'en tenait qu'un. Les autres se tiennent entre eux.",x.ids.length===3&&!x.boucle?"ok":"");
+  setTimeout(()=>{sc.pose(st);depart.disabled=false},x.boucle?0:1100)},"go");
+ dec=btn("Décrocher",()=>{if(!sc.sel)return;const a=sc.sel;st.next[a]="0";sc.sel=null;sc.pose(st);dire(p,`${a==="L"?"La loco":"Le "+a} ne tient plus rien.`)});dec.disabled=true;
+ const raz=btn("Tout remettre à quai",()=>{st=parse("L");for(const i of ["2","5","4"])st.next[i]="0";sc.sel=null;sc.pose(st);dire(p,"Les wagons sont à quai. Accroche-les dans l'ordre que tu veux.")});
+ st=parse("L");for(const i of ["2","5","4"])st.next[i]="0";sc.pose(st,true);
+ const r=el("div","row");r.append(depart,dec,raz);s.append(p,sc.el,r);
+ const d=el("details","","<summary>Au clavier ou sans glisser</summary><p>Clique sur un crochet, puis sur un wagon. Au clavier : Tab pour se déplacer, Entrée pour choisir, Échap pour annuler. Le numéro d'un wagon est son nombre de caisses.</p>");s.append(d)}
+
+/* ---------- 2. se tromper ---------- */
+function tromper(s){
+ s.append(el("h2","","Glisse le 3 entre le 2 et le 5"));
+ const p=parole("say","La voie est en pente. Un wagon que plus personne ne tient s'en va. Le 3, lui, est calé par un frein.");
+ const zone=el("div");let reussi=false;
+ const question=()=>{if(zone.firstChild)return;const c=el("div","card");c.append(el("h3","","Qu'est-ce qui a manqué ?"));const f=parole("fb");
+  const m=[["Aller plus vite",0,"Même très vite, dès que le 2 lâche le 5, plus rien ne mène au 5. La vitesse n'y change rien.",["L>2>5>4|nouveau:3","L>2>3|nouveau:3"]],
+  ["Tenir le 5 avant de le lâcher",1,"Voilà. Regarde : le 3 attrape le 5 en premier, puis le 2 peut changer de wagon.",["L>2>5>4|nouveau:3","L>2>5>4|nouveau:3>5","L>2>3>5>4"]],
+  ["Décrocher le 2 de la loco d'abord",0,"C'est pire : tout le train part, il ne reste que le 3 et son frein.",["L>2>5>4|nouveau:3","L|nouveau:3"]]];
+  c.append(choix(m.map(([t,ok,d,fr])=>({t,ok,d,f:fr})),mi.sc,f,()=>{},"h"),f);zone.append(c)};
+ const mi=mission("L>2>5>4|nouveau:3",({st,a,b,perdus,suite:x})=>{const ch=x.ids.join();
+  if(perdus.length){dire(p,`${a==="L"?"La loco":"Le "+a} a lâché son wagon pour prendre le ${b}. Perdus : ${perdus.join(", ")}.`,"ko");question()}
+  else if(ch==="2,3,5,4"&&!x.boucle){reussi=true;dire(p,"Réussi, personne n'a roulé. Maintenant, regarde ce que donne l'ordre inverse.","ok");inv.hidden=false}
+  else if(x.boucle)dire(p,"Le train tourne en rond. Recommence pour retrouver la mission.","ko");
+  else dire(p,`${a==="L"?"La loco":"Le "+a} tient maintenant le ${b}. Personne n'a roulé.`)});
+ const inv=btn("Voir l'ordre inverse",()=>{mi.go();mi.sc.play(["L>2>5>4|nouveau:3","L>2>3|nouveau:3"]);dire(p,"Le 2 prend d'abord le 3, donc il lâche le 5. Le 5 et le 4 sont perdus.","ko");question()},"go");inv.hidden=true;
+ const r=el("div","row");r.append(btn("Recommencer",()=>{mi.go();dire(p,"Fais glisser les crochets pour obtenir 2, 3, 5, 4.")}),inv);s.append(p,mi.sc.el,r,zone)}
+function choix(opts,sc,fb,bon,cls=""){const g=el("div","opts "+cls);for(const o of opts){const b=el("button","opt",o.code?`<pre>${hl(t(o.code))}</pre>`:md(t(o.t)));b.type="button";b.onclick=()=>{const demi=o.half&&o.half[lang];b.classList.add(o.ok||demi?"ok":"ko");dire(fb,t(o.d),o.ok||demi?"ok":"ko");if(sc&&o.f)sc.play(demi&&o.fj?o.fj:t(o.f));if(o.ok)bon(b)};g.append(b)}return g}
+
+/* ---------- 3. trouver ---------- */
+function trouver(s){
+ s.append(el("h2","","Accroche d'abord, lâche ensuite"));
+ const p=parole("say","Même mission, avec cette règle : le nouveau tient la suite avant que l'ancien la lâche.");let phase=0;
+ const boite=el("div");let mi;
+ const pose=()=>{boite.textContent="";mi=mission(phase?"L>2>3>5>4":"L>2>5>4|nouveau:3",({a,b,perdus,suite:x})=>{const ch=x.ids.join();
+   if(!phase){if(ch==="2,3,5,4"){dire(p,"Deux crochets ont changé, dans le bon ordre. Le reste du train n'a pas bougé.","ok");suiteB.hidden=false}
+    else if(perdus.length)dire(p,`Perdus : ${perdus.join(", ")}. Le ${b} devait déjà tenir la suite. Recommence.`,"ko");
+    else dire(p,x.boucle?"Le train tourne en rond. Recommence.":`${a==="L"?"La loco":"Le "+a} tient le ${b}, et personne n'a roulé. Continue.`,x.boucle?"ko":"")}
+   else{if(ch==="2,3,4")dire(p,"Un seul geste a suffi : le 3 saute par-dessus le 5, et le 5 s'en va.","ok");else dire(p,`Le train est maintenant : ${ch.replace(/,/g,", ")}${x.boucle?", en boucle":""}. Il fallait garder 2, 3, 4. Recommence.`,"ko")}});boite.append(mi.sc.el)};
+ const suiteB=btn("Et pour retirer le 5 ?",()=>{phase=1;suiteB.hidden=true;pose();dire(p,"Retire le 5 du train en changeant un seul crochet. Lui seul doit partir.")},"go");suiteB.hidden=true;
+ pose();const r=el("div","row");r.append(btn("Recommencer",()=>{pose();dire(p,phase?"Retire le 5 en changeant un seul crochet.":"Le nouveau tient la suite, puis l'ancien change de wagon.")}),suiteB);s.append(p,boite,r);
+ /* vocabulaire */
+ const c=el("div","card");c.append(el("h3","","Mets les mots sur le dessin"));
+ const Q=[["tete","la tête","Clique sur **la tête** : le crochet par lequel on entre dans le train.","La tête mène au premier wagon. C'est la seule entrée."],
+ ["maillon","un maillon","Clique sur **un maillon** : ce que tu as glissé entre le 2 et le 5.","Un wagon entier est un maillon. On dit aussi un nœud."],
+ ["valeur","une valeur","Clique sur **une valeur** : ce que le maillon transporte.","Les caisses sont la valeur du maillon."],
+ ["suivant","un lien suivant","Clique sur **un lien suivant** : ce que tu as changé pour insérer le 3.","Ce crochet donne accès au maillon d'après."],
+ ["fin","la fin","Clique sur **la fin** : le crochet qui ne tient personne.",{c:"En C, ce crochet vide s'écrit `NULL`.",py:"En Python, ce crochet vide s'écrit `None`.",java:"En Java, ce crochet vide s'écrit `null`."}]];
+ let q=0;const cons=parole("say");const liste=el("ul","mots");const defi=el("div");
+ const poser=()=>{cons.className="say";cons.innerHTML=Q[q][2].replace(/\*\*(.+?)\*\*/,"<strong>$1</strong>")};
+ const NOM={tete:"le crochet de la loco, donc la tête",maillon:"un wagon entier, donc un maillon",valeur:"des caisses, donc une valeur",suivant:"un crochet entre deux wagons, donc un lien suivant",fin:"le dernier crochet, donc la fin"};
+ const sv2=new Scene({part(k,id){if(q>=Q.length)return;if(k==="suivant"&&id==="4")k="fin";if(k!==Q[q][0]){cons.className="say ko";cons.innerHTML=`Ça, c'est ${NOM[k]}. ${Q[q][2].replace(/\*\*(.+?)\*\*/,"<strong>$1</strong>")}`;return}
+   liste.append(el("li","ok",`<strong>${Q[q][1]}</strong> : ${md(t(Q[q][3]))}`));q++;if(q<Q.length)poser();else{dire(cons,"Une **liste chaînée** est une suite de maillons. Chacun contient une valeur et l'accès au maillon suivant.","ok");cons.innerHTML=cons.innerHTML.replace(/\*\*(.+?)\*\*/,"<strong>$1</strong>");std.open=true}}});sv2.pose(parse("L>2>5>4"),true);
+ const std=el("details","",`<summary>Et en ${LANG[lang].nom} ?</summary><p>${md(LANG[lang].std)}</p>`);
+ poser();c.append(cons,sv2.el,liste,std);s.append(c);
+ /* mémoire */
+ const m=el("div","card");m.append(el("h3","","Là où le train nous trompe"));const lien=LANG[lang].lien;
+ const mp=parole("say",`Dans la mémoire, les wagons sont éparpillés. La tête contient l'adresse 120. Clique sur les cases dans l'ordre du train.`);
+ const CE={104:["4",null],112:null,120:["2",144],128:null,136:null,144:["5",104],152:null,160:null};const ORD=[120,144,104];let k=0;const g=el("div","mem");
+ for(const a in CE){const x=CE[a],b=el("button","cell",`<b>adresse ${a}</b>${x?`caisses : ${x[0]}<br>suivant : ${x[1]||LANG[lang].nul}`:"autre chose"}`);b.type="button";b.onclick=()=>{if(k>=3)return;if(+a===ORD[k]){b.classList.add("vis");k++;dire(mp,k===3?`Tu as lu 2, 5, 4. Rien ne « roule » : seule l'${lien==="adresse"?"adresse":"adresse"} notée dans chaque wagon donne l'ordre.`:`Bien lu : le ${x[0]}. Son suivant te dit où aller maintenant.`,"ok")}else dire(mp,`Tu es allé en ${a}, mais ${k?"le dernier wagon lu":"la tête"} t'envoie à l'adresse ${ORD[k]}.`,"ko")};g.append(b)}
+ m.append(mp,g,el("details","",`<summary>Ces adresses sont-elles réelles ?</summary><p>${lang==="c"?"Elles sont inventées et arrondies. En C, <code>suivant</code> contient vraiment une adresse, comme <code>0x55d0c2a0</code>, et elle change à chaque exécution.":`Elles sont inventées pour le dessin. En ${LANG[lang].nom}, on manipule des références : elles mènent au bon objet sans que tu voies l'adresse.`}</p>`));s.append(m)}
+
+/* ---------- 4. construire ---------- */
+let atelier={fait:0,cur:0};
+function construire(s){
+ const ST=STAGES.filter(x=>!x.only||x.only===lang),N=ST.length;atelier.fait=Math.min(atelier.fait,N);atelier.cur=Math.min(atelier.cur,N);
+ s.append(el("h2","","À toi d'écrire le programme"));const g=el("div","atelier"),ga=el("div","gauche"),dr=el("div","droite");g.append(ga,dr);s.append(g);
+ const dots=el("div","dots"),q=el("div","q"),sc=new Scene({nul:true});sc.el.style.marginBottom="10px";ga.append(dots,sc.el,q);
+ const code=el("div","code"),head=el("header","",`<span>${LANG[lang].fichier}</span>`),lines=el("div","lines");lines.tabIndex=0;lines.setAttribute("role","region");lines.setAttribute("aria-label","Programme en construction");code.append(head,lines);dr.append(code);const bout=el("div");dr.append(bout);
+ function montre(n,neuf){lines.textContent="";const id=n?ST[n-1].id:0;const L=n?prog(lang,id):[];if(!L.length){lines.append(el("p","vide","Le fichier est vide. Ta première décision va écrire les premières lignes."));return}
+  let prem;for(const x of L){if(!x[1]&&!x[2]){const b=el("div");b.style.height="12px";lines.append(b);continue}const nf=neuf&&x[0]===id;const d=ligne(x[1],x[2],nf);if(nf&&!prem)prem=d;lines.append(d)}
+  if(prem&&lines.scrollHeight>lines.clientHeight+4){const c=[...lines.querySelectorAll(".new")];const cible=c.find(x=>/(ajouter|afficher|inserer|retirer|liberer)/i.test(x.textContent.split("\n")[0])&&/[{:]/.test(x.textContent))||prem;lines.scrollTop=cible.offsetTop-lines.offsetTop-40}else lines.scrollTop=0}
+ function points(){dots.textContent="";ST.forEach((x,i)=>{const b=el("button",i<atelier.fait?"fait":"",i+1);b.type="button";b.title=x.nom;b.setAttribute("aria-label",`Décision ${i+1} : ${x.nom}`);if(i===atelier.cur)b.setAttribute("aria-current","step");b.onclick=()=>ouvrir(i);dots.append(b)});const f=el("button","","Fin");f.type="button";f.title="Programme complet";if(atelier.cur===N)f.setAttribute("aria-current","step");f.onclick=()=>{atelier.fait=N;ouvrir(N)};dots.append(f)}
+ function ouvrir(i){atelier.cur=i;points();q.textContent="";bout.textContent="";sc.stop();
+  if(i===N){montre(N,false);sc.play(["L>2>5>4","L>2>3>5>4","L>2>3>4","L>3>4"],1500);fin();return}
+  const x=ST[i];montre(i,false);sc.pose(parse(t(x.depart)));
+  q.append(el("h3","",`${i+1}. ${x.nom}`),el("p","",md(t(x.q))));const fb=parole("fb");fb.hidden=true;
+  const vu=()=>fb.hidden=false;
+  if(x.pre){const b=btn("▶ "+x.pre.b,()=>{vu();sc.play(x.pre.f,800).then(ok=>{if(ok)dire(fb,t(x.pre.d),"ko")})},"go");q.append(b)}
+  const suiv=btn(i+1<N?"Décision suivante →":"Voir le programme complet →",()=>{ouvrir(i+1);if(innerWidth<=980)dots.scrollIntoView({block:"start"})},"go");suiv.hidden=true;
+  const o=choix(x.oL?x.oL[lang]:x.o,sc,fb,()=>{atelier.fait=Math.max(atelier.fait,i+1);points();montre(i+1,true);suiv.hidden=false});o.addEventListener("click",vu,true);
+  q.append(o,fb,suiv)}
+ function fin(){const L=LANG[lang];q.append(el("h3","","Ton programme est complet"),el("p","","Copie-le, lance-le, puis compare avec l'affichage ci-dessous. Le dessin rejoue la même suite."));
+  const b=btn("Copier le programme",()=>copier(b,source(lang,10)),"go");const r=el("div","row");r.append(b);q.append(r);
+  const c=el("div","",`<details open><summary>Lancer ${L.fichier}</summary><div class="out">${esc(L.cmd)}</div>${L.cmd===L.cmdWin?"":`<p>Sous Windows :</p><div class="out">${esc(L.cmdWin)}</div>`}</details><h3>Affichage obtenu</h3><div class="out">${esc(OUTPUT.join("\n"))}</div>`);q.append(c,btn("S'en servir →",()=>aller(4)))}
+ ouvrir(atelier.cur)}
+
+/* ---------- 5. défis ---------- */
+function servir(s){
+ s.append(el("h2","","Cinq défis pour t'en servir"));
+ const defi=(n,titre)=>{const c=el("div","card");c.append(el("h3","",`${n}. ${titre}`));s.append(c);return c};
+ /* prévoir */
+ {const c=defi(1,"Prévoir");c.append(el("p","","Lis le code, puis clique sur les wagons dans l'ordre où ils seront affichés."));const bl=el("div","code"),li=el("div","lines");bl.append(li);const P=PREVOIR[lang];
+  const mon=ex=>{li.textContent="";P.forEach(([a,b])=>li.append(ligne(a,ex?b:"")))};mon(false);let r=[];const sl=el("p","slots","Ta réponse : …"),fb=parole("fb");fb.hidden=true;const pk=el("div","pick");sl.setAttribute("aria-live","polite");
+  const aff=()=>sl.textContent="Ta réponse : "+(r.length?r.join(" → "):"…");
+  for(const n of [1,2,3,6]){const b=el("button","",n);b.type="button";b.setAttribute("aria-label","Wagon "+n);b.onclick=()=>{if(!r.includes(n))r.push(n);aff()};pk.append(b)}
+  const sc=new Scene();sc.pose(parse("L"),true);
+  const v=btn("Vérifier",()=>{fb.hidden=false;if(!r.length){dire(fb,"Choisis au moins un wagon.");return}const ok=r.join()==="2,6,3";mon(true);sc.play(["L","L>3","L>1>3","L>1>6>3","L>2>1>6>3","L>2>6>3"],1200);
+   dire(fb,ok?"Exact. Le dessin rejoue chaque ligne.":r.includes(1)&&r.length===4?"Le 1 a été retiré à l'avant-dernière ligne. Suis le dessin et les explications.":r[0]!==2?"Le dernier ajouté en tête passe devant tous les autres : c'est le 2. Suis le dessin.":"Le 6 a été inséré après le 1, donc avant le 3. Suis le dessin.",ok?"ok":"ko")},"go");
+  const ro=el("div","row");ro.append(v,btn("Effacer",()=>{r=[];aff()}));c.append(bl,pk,sl,ro,fb,sc.el)}
+ /* réparer */
+ {const c=defi(2,"Réparer");c.append(el("p","","Cette fonction doit afficher tout le train. Lance-la d'abord."));const R=REPARER[lang],sc=new Scene({nul:true});sc.pose(parse("L>2>5>4"),true);const fb=parole("fb");fb.hidden=true;const out=el("div","out","");out.hidden=true;const ch=el("div");let lance=false;
+  const bl=el("div","code"),li=el("div","lines");bl.append(li);
+  R.l.forEach(([a,b],i)=>{const d=ligne(a,b,false,"button");d.type="button";d.onclick=()=>{fb.hidden=false;if(!lance){dire(fb,"Lance d'abord le code, pour voir ce qui ne va pas.");return}
+    if(i!==R.bug){dire(fb,"Cette ligne fait son travail. Cherche plutôt ce qui décide de s'arrêter trop tôt.","ko");return}
+    d.classList.add("new");dire(fb,"Oui. Elle demande s'il y a un wagon après, alors qu'il faut demander s'il y a un wagon ici. Par quoi la remplacer ?","ok");if(ch.firstChild)return;
+    ch.append(choix([{code:R.alt[0],d:"La tête ne bouge pas, donc la condition reste vraie. Au bout du train, `courant` ne mène plus à rien et le code plante.",f:["L>2>5>4|courant:4","L>2>5>4|courant:0!"]},{code:R.fix,ok:1,d:"Le 4 s'affiche, et le train vide marche aussi : la boucle ne démarre pas.",f:["L>2>5>4|courant:2","L>2>5>4|courant:5","L>2>5>4|courant:4","L>2>5>4|courant:0"]},{code:R.alt[1],d:"Aucun wagon n'a 0 caisse, donc rien n'arrête la boucle. Après le 4, on lit un wagon qui n'existe pas.",f:["L>2>5>4|courant:4","L>2>5>4|courant:0!"]}],sc,fb,()=>{d.innerHTML=ligne(R.fix,"Continue tant qu'on est sur un wagon, même le dernier.").innerHTML;out.hidden=false;out.textContent="2 -> 5 -> 4 -> fin"}))};li.append(d)});
+  const ro=el("div","row");ro.append(btn("▶ Lancer sur 2, 5, 4",()=>{lance=true;sc.play(["L>2>5>4|courant:2","L>2>5>4|courant:5","L>2>5>4|courant:4"],900);out.hidden=false;out.textContent="2 -> 5 -> fin";fb.hidden=false;dire(fb,"Le 4 manque. Clique sur la ligne responsable.","ko")},"go"),btn("▶ Lancer sur un train vide",()=>{lance=true;sc.play(["L|courant:0!"]);out.hidden=true;fb.hidden=false;dire(fb,t(planteAttr("suivant")),"ko")}));
+  c.append(sc.el,ro,out,bl,fb,ch)}
+ /* mesurer */
+ {const c=defi(3,"Mesurer");const p=parole("say","Combien de crochets faut-il suivre pour atteindre le dernier wagon ? Compte-les.");const sc=new Scene({nul:true});sc.pose(parse("L>2>5>4"),true);let k=0;const suivb=btn("Suivre un crochet",()=>{if(k<3)k++;sc.pose(parse("L>2>5>4|courant:"+["0","2","5","4"][k]));if(k<3)dire(p,`${k} crochet${k>1?"s":""} suivi${k>1?"s":""}. Le dernier wagon est plus loin.`);else{dire(p,"3 crochets pour 3 wagons. Allonge maintenant le train et observe les deux barres.","ok");suivb.disabled=true;z.hidden=false}},"go");
+  const z=el("div");z.hidden=true;const lab=el("label","",`Nombre de wagons : <strong>3</strong><br>`),rg=el("input");rg.type="range";rg.min=3;rg.max=1000;rg.value=3;lab.append(rg);const me=el("div","meter");
+  const maj=()=>{const n=+rg.value;$("strong",lab).textContent=n;barres(me,[["Ajouter en tête",2,"","crochets changés"],["Atteindre le dernier",n,"t","crochets suivis"]],1000)};rg.oninput=()=>{maj();if(+rg.value>300)fin.hidden=false};maj();
+  const fin=el("div");fin.hidden=true;const fb=parole("fb");fb.hidden=true;fin.append(el("p","","Quelle phrase résume ce que tu vois ?"));const o=choix([{t:"Les deux gestes coûtent toujours pareil",d:"Regarde la seconde barre : elle grandit avec le train."},{t:"L'ajout en tête ne dépend pas de la longueur, atteindre la fin si",ok:1,d:"Un coût qui ne dépend pas de n se note O(1). Un coût proportionnel à n se note O(n)."},{t:"Les deux gestes coûtent plus cher quand le train s'allonge",d:"L'ajout en tête change toujours 2 crochets, avec 3 wagons comme avec 1000."}],null,fb,()=>{});o.addEventListener("click",()=>fb.hidden=false,true);fin.append(o,fb);
+  z.append(lab,me,fin);const ro=el("div","row");ro.append(suivb);c.append(p,sc.el,ro,z)}
+ /* choisir */
+ {const c=defi(4,"Choisir");const S=[
+  ["Une galerie de 1000 photos : on ouvre souvent directement la numéro 500.","T",500,1,"accès","Dans un tableau, on calcule la place de la photo 500 et on y va. Dans une liste, il faut suivre 500 crochets."],
+  ["Une playlist de 1000 titres : on ajoute sans cesse un morceau juste après celui qui joue, vers le début.","L",2,999,"changements","On tient déjà le morceau en cours : 2 crochets changent. Dans un tableau, il faut décaler presque tous les titres."],
+  ["Un bouton « annuler » : on ajoute et on retire toujours la dernière action.","D",2,1,"changements","Tout se passe à un seul bout, et les deux y sont rapides : la tête pour la liste, la fin pour le tableau."]];let i=0;
+  const p=el("p"),fb=parole("fb"),me=el("div","meter"),o=el("div"),nx=btn("Situation suivante →",()=>{i=(i+1)%S.length;pose()},"go");
+  function pose(){const x=S[i];p.textContent=`Situation ${i+1} sur ${S.length}. ${x[0]}`;fb.hidden=true;me.textContent="";nx.hidden=true;o.textContent="";const rep=(k,ti)=>({t:ti,ok:x[1]===k,d:x[5]});const g=choix([rep("L","Une liste chaînée"),rep("T","Un tableau"),rep("D","Les deux conviennent")],null,fb,()=>{},"h");g.addEventListener("click",e=>{if(!e.target.closest(".opt"))return;fb.hidden=false;nx.hidden=false;nx.textContent=i===S.length-1?"Revoir les situations":"Situation suivante →";barres(me,[["Liste chaînée",x[2],"",x[4]],["Tableau",x[3],"t",x[4]]],1000)});o.append(g)}
+  pose();c.append(p,o,me,fb,nx)}
+ /* écrire */
+ {const c=defi(5,"Écrire");const f={c:"void inverser(Train *train)",py:"def inverser(self):",java:"void inverser()"}[lang];
+  c.append(el("p","",md(`Écris \`${f}\`, qui retourne le train : 2, 5, 4 devient 4, 5, 2. Tu ne fabriques aucun wagon.`)));const a=el("textarea");a.spellcheck=false;a.setAttribute("aria-label","Ton code");a.value=f+(lang==="py"?"\n    ":" {\n    \n}");a.onkeydown=e=>{if(e.key==="Escape")a.dataset.sort=1;else if(e.key==="Tab"&&!e.shiftKey&&!a.dataset.sort){e.preventDefault();a.setRangeText("    ",a.selectionStart,a.selectionEnd,"end")}};a.onblur=()=>delete a.dataset.sort;
+  const sc=new Scene({nul:true,});sc.pose(parse("L>2>5>4"),true);const ind=parole("fb");ind.hidden=true;const cor=el("div");let n=0;const IN=["Chaque crochet doit se retourner vers le wagon d'avant. Mais quand le 2 lâche le 5, qui le tient encore ?","Il te faut trois variables : le wagon d'avant, celui où tu es, et celui d'après. Regarde le dessin faire un tour."];
+  const ro=el("div","row");ro.append(btn("Un indice",()=>{ind.hidden=false;dire(ind,IN[Math.min(n,1)]);if(n>=1)sc.play(["L>2>5>4|courant:2|precedent:0","L>2>5>4|courant:2|suivant:5","L>2|precedent:2|courant:5>4"],1700);n++}),btn("Voir le corrigé",()=>{if(cor.firstChild)return;
+   const N={c:"NULL",py:"None",java:"null"}[lang];cor.append(el("h3","","Le raisonnement"),el("ol","",`<li>À chaque wagon, on retourne un crochet, mais le retourner fait perdre la suite.</li><li>On note donc la suite avant : c'est la règle de la pente.</li><li>À la fin, <code>courant</code> vaut <code>${N}</code> et <code>precedent</code> est sur l'ancien dernier : la loco doit le prendre.</li>`));
+   const bl=el("div","code"),li=el("div","lines");LINES[lang].filter(x=>x[0]===20&&x[1]).forEach(x=>li.append(ligne(x[1],x[2])));bl.append(li);cor.append(bl);const b=btn("Copier le programme complet avec inverser",()=>copier(b,source(lang,20)));const r2=el("div","row");r2.append(btn("▶ Rejouer sur le dessin",jouer,"go"),b);cor.append(r2,el("p","","Les deux dernières lignes vont à la fin du programme, avant de libérer le train s'il le faut. Il affiche alors une ligne de plus :"),el("div","out","4 -&gt; 3 -&gt; fin"),el("p","","Vérifie aussi ta version sur un train vide et sur un seul wagon : le corrigé marche dans les deux cas."));jouer()}));
+  const jouer=()=>sc.play(["L>2>5>4|courant:2|precedent:0","L>2|precedent:2|courant:5>4","L>2|precedent:5>2|courant:4","L>2|precedent:4>5>2|courant:0","L>4>5>2"],1700);
+  c.append(a,ro,ind,sc.el,cor)}
+ const f=el("div","card fin");f.innerHTML=`<h3>À garder ♡</h3><ul><li>Un maillon = une valeur + un lien vers le suivant.</li><li>On entre par la tête et on s'arrête à <code>${LANG[lang].nul}</code>.</li><li>On accroche la suite avant de la lâcher.</li><li>On teste toujours : vide, premier, dernier, absent.</li><li>Ajouter en tête : O(1). Atteindre un wagon : O(n).</li></ul>`;s.append(f)}
+function barres(z,L,max){if(!z.firstChild)for(const _ of L){z.append(el("span"),el("div","cellb","<div></div><span class='v'></span>"))}
+ L.forEach(([n,v,c,u],i)=>{z.children[2*i].textContent=n;const b=z.children[2*i+1],d=b.children[0];b.children[1].textContent=`${v} ${v>1?u:u.replace(/s\b/g,"")}`;requestAnimationFrame(()=>{d.className=c;d.style.width=`calc((100% - 190px) * ${v/max})`})})}
+
+const h=parseInt(location.hash.slice(1));aller(h>=1&&h<=5?h-1:0);mesure();
+</script>
+</body>
+</html>

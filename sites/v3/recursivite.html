@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="fr" data-th="velours">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La récursivité</title>
+<style>
+:root{--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace}
+[data-th=velours]{--bg:#221815;--bgi:radial-gradient(rgba(227,166,168,.10) 5px,transparent 6px);--card:#32231f;--card2:#3f2d28;--tx:#f8ebe4;--mu:#d9bfb4;--ac:#e9afb1;--onac:#2a1714;--bd:1px solid #5f463f;--bc:#5f463f;--sh:0 8px 24px rgba(0,0,0,.28);--r:20px;--ok:#b2d9a2;--ko:#ffb199;--hl:#5b3a3a;--code:#1b1210;--kw:#f0a9ac;--num:#e6c48f;--str:#b2d9a2;--body:"Trebuchet MS","Segoe UI",ui-rounded,sans-serif;--head:Georgia,"Times New Roman",serif;--hw:600;--d0:#b05c66;--d1:#c78c62;--d2:#8f6a86;--d3:#d59c9c;--e:#fff3ea;--out:#1c1210}
+[data-th=papier]{--bg:#ffffff;--bgi:none;--card:#ffffff;--card2:#f2f4f7;--tx:#1a1f29;--mu:#4c5565;--ac:#1c4f91;--onac:#fff;--bd:1px solid #c6ccd6;--bc:#c6ccd6;--sh:none;--r:6px;--ok:#1b6b3a;--ko:#a92a1c;--hl:#dbe8fa;--code:#f7f8fa;--kw:#8a2585;--num:#0a5c73;--str:#1b6b3a;--body:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--head:var(--body);--hw:650;--d0:#33638f;--d1:#4f8a8b;--d2:#7c6a9c;--d3:#a5785a;--e:#fff;--out:#1a2636}
+[data-th=affiche]{--bg:#ffd23f;--bgi:linear-gradient(135deg,rgba(0,0,0,.05) 25%,transparent 25%,transparent 50%,rgba(0,0,0,.05) 50%,rgba(0,0,0,.05) 75%,transparent 75%);--card:#fffdf4;--card2:#ffeeb0;--tx:#111;--mu:#3a3426;--ac:#c4221b;--onac:#fff;--bd:3px solid #111;--bc:#111;--sh:6px 6px 0 #111;--r:0px;--ok:#0b5d35;--ko:#b01710;--hl:#ffdf6e;--code:#fffdf4;--kw:#b01710;--num:#0d4f9e;--str:#0b5d35;--body:Verdana,"DejaVu Sans",Geneva,sans-serif;--head:"Arial Black",Impact,"Helvetica Neue",sans-serif;--hw:900;--d0:#d8362d;--d1:#1c67b8;--d2:#1f8a56;--d3:#ef8020;--e:#fff;--out:#111}
+*{box-sizing:border-box}
+html{scroll-padding-top:120px}
+body{margin:0;background-color:var(--bg);background-image:var(--bgi);background-size:34px 34px;color:var(--tx);font:17px/1.55 var(--body);transition:background-color .3s}
+[data-th=affiche] body,[data-th=affiche]{font-size:16px}
+h1,h2,h3{font-family:var(--head);font-weight:var(--hw);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.3rem)}h2{font-size:clamp(1.5rem,3.4vw,2.1rem)}h3{font-size:1.15rem}
+p{margin:0}code{font-family:var(--mono);font-size:.92em;background:var(--card2);padding:.08em .35em;border-radius:4px;overflow-wrap:anywhere}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+#bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:var(--bd);color:var(--tx)}
+#bar>div{max-width:1180px;margin:auto;padding:8px 20px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+#nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+#nav button{background:none;border:0;padding:8px 10px;border-radius:calc(var(--r)/2);min-height:44px;color:var(--mu)}
+#nav button[aria-current]{background:var(--ac);color:var(--onac);font-weight:700}
+#nav button:hover:not([aria-current]){background:var(--card2);color:var(--tx)}
+.seg{display:flex;border:var(--bd);border-radius:calc(var(--r)/2);overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 12px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--onac);font-weight:700}
+.seg button:focus-visible{outline-offset:-4px}
+.amb{position:relative}
+.amb>button{border:var(--bd);background:var(--card);border-radius:calc(var(--r)/2);min-height:44px;padding:6px 14px}
+.amb>div{position:absolute;right:0;top:calc(100% + 8px);background:var(--card);border:var(--bd);border-radius:calc(var(--r)/2);box-shadow:var(--sh);padding:6px;width:250px;z-index:30}
+.amb>div button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px;border-radius:calc(var(--r)/3)}
+.amb>div button:hover{background:var(--card2)}.amb small{display:block;color:var(--mu)}
+main{max-width:1180px;margin:auto;padding:26px 20px 60px;display:grid;gap:20px}
+main>*{min-width:0}
+.sub{display:flex;flex-wrap:wrap;gap:6px}
+.sub button{border:var(--bd);background:var(--card);border-radius:99px;padding:4px 14px;min-height:38px;font-size:.88rem}
+[data-th=affiche] .sub button{border-width:2px;border-radius:0}
+.sub button[aria-current]{background:var(--tx);color:var(--bg);font-weight:700}
+.card{background:var(--card);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:22px;display:grid;gap:16px;align-content:start}
+.card>*{min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.two>*,.stack>*{min-width:0}.stack{display:grid;gap:20px;align-content:start}
+.seek{font-size:1.08rem;max-width:62ch}.seek b,.found b{color:var(--ac)}
+[data-th=affiche] .seek b{color:inherit;text-decoration:underline;text-decoration-thickness:3px}
+.tx{max-width:66ch}
+.q{font-weight:700;font-size:1.05rem}
+.opts{display:grid;gap:8px}
+.opts button,.lignes button{display:flex;gap:10px;align-items:center;text-align:left;border:var(--bd);background:var(--card);border-radius:calc(var(--r)/2);padding:10px 14px;min-height:46px;width:100%;overflow-wrap:anywhere}
+.opts button:hover:not(:disabled){background:var(--card2)}
+.opts button:disabled{cursor:default;color:var(--tx)}
+.opts .s{font-weight:700;min-width:1.1em}
+.opts button.ok,.opts button.pick{outline:3px solid var(--ok);outline-offset:-3px}.opts button.pick{outline-color:var(--ac)}
+.opts button.ko{outline:2px dashed var(--ko);outline-offset:-3px}
+.opts code{background:none;padding:0}
+.fb{border-left:4px solid var(--bc);padding:4px 0 4px 14px;max-width:66ch}
+.fb.ok{border-color:var(--ok)}.fb.ko{border-color:var(--ko)}.fb.ok b:first-child{color:var(--ok)}.fb.ko b:first-child{color:var(--ko)}
+.btn{border:var(--bd);background:var(--card);border-radius:calc(var(--r)/2);padding:9px 18px;min-height:46px}
+.btn:hover{background:var(--card2)}
+.btn.p{background:var(--ac);color:var(--onac);font-weight:700}.btn.p:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.found{border:var(--bd);border-radius:var(--r);background:var(--card2);padding:18px 22px;display:grid;gap:6px}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* poupées */
+.dolls{display:grid;grid-template-rows:auto auto;justify-content:center;column-gap:1%;min-height:120px;padding-top:26px}
+.doll{border:0;background:none;padding:0;color:var(--tx);text-align:center;font-size:.86rem;line-height:1.3;position:relative;min-width:0;border-radius:10px}
+.doll{display:grid;grid-template-rows:subgrid;grid-row:span 2}.pic{align-self:end;display:block}.pic>span{display:block;margin:auto}.txt{align-self:start;display:block;padding-top:4px}
+.doll svg{width:100%;height:auto;display:block;overflow:visible}
+button.doll:hover svg{filter:brightness(1.08)}button.doll:hover{transform:translateY(-3px)}
+.doll b{display:block}.doll .lab{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:9px;background:var(--card2);border:1px solid var(--bc)}
+.doll .lab.go{background:var(--ac);color:var(--onac);font-weight:700}
+.doll.on .pic::before{content:"▼";color:var(--ac);display:block;font-size:1rem;line-height:1;margin-bottom:22px}
+.doll.dim{opacity:.55}
+.top{transition:transform .35s;transform-box:fill-box;transform-origin:20% 100%}
+.op .top{transform:translateY(-20px) rotate(-9deg)}
+.just .top{animation:open .4s}.new{animation:pop .4s}
+@keyframes open{from{transform:none}}@keyframes pop{from{transform:translateX(-50px) scale(.7);opacity:0}}
+/* mémoire */
+.mem{display:flex;flex-wrap:wrap;gap:12px 6px;align-items:center}
+.box{border:2px solid var(--tx);border-radius:calc(var(--r)/3);background:var(--card);min-width:112px;font-size:.86rem;overflow:hidden}
+.box header{background:var(--tx);color:var(--bg);padding:2px 9px;font-weight:700}
+.box div{padding:3px 9px;font-family:var(--mono);display:flex;justify-content:space-between;gap:10px}
+.box div+div{border-top:1px dashed var(--bc)}.box.hot{outline:3px solid var(--ac);outline-offset:2px}
+.arr{font-weight:700}
+.pile{display:grid;gap:5px}
+.fr{border:var(--bd);border-radius:calc(var(--r)/3);padding:5px 11px;background:var(--card);display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:.88rem}
+[data-th=affiche] .fr{border-width:2px}
+.fr.a{background:var(--hl);font-weight:700;outline:2px solid var(--ac)}.fr.x{outline:2px dashed var(--ko)}
+.fr span:first-child{font-family:var(--mono)}
+.cap{font-size:.86rem;color:var(--mu)}
+/* code */
+.code{border:var(--bd);border-radius:calc(var(--r)/2);background:var(--code);overflow:hidden}
+.ln{padding:5px 12px;border-left:5px solid transparent}
+.ln+.ln{border-top:1px solid color-mix(in srgb,var(--bc) 35%,transparent)}
+.ln pre{margin:0;font:600 .92rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.1em}
+.ln.bare{border-top:0;padding-top:0;padding-bottom:0}
+.ln p{font-size:.92rem;line-height:1.45;color:var(--mu);padding:1px 0 5px;max-width:70ch}
+.ln.act{background:var(--hl);border-left-color:var(--ac)}.ln.act p{color:var(--tx)}
+.kw{color:var(--kw)}.nu{color:var(--num)}.st{color:var(--str)}
+.wide .ln{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{position:sticky;top:84px}
+.now{font-family:var(--mono);background:var(--hl);padding:7px 11px;border-left:5px solid var(--ac);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{min-height:4.6em}
+.trou{display:inline-block;border:2px dashed var(--ac);padding:0 12px;border-radius:5px;color:var(--ac)}
+select{background:var(--card);border:2px solid var(--ac);border-radius:6px;padding:7px;min-height:42px;max-width:100%}
+.ln select{font-family:var(--mono);padding:3px;min-height:40px}
+pre.out{margin:0;padding:12px 16px;border:var(--bd);border-radius:calc(var(--r)/2);background:var(--code);font:.92rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+/* dossiers */
+.tree{display:grid;gap:8px}.tree .tree{margin:8px 0 0 26px;border-left:2px solid var(--bc);padding-left:12px}
+.dos{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;width:100%;text-align:left;border:var(--bd);border-radius:calc(var(--r)/3);background:var(--card);padding:9px 13px;min-height:48px}
+button.dos:hover{background:var(--card2)}.dos .st8{font-weight:700}
+.dos::before{content:"";width:22px;height:15px;background:var(--ac);clip-path:polygon(0 0,42% 0,52% 20%,100% 20%,100% 100%,0 100%)}.dos>span:first-of-type{flex:1}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--bc);padding:8px 6px;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+dl{margin:0;display:grid;gap:12px}dt{font-weight:700;color:var(--ac)}dd{margin:0}
+details{border:var(--bd);border-radius:calc(var(--r)/2);padding:10px 16px;background:var(--card)}summary{cursor:pointer;font-weight:700;min-height:30px}
+details>*+*{margin-top:8px}
+ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
+.lignes{display:grid;gap:8px}.lignes button{font-family:var(--mono);font-size:.92rem}.lignes.fr8 button{font-family:var(--body);font-size:1rem}
+.vide{border:2px dashed var(--bc);border-radius:calc(var(--r)/2);padding:14px;color:var(--mu)}
+[hidden]{display:none!important}
+.hero{display:grid;grid-template:auto 1fr/minmax(0,1.05fr) minmax(0,1fr);gap:18px 26px;align-items:start}.hero .card{grid-area:1/2/3/3}
+.big{font-size:1.25rem;line-height:1.4;font-weight:600}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.hero{display:flex;flex-direction:column;align-items:stretch}.hero .card{order:1}.hero .pr{order:2}.hero .dolls{max-width:330px;margin:auto}.hero .in{gap:10px}.big{font-size:1.1rem}.hero .msg{min-height:0!important}.panel{position:static}.wide .ln{display:block}.card{padding:16px}
+ #bar>div{padding:6px 10px;gap:6px}#nav{flex-basis:100%;justify-content:space-between}#nav button{padding:6px 7px;font-size:.84rem}#nav button{min-width:44px;white-space:nowrap}#nav small{display:none}#nav .no{font-weight:700}#nav button:not([aria-current]) .nm{display:none}.amb{margin-left:auto}.doll{font-size:.76rem}.doll .lab{padding:1px 5px}main{padding:18px 12px 50px}.hero{gap:16px}}
+@media(min-width:861px){.now{display:none}}
+@media(max-height:560px){#bar{position:static}.panel{position:static}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="haut"><rect x="-5" y="-5" width="130" height="101"/></clipPath><clipPath id="bas"><rect x="-5" y="96" width="130" height="90"/></clipPath></defs></svg>
+<header id="bar"><div><nav id="nav" aria-label="Étapes"></nav><div class="seg" id="lang" role="group" aria-label="Langage du code"></div><div class="amb"><button id="amb" aria-expanded="false" aria-controls="ambs">Ambiance</button><div id="ambs" hidden></div></div></div></header>
+<main></main>
+<noscript>Ce cours a besoin de JavaScript.</noscript>
+<script>
+/* ===== Contenu par langage =====
+   Une ligne de code = [repère, code, explication] */
+const NOMS=['Anna','Bella','Clara','Dina'], BON=[3,1,4,2];
+const LANGS={c:'C',py:'Python',java:'Java'};
+const V={
+ c:{rien:'NULL',ded:'p->dedans',bon:'p->bonbons',call:x=>`total(${x})`,max:'plus_grand',crash:'Segmentation fault',debord:'une erreur de segmentation',fichier:'poupees.c',cmd:'gcc -Wall -Wextra poupees.c -o poupees\n./poupees'},
+ py:{rien:'None',ded:'p.dedans',bon:'p.bonbons',call:x=>`total(${x})`,max:'plus_grand',crash:"AttributeError: 'NoneType' object has no attribute 'dedans'",debord:'une `RecursionError`',fichier:'poupees.py',cmd:'python poupees.py'},
+ java:{rien:'null',ded:'p.dedans',bon:'p.bonbons',call:x=>`total(${x})`,max:'plusGrand',crash:'NullPointerException',debord:'une `StackOverflowError`',fichier:'Main.java',cmd:'javac Main.java\njava Main'}
+};
+
+const STRUCT={
+c:[
+ ['s0','typedef struct Poupee {','On décrit un nouveau type de donnée, `Poupee`. Un `struct` regroupe plusieurs informations sous un seul nom. Sans lui, il faudrait des variables séparées pour chaque poupée.'],
+ ['s1','    int bonbons;','Le nombre de bonbons posés dans cette poupée, et seulement dans celle-ci. Le total ne sera pas rangé ici, on le calculera.'],
+ ['s2','    struct Poupee *dedans;','`*` veut dire « adresse de ». La case contient donc l’endroit où se trouve la poupée de dedans, ou `NULL` s’il n’y en a pas. C’est ce lien qui permet de passer à la suivante.'],
+ ['s3','} Poupee;','Fin de la description. Grâce au `typedef` du début, on pourra écrire `Poupee` au lieu de `struct Poupee`.']],
+py:[
+ ['s0','class Poupee:','On décrit un nouveau type d’objet, `Poupee`. Une classe regroupe plusieurs informations sous un seul nom. Sans elle, il faudrait des variables séparées pour chaque poupée.'],
+ ['ct','    def __init__(self, bonbons, dedans):','Python lance cette méthode à chaque fois qu’on crée une poupée. `self` désigne la poupée en train de naître, `bonbons` et `dedans` sont les valeurs qu’on lui donne.'],
+ ['t1','        self.bonbons = bonbons','On range le nombre de bonbons dans la poupée. Sans cette ligne, la valeur reçue serait oubliée dès la fin de `__init__`.'],
+ ['t2','        self.dedans = dedans','On retient quelle poupée se trouve à l’intérieur, ou `None` s’il n’y en a pas. C’est ce lien qui permet de passer à la suivante.']],
+java:[
+ ['s0','class Poupee {','On décrit un nouveau type d’objet, `Poupee`. Une classe regroupe plusieurs informations sous un seul nom. Sans elle, il faudrait des variables séparées pour chaque poupée.'],
+ ['s1','    int bonbons;','Le nombre de bonbons posés dans cette poupée, et seulement dans celle-ci. Le total ne sera pas rangé ici, on le calculera.'],
+ ['s2','    Poupee dedans;','Une variable de type `Poupee` ne contient pas la poupée elle-même : elle dit où la trouver, ou vaut `null` s’il n’y en a pas. C’est ce lien qui permet de passer à la suivante.'],
+ ['','',''],
+ ['ct','    Poupee(int bonbons, Poupee dedans) {','Le constructeur : Java le lance à chaque `new Poupee(...)`. Il reçoit les deux valeurs à ranger.'],
+ ['t1','        this.bonbons = bonbons;','`this` désigne la poupée en train de naître. On copie la valeur reçue dans sa case. Sans `this`, Java copierait le paramètre dans lui-même et la case resterait à 0.'],
+ ['t2','        this.dedans = dedans;','On retient quelle poupée est à l’intérieur. Sans cette ligne, `dedans` resterait à `null` et toutes les poupées sembleraient vides.'],
+ ['','    }',''],
+ ['','}','']]
+};
+
+const BUILD={
+c:[
+ ['b3','    Poupee dina  = {2, NULL};','On commence par la plus petite, car elle n’a besoin de personne. Les accolades remplissent les cases dans l’ordre : 2 bonbons, puis `NULL`, « aucune poupée ».'],
+ ['b2','    Poupee clara = {4, &dina};','`&dina` se lit « l’adresse de dina ». Clara retient où se trouve Dina. Il fallait donc que Dina existe déjà.'],
+ ['b1','    Poupee bella = {1, &clara};','Même idée un cran plus haut : 1 bonbon, et l’adresse de Clara.'],
+ ['b0','    Poupee anna  = {3, &bella};','Anna arrive en dernier. Avec elle seule, on peut maintenant atteindre toutes les autres en suivant les adresses. Ce sont des variables de `main`, il n’y a donc pas de `malloc` ni de `free` à écrire.']],
+py:[
+ ['b3','dina = Poupee(2, None)','On commence par la plus petite, car elle n’a besoin de personne. Elle reçoit 2 bonbons, puis `None`, « aucune poupée ».'],
+ ['b2','clara = Poupee(4, dina)','Clara retient qui est Dina. L’objet n’est pas recopié, Clara garde seulement le lien. Il fallait donc que Dina existe déjà.'],
+ ['b1','bella = Poupee(1, clara)','Même idée un cran plus haut : 1 bonbon, et le lien vers Clara.'],
+ ['b0','anna = Poupee(3, bella)','Anna arrive en dernier. Avec elle seule, on peut maintenant atteindre toutes les autres en suivant les liens. Python libérera la mémoire tout seul.']],
+java:[
+ ['b3','        Poupee dina = new Poupee(2, null);','On commence par la plus petite, car elle n’a besoin de personne. `new` crée l’objet : 2 bonbons, puis `null`, « aucune poupée ».'],
+ ['b2','        Poupee clara = new Poupee(4, dina);','Clara retient où se trouve Dina. L’objet n’est pas recopié, Clara garde seulement le lien. Il fallait donc que Dina existe déjà.'],
+ ['b1','        Poupee bella = new Poupee(1, clara);','Même idée un cran plus haut : 1 bonbon, et le lien vers Clara.'],
+ ['b0','        Poupee anna = new Poupee(3, bella);','Anna arrive en dernier. Avec elle seule, on peut maintenant atteindre toutes les autres en suivant les liens. Java libérera la mémoire tout seul.']]
+};
+
+const FN={
+c:{
+ sig:['sig','int total(Poupee *p) {','La fonction répond à une question : combien de bonbons à partir de la poupée `p` ? Elle reçoit une adresse (`*`) et rend un entier (`int`).'],
+ call:['call','    int reste = total(p->dedans);','`p->dedans` se lit « la case dedans de la poupée qui est à l’adresse p ». On pose la même question à la poupée plus petite et on garde sa réponse dans `reste`. L’appel en cours attend ici. Avec `p` à la place de `p->dedans`, la question ne rétrécirait jamais.'],
+ ret:['ret','    return p->bonbons + reste;','On ajoute les bonbons de cette poupée à la réponse reçue, et on rend le tout à celui qui a demandé. Sans `p->bonbons`, chaque poupée oublierait les siens et on obtiendrait 0.']},
+py:{
+ sig:['sig','def total(p):','La fonction répond à une question : combien de bonbons à partir de la poupée `p` ?'],
+ call:['call','    reste = total(p.dedans)','`p.dedans` est la poupée rangée à l’intérieur de `p`. On lui pose la même question et on garde sa réponse dans `reste`. L’appel en cours attend ici. Avec `p` à la place de `p.dedans`, la question ne rétrécirait jamais.'],
+ ret:['ret','    return p.bonbons + reste','On ajoute les bonbons de cette poupée à la réponse reçue, et on rend le tout à celui qui a demandé. Sans `p.bonbons`, chaque poupée oublierait les siens et on obtiendrait 0.']},
+java:{
+ sig:['sig','    static int total(Poupee p) {','La fonction répond à une question : combien de bonbons à partir de la poupée `p` ? `static` permet de l’appeler directement, sans créer d’objet `Main`.'],
+ call:['call','        int reste = total(p.dedans);','`p.dedans` est la poupée rangée à l’intérieur de `p`. On lui pose la même question et on garde sa réponse dans `reste`. L’appel en cours attend ici. Avec `p` à la place de `p.dedans`, la question ne rétrécirait jamais.'],
+ ret:['ret','        return p.bonbons + reste;','On ajoute les bonbons de cette poupée à la réponse reçue, et on rend le tout à celui qui a demandé. Sans `p.bonbons`, chaque poupée oublierait les siens et on obtiendrait 0.']}
+};
+const pad={c:'    ',py:'    ',java:'        '};
+function baseRows(l,val,eIf,eRet){
+  const i=pad[l],r=V[l].rien;
+  if(l==='py')return [['if',`${i}if p is None:`,eIf],['r0',`${i}    return ${val}`,eRet]];
+  return [['if',`${i}if (p == ${r}) {`,eIf],['r0',`${i}    return ${val};`,eRet],['',`${i}}`,'']];
+}
+const fin=l=>l==='c'?[['','}','']]:l==='java'?[['','    }','']]:[];
+function fnRows(l,base){
+  const f=FN[l],r=V[l].rien;
+  return [f.sig,...(base?baseRows(l,'0',
+   `On regarde d’abord s’il y a une poupée. \`${r}\` veut dire « aucune ». Ce test passe avant tout le reste : la ligne suivante lit \`${V[l].ded}\`, ce qui est impossible quand \`p\` vaut \`${r}\`.`,
+   'Pas de poupée, donc 0 bonbon. C’est le cas de base : la fonction répond sans se rappeler, et la descente s’arrête. Sans lui, le programme plante au bout de la chaîne.'):[]),
+   f.call,f.ret,...fin(l)];
+}
+function mainRows(l,expr){
+  if(l==='c')return [['m0','int main(void) {','Le programme démarre ici.'],...BUILD.c,
+   ['pr','    printf("Total : %d bonbons\\n", total(&anna));','On pose la question à Anna, en donnant son adresse. Quand la réponse revient, `printf` la met à la place de `%d`. `\\n` passe à la ligne.'],
+   ['m1','    return 0;','Dit au système que tout s’est bien passé. Rien à voir avec le 0 du cas de base.'],['','}','']];
+  if(l==='py')return [...BUILD.py,['pr','print("Total :", total(anna), "bonbons")','On pose la question à Anna. Quand la réponse revient, `print` affiche les trois morceaux séparés par une espace.']];
+  return [['m0','    public static void main(String[] args) {','Le programme démarre ici.'],...BUILD.java,
+   ['pr','        System.out.println("Total : " + total(anna) + " bonbons");','On pose la question à Anna. Quand la réponse revient, les `+` collent les morceaux de texte et `println` affiche la ligne.'],['','    }','']];
+}
+const VIDE=['','',''];
+function progRows(l){
+  if(l==='c')return [['i','#include <stdio.h>','Donne accès à `printf`, et à `NULL`.'],VIDE,...STRUCT.c,VIDE,...fnRows('c',true),VIDE,...mainRows('c')];
+  if(l==='py')return [...STRUCT.py,VIDE,...fnRows('py',true),VIDE,...mainRows('py')];
+  return [...STRUCT.java,VIDE,['cl','public class Main {','La classe qui contient le programme. Le fichier doit porter le même nom : `Main.java`.'],...fnRows('java',true),VIDE,...mainRows('java'),['','}','']];
+}
+
+/* --- Défi 1 : compter les poupées --- */
+function compterRows(l,fixed){
+  const i=pad[l],s=l==='py'?'':';',t=l==='py'?'':'int ';
+  const sig={c:'int compter(Poupee *p) {',py:'def compter(p):',java:'    static int compter(Poupee p) {'}[l];
+  return [['sig',sig,'La fonction doit répondre à : combien de poupées à partir de `p` ?'],
+   ...baseRows(l,fixed?'0':'1','On teste s’il n’y a plus de poupée.',fixed?'Aucune poupée, donc 0. Le compte est juste.':'Dans ce cas, on répond 1.'),
+   ['call',`${i}${t}reste = compter(${V[l].ded})${s}`,'On demande à la poupée de dedans combien elles sont à partir d’elle.'],
+   ['ret',`${i}return 1 + reste${s}`,'On ajoute 1 pour la poupée `p` elle-même.'],...fin(l)];
+}
+/* --- Défi 2 : la plus grosse cachette --- trous @1 @2 @3 */
+function maxRows(l,done){
+  const i=pad[l],n=V[l].max,s=l==='py'?'':';',t=l==='py'?'':'int ',b=V[l].bon;
+  const sig={c:`int ${n}(Poupee *p) {`,py:`def ${n}(p):`,java:`    static int ${n}(Poupee p) {`}[l];
+  const [x,y,z]=done?['0',`${n}(${V[l].ded})`,b]:['@1','@2','@3'];
+  const cmp=l==='py'?[['cmp',`${i}if ${b} > reste:`,'On compare les bonbons de `p` au record trouvé plus bas.'],['w',`${i}    return ${z}`,done?'`p` fait mieux : c’est elle le nouveau record. On rend son nombre, sans l’additionner.':'Trou 3 : que répondre quand `p` fait mieux ?']]
+   :[['cmp',`${i}if (${b} > reste) {`,'On compare les bonbons de `p` au record trouvé plus bas.'],['w',`${i}    return ${z};`,done?'`p` fait mieux : c’est elle le nouveau record. On rend son nombre, sans l’additionner.':'Trou 3 : que répondre quand `p` fait mieux ?'],['',`${i}}`,'']];
+  return [['sig',sig,'La fonction répond à : quel est le plus grand nombre de bonbons caché dans une seule poupée, à partir de `p` ?'],
+   ...baseRows(l,x,'Le cas de base : il n’y a plus de poupée.',done?'Aucune poupée, donc aucun bonbon : 0. N’importe quelle poupée fera au moins aussi bien.':'Trou 1 : le record quand il n’y a personne.'),
+   ['call',`${i}${t}reste = ${y}${s}`,done?'On demande le record de tout ce qui est plus bas, avec la même fonction.':'Trou 2 : comment obtenir le record de tout ce qui est plus bas ?'],
+   ...cmp,['z',`${i}return reste${s}`,'Sinon, le record trouvé plus bas tient toujours. On le fait remonter.'],...fin(l)];
+}
+/* --- Défi 4 : somme des chiffres --- */
+function sommeLines(l){
+  const s=l==='py'?'':';',t=l==='py'?'':'int ',d=l==='py'?'//':'/';
+  const If=v=>l==='py'?`if n < 10: return ${v}`:`if (n < 10) return ${v};`;
+  return {D:`${t}reste = somme(n)${s}`,C:`return n % 10 + reste${s}`,E:If(0),B:`${t}reste = somme(n ${d} 10)${s}`,F:`return n + reste${s}`,A:If('n')};
+}
+function sommeRows(l){
+  const L=sommeLines(l),i=pad[l];
+  const sig={c:'int somme(int n) {',py:'def somme(n):',java:'    static int somme(int n) {'}[l];
+  return [['sig',sig,'La question : combien vaut la somme des chiffres de `n` ? (`n` est positif ou nul.)'],
+   ['A',i+L.A,'Un seul chiffre : la somme est ce chiffre. C’est le cas de base. Sans lui, `n` arriverait à 0, puis resterait à 0, et les appels ne s’arrêteraient pas.'],
+   ['B',i+L.B,`\`n ${l==='py'?'//':'/'} 10\` enlève le dernier chiffre : 472 devient 47. On pose la même question sur ce nombre plus court.`],
+   ['C',i+L.C,'`n % 10` donne le reste de la division par 10, donc le dernier chiffre : 2 pour 472. On l’ajoute à la somme des autres.'],...fin(l)];
+}
+function fibRows(l){
+  const i=pad[l],s=l==='py'?'':';';
+  const sig={c:'int fib(int n) {',py:'def fib(n):',java:'    static int fib(int n) {'}[l];
+  const b=l==='py'?[['',`${i}if n < 2:`,'Cas de base : 0 et 1 sont connus d’avance.'],['',`${i}    return n`,'On répond sans se rappeler.']]
+   :[['',`${i}if (n < 2) {`,'Cas de base : 0 et 1 sont connus d’avance.'],['',`${i}    return n;`,'On répond sans se rappeler.'],['',`${i}}`,'']];
+  return [['',sig,'Le n-ième nombre de la suite 0, 1, 1, 2, 3, 5, 8… où chacun est la somme des deux précédents.'],...b,
+   ['',`${i}return fib(n - 1) + fib(n - 2)${s}`,'Deux appels à chaque fois. Chacun en lance deux autres, et les mêmes calculs sont refaits très souvent.'],...fin(l)];
+}
+const codeText=rows=>rows.map(r=>r[1]).join('\n')+'\n';
+
+/* ===== Outils ===== */
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const el=(cls='',html='',tag='div')=>{const d=document.createElement(tag);if(cls)d.className=cls;d.innerHTML=html;return d};
+const KEY='recursivite-v1';
+const vide=()=>({theme:'velours',lang:'c',at:'essayer',done:{},ok:{},res:{},rate:{},prev:null,fin:null});
+let S=vide();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const hl=s=>esc(s).replace(/("[^"]*")|(#include|\b(?:int|return|if|def|class|self|this|new|static|public|void|struct|typedef|is|print|printf|String)\b)|(\b\d+\b|\b(?:NULL|None|null)\b)/g,(m,a,b,c)=>a?`<span class="st">${m}</span>`:b?`<span class="kw">${m}</span>`:`<span class="nu">${m}</span>`);
+const rate=k=>{S.rate[k]=1;save()};
+const note=(k,v)=>{if(v==='seul'&&S.rate[k])v='aide';if(!S.res[k]||v==='revoir'||(v==='aide'&&S.res[k]==='seul'))S.res[k]=v;save()};
+
+/* ===== Dessins ===== */
+const dollSvg=i=>{const c=`var(--d${i})`,B='M60 5C84 5 95 23 93 45C92 57 89 63 97 77C109 97 112 118 107 142C102 162 92 173 60 173C28 173 18 162 13 142C8 118 11 97 23 77C31 63 28 57 27 45C25 23 36 5 60 5Z';
+ const petals=[0,72,144,216,288].map(a=>`<circle cx="60" cy="114" r="6.5" transform="rotate(${a} 60 125)" fill="${c}"/>`).join('');
+ const pois=[[27,96],[22,118],[24,140],[36,156],[93,96],[98,118],[96,140],[84,156],[38,20],[82,20],[60,13]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="var(--e)" opacity=".85"/>`).join('');
+ const corps=`<path d="${B}" fill="${c}"/>${pois}<ellipse cx="60" cy="124" rx="29" ry="37" fill="var(--e)"/>${petals}<circle cx="60" cy="125" r="6" fill="#e9b949"/>
+ <path d="M60 136V154M60 148C52 146 49 141 48 137M60 148C68 146 71 141 72 137" stroke="#5d8a55" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <ellipse cx="60" cy="45" rx="24" ry="25" fill="#f8d9bf"/><path d="M37 41C38 22 51 19 60 24C69 19 82 22 83 41C76 36 65 33 60 25C55 33 44 36 37 41Z" fill="#5a3527"/>
+ <circle cx="51" cy="46" r="2.8" fill="#2b1a15"/><circle cx="69" cy="46" r="2.8" fill="#2b1a15"/><circle cx="45" cy="54" r="4.2" fill="#ec9a94" opacity=".75"/><circle cx="75" cy="54" r="4.2" fill="#ec9a94" opacity=".75"/><path d="M54 57Q60 63 66 57" stroke="#a8443f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <path d="M60 74L44 68Q40 78 46 84ZM60 74L76 68Q80 78 74 84Z" fill="${c}" stroke="var(--out)" stroke-width="1.6"/><circle cx="60" cy="75" r="4.5" fill="${c}" stroke="var(--out)" stroke-width="1.6"/>
+ <path d="${B}" fill="none" stroke="var(--out)" stroke-width="2.4"/>`;
+ return `<svg viewBox="0 0 120 178" aria-hidden="true"><ellipse class="rim" cx="60" cy="96" rx="45" ry="7" fill="var(--out)"/><g clip-path="url(#bas)">${corps}</g><g class="top"><g clip-path="url(#haut)">${corps}</g><path d="M15 96H105" stroke="var(--out)" stroke-width="2.2"/></g></svg>`};
+const LARG=[30,24,19,15];
+/* list : [{i,open,b,lab,go,on,dim,neu,just,click,aria}] */
+const dolls=list=>`<div class="dolls" style="grid-template-columns:${list.map(d=>Math.max(d.w||LARG[d.i],d.w?19:21)+'%').join(' ')}">${list.map(d=>{const W=d.w||LARG[d.i],K=Math.max(W,d.w?19:21);const t=d.click?'button':'div';
+ return `<${t} class="doll ${d.open?'op':''} ${d.on?'on':''} ${d.dim?'dim':''} ${d.neu?'new':''} ${d.just?'just':''}" ${d.click?`data-f="d${d.i}" aria-label="${esc(d.aria||NOMS[d.i])}"`:''}><span class="pic"><span style="width:${100*W/K}%">${dollSvg(d.i)}</span></span><span class="txt"><b>${NOMS[d.i]}</b>${d.b!=null?`<span class="bo">${d.b} bonbon${d.b>1?'s':''}</span>`:''}${d.lab!=null?`<br><span class="lab ${d.go?'go':''}">${esc(d.lab)}</span>`:''}</span></${t}>`}).join('')}</div>`;
+const draw=(h,html)=>{const f=h.contains(document.activeElement)&&document.activeElement.dataset.f;h.innerHTML=html;if(f){const n=$(`[data-f="${f}"]`,h);n&&n.focus({preventScroll:true})}};
+const box=(nom,b,d,hot)=>`<div class="box ${hot?'hot':''}"><header>${esc(nom)}</header><div><span>bonbons</span><span>${esc(b)}</span></div><div><span>dedans</span><span>${esc(d)}</span></div></div>`;
+const memRow=(ds,rien,hot)=>`<div class="mem">${ds.map((d,k)=>box(d.n,d.b,d.d||(ds[k+1]?ds[k+1].n:rien),hot===k)+(ds[k+1]&&!d.d?'<span class="arr" aria-hidden="true">→</span>':'')).join('')}</div>`;
+const pile=(frs,cap='Pile d’appels : le plus récent est en haut')=>`<div class="pile"><p class="cap">${cap}</p>${frs.length?[...frs].reverse().map(f=>`<div class="fr ${f.c||''}"><span>${esc(f.n)}</span><span>${esc(f.t)}</span></div>`).join(''):'<p class="vide">vide</p>'}</div>`;
+const reponses=a=>dolls(a.map((x,i)=>({i,open:true,b:BON[i],lab:x})));
+
+/* ===== Blocs réutilisables ===== */
+const codeBlock=(rows,o={})=>{const d=el('code '+(o.wide?'wide':''));
+ d.innerHTML=rows.map(r=>`<div class="ln ${r[2]?'':'bare'}" data-t="${r[0]}"><pre>${r[1]===null?'':(o.html?o.html(r):hl(r[1]))}</pre>${r[2]?`<p>${md(r[2])}</p>`:''}</div>`).join('');return d};
+/* Question à choix. Chaque option a son explication, et parfois un dessin. */
+function quiz(host,o){
+ const c=el('stack');host.append(c);let faux=0;
+ c.innerHTML=`<p class="q">${md(o.q)}</p><div class="opts">${o.opts.map((x,i)=>`<button data-i="${i}"><span class="s"></span><span>${md(x.t)}</span></button>`).join('')}</div><div aria-live="polite" class="fbs"></div>`;
+ const bs=$$('button',c),fb=$('.fbs',c);
+ const pick=(i,rest)=>{const x=o.opts[i],b=bs[i];
+  b.className=x.ok?'ok':'ko';$('.s',b).textContent=x.ok?'✓':'✗';
+  fb.innerHTML=`<div class="fb ${x.ok?'ok':'ko'}"><b>${x.ok?'Oui.':'Pas encore.'}</b> ${md(x.why)}</div>`;
+  if(o.draw)o.draw(x);
+  if(x.ok){bs.forEach(z=>z.disabled=true);if(!rest){if(o.key)S.ok[o.key]=1;if(o.res)note(o.res,faux?'aide':'seul');save();o.wrong&&o.wrong(faux)}o.onOk&&o.onOk(rest)}
+  else{b.disabled=true;faux++;o.res&&rate(o.res);fb.insertAdjacentHTML('beforeend','<p class="cap" style="margin-top:8px">Essaie une autre réponse.</p>')}};
+ bs.forEach((b,i)=>b.onclick=()=>pick(i));
+ if(o.key&&S.ok[o.key])pick(o.opts.findIndex(x=>x.ok),true);
+ return c}
+/* Exécution ligne par ligne */
+function trace(host,o){
+ let k=0;const w=el('two'),L=el('stack'),P=el('card panel');
+ const cb=codeBlock(o.rows);L.append(cb);w.append(L,P);host.append(w);
+ P.innerHTML='<div class="now"></div><div class="dr"></div><p class="msg" aria-live="polite"></p><div class="row"><button class="btn p" data-a="n">Ligne suivante</button><button class="btn" data-a="p">Reculer</button><button class="btn" data-a="r">Recommencer</button><span class="cap cpt"></span></div>';
+ const show=()=>{const s=o.steps[k];$$('.ln',cb).forEach(l=>l.classList.toggle('act',!!s.t&&l.dataset.t===s.t));
+  const r=o.rows.find(r=>r[0]&&r[0]===s.t);$('.now',P).hidden=!r;$('.now',P).textContent=r?r[1].trim():'';
+  $('.dr',P).innerHTML=s.d;$('.msg',P).innerHTML=md(s.m);$('.cpt',P).textContent=`${k+1} / ${o.steps.length}`;
+  $('[data-a=n]',P).disabled=k===o.steps.length-1;$('[data-a=p]',P).disabled=!k;
+  if(k===o.steps.length-1)o.onEnd&&o.onEnd()};
+ P.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;k=a==='n'?Math.min(k+1,o.steps.length-1):a==='p'?Math.max(0,k-1):0;show()};
+ show()}
+/* Remettre des lignes dans l'ordre. items:{id:texte} */
+function assemble(host,o){
+ const c=el('stack');host.append(c);let seq=[];
+ c.innerHTML=`<div class="two"><div class="stack"><p class="cap">Disponible : clique pour ajouter à la suite</p><div class="lignes ${o.fr?'fr8':''} a"></div></div><div class="stack"><p class="cap">Ta réponse : clique pour retirer</p><div class="lignes ${o.fr?'fr8':''} b"></div></div></div><div class="row"><button class="btn p">${o.btn}</button></div><div class="fbs" aria-live="polite"></div>`;
+ const paint=()=>{const t=id=>o.fr?esc(o.items[id]):hl(o.items[id]);
+  $('.a',c).innerHTML=Object.keys(o.items).filter(i=>!seq.includes(i)).map(i=>`<button data-i="${i}">${`<span>${t(i)}</span>`}</button>`).join('')||'<p class="vide">Tout est utilisé.</p>';
+  $('.b',c).innerHTML=seq.map((i,n)=>`<button data-i="${i}"><b>${n+1}.</b><span>${t(i)}</span></button>`).join('')||'<p class="vide">Rien pour l’instant.</p>'};
+ $('.a',c).onclick=e=>{const b=e.target.closest('button');if(b){seq.push(b.dataset.i);paint();const n=$('.a button',c);n&&n.focus({preventScroll:true})}};
+ $('.b',c).onclick=e=>{const b=e.target.closest('button');if(b){seq=seq.filter(x=>x!==b.dataset.i);paint();const n=$('.b button',c)||$('.a button',c);n&&n.focus({preventScroll:true})}};
+ $('.btn',c).onclick=()=>{const r=o.check(seq);$('.fbs',c).innerHTML=(r.html||'')+`<div class="fb ${r.ok?'ok':'ko'}"><b>${r.ok?'Oui.':'Pas encore.'}</b> ${md(r.why)}</div>`;r.ok&&o.onOk()};
+ paint();return c}
+
+/* ===== Écrans ===== */
+const Q='Comment une fonction peut-elle s’appeler elle-même sans tourner en rond ?';
+const ETAPES=['Essayer','Se tromper','Comprendre','Coder','Vérifier'];
+const l=()=>S.lang,v=()=>V[S.lang];
+let finir=()=>{};
+const PREV=['La plus grande, ouverte en premier','La plus petite, ouverte en dernier','Toutes en même temps'];
+const E=[
+{id:'essayer',st:0,seek:'Voir ce qui se cache dans Anna.',
+ found:'Le même geste, quatre fois, sur une poupée de plus en plus petite. Dina ne cache plus personne : on s’arrête.',miss:'Tout est étalé sur la table. Comment tout remettre en place ?',
+ hero:true,run(h){
+  h.innerHTML=`<div class="hero"><div class="stack in"><h1>La récursivité</h1><p class="big">${Q}</p><p class="tx">À la fin, tu sauras écrire une fonction récursive en C, Python ou Java, et dire pourquoi elle s’arrête.</p></div><div class="pr stack" style="gap:10px"></div><div class="card"><p class="seek"><b>On cherche :</b> ce qui se cache dans Anna. Touche-la.</p><div class="ta"></div><p class="msg" aria-live="polite" style="min-height:3em"></p></div></div>`;
+  let n=0;const ta=$('.ta',h),m=$('.msg',h);
+  const p=(j)=>{const L=[];for(let i=0;i<=Math.min(n,3);i++)L.push({i,open:i<n,b:i<n?BON[i]:null,click:1,just:i===j,neu:i===n&&n>0,w:[32,25,19,15][i],aria:i<n?`${NOMS[i]}, ouverte, ${BON[i]} bonbons`:`Ouvrir ${NOMS[i]}`});
+   draw(ta,dolls(L));$$('.doll',ta).forEach((b,i)=>b.onclick=()=>{
+    if(i<n){m.textContent=`${NOMS[i]} est déjà ouverte.`;return}
+    n++;m.textContent=i<3?`${NOMS[i]} contient ${BON[i]} bonbon${BON[i]>1?'s':''}, et une poupée plus petite : ${NOMS[i+1]}.`:'Dina contient 2 bonbons, et aucune poupée. Il n’y a plus rien à ouvrir.';p(i);
+    const nx=$(`[data-f=d${Math.min(n,3)}]`,ta);nx&&nx.focus({preventScroll:true});if(n===4)finir()})};
+  p();
+  const pr=$('.pr',h),pp=()=>{pr.innerHTML=`<p class="q">Ton avis : chaque poupée doit annoncer combien de bonbons elle contient en tout, poupées de dedans comprises. Laquelle peut répondre la première ?</p><div class="opts">${PREV.map((t,i)=>`<button data-i="${i}" aria-pressed="${S.prev===i}" class="${S.prev===i?'pick':''}"><span class="s">${S.prev===i?'●':'○'}</span>${t}</button>`).join('')}</div><p class="cap" aria-live="polite">${S.prev!=null?'Réponse gardée. On la relira à la fin.':'Pas de piège, dis ce que tu penses maintenant.'}</p>`;
+   $$('button',pr).forEach((b,i)=>b.onclick=()=>{S.prev=i;save();pp();$$('button',pr)[i].focus({preventScroll:true})})};pp()}},
+
+{id:'ranger',st:1,h:'Remets tout en place',seek:'Ranger les quatre poupées pour qu’il n’en reste qu’une sur la table.',
+ found:'La dernière ouverte est la première refermée. Chaque grande poupée attend que la plus petite soit prête.',miss:'On sait revenir en arrière. Comment profiter de ce retour pour compter les bonbons ?',
+ run(h){
+  const w=el('two');h.append(w);const A=el('card'),Bq=el('card');w.append(A,Bq);
+  A.innerHTML='<p class="tx"><b>Mission :</b> touche une poupée pour la refermer avec ce qui est prêt à y entrer.</p><div class="ta"></div><p class="msg" aria-live="polite">Par laquelle commences-tu ?</p><div class="row"></div>';
+  const ta=$('.ta',A),m=$('.msg',A),bt=$('.row',A);let t,cl,bad,won=false,failed=false,okq=!!S.ok.ranger;
+  const fin=()=>{won&&okq&&finir()};
+  const ask=()=>{if(Bq.childElementCount)return;Bq.hidden=false;quiz(Bq,{key:'ranger',q:'Anna est refermée, et il reste des poupées dehors. Qu’est-ce qui a manqué ?',opts:[
+   {t:'Une boîte plus grande qu’Anna',why:'Anna est assez grande : tout y tenait au départ. La place existe, c’est le moment de fermer qui pose problème.'},
+   {t:'Avoir d’abord refermé Bella, qui attend elle-même Clara, puis Dina',ok:1,why:'Pour finir Anna, il faut Bella terminée. Pour finir Bella, il faut Clara. On remonte donc depuis Dina, la seule qui n’attend personne.'},
+   {t:'Ouvrir les poupées dans un autre ordre',why:'Impossible : on ne voit Bella qu’après avoir ouvert Anna. L’ordre d’ouverture est imposé, celui de fermeture en découle.'}],
+   onOk(){okq=true;fin()}})};
+  const p=()=>{draw(ta,dolls(t.map(i=>({i,open:!cl[i],click:1,b:cl[i]?null:BON[i],lab:cl[i]?(bad===i?'fermée, vide':'prête'):null,aria:`Refermer ${NOMS[i]}`}))));
+   $$('.doll',ta).forEach((b,k)=>b.onclick=()=>go(t[k]));
+   bt.innerHTML=(bad!=null?`<button class="btn p" data-a="u">Rouvrir ${NOMS[bad]}</button>`:'')+(won?(!failed?'<button class="btn p" data-a="d">Voir ce qui se passe si on commence par Anna</button>':''):'')+'<button class="btn" data-a="r">Tout ressortir</button>'};
+  const reset=()=>{t=[0,1,2,3];cl={};bad=null};
+  const go=i=>{const last=t[t.length-1];
+   if(bad!=null){m.textContent=`Rouvre d’abord ${NOMS[bad]}, elle a été fermée trop tôt.`;return}
+   if(cl[i]){m.textContent=i===0?'Tout est déjà rangé dans Anna.':`${NOMS[i]} est prête. Quelle poupée doit la recevoir ?`;return}
+   if(i===last){cl[i]=1;m.textContent='Dina n’attend aucune poupée : elle se referme tout de suite. Clara peut maintenant la recevoir.'}
+   else if(i===last-1&&cl[last]){t.pop();cl[i]=1;if(i===0){won=true;m.textContent='Bella entre dans Anna, Anna se referme. Une seule poupée sur la table : mission réussie.'}else m.textContent=`${NOMS[last]} entre dans ${NOMS[i]}, et ${NOMS[i]} se referme. Au tour de ${NOMS[i-1]}.`}
+   else{cl[i]=1;bad=i;failed=true;const re=t.filter(x=>x>i).map(x=>NOMS[x]);m.textContent=`${NOMS[i]} est fermée, mais il reste ${re.join(', ').replace(/, ([^,]*)$/,' et $1')} dehors. Plus moyen de ${re.length>1?'les':'la'} faire entrer.`;ask()}
+   p();fin()};
+  bt.onclick=e=>{const a=e.target.dataset.a;if(a==='u'){const n=NOMS[bad];delete cl[bad];bad=null;m.textContent=`${n} est rouverte. Laquelle peut se refermer sans attendre personne ?`}
+   if(a==='r'){reset();m.textContent='Les quatre poupées sont ouvertes sur la table.'}
+   if(a==='d'){reset();p();go(0);return}if(a)p()};
+  reset();p();Bq.hidden=true;if(okq){ask()}}},
+
+{id:'regle',st:2,tab:'La règle',h:'Compter pendant le retour',seek:'Compter tous les bonbons en regardant une seule poupée à la fois.',
+ found:'Chaque poupée ajoute ses bonbons au total annoncé par celle de dedans. Anna annonce 10.',miss:'Cette façon de faire a un nom, et ses morceaux aussi.',
+ run(h){
+  const w=el('two');h.append(w);const A=el('card'),B=el('card');w.append(A,B);
+  const T=[10,7,6,2];let k=3,wr=null;
+  A.innerHTML='<p class="tx"><b>La règle :</b> une poupée attend le total de celle de dedans, y ajoute ses propres bonbons, puis annonce le résultat à la plus grande.</p><div class="ta"></div>';
+  const p=()=>draw($('.ta',A),dolls(NOMS.map((_,i)=>({i,open:i<=k,b:BON[i],on:i===k,lab:i>k?`annonce ${T[i]}`:(i===k&&wr!=null?`✗ ${wr}`:'attend'),go:i>k}))));
+  const D=[[
+   {t:'8',n:8,why:'8, c’est 7 + 1. Tu as ajouté les bonbons de Bella une deuxième fois. Son 7 les contient déjà, Anna ajoute seulement les siens : 3.'},{t:'3',n:3,why:'3, ce sont les bonbons d’Anna seule. Il manque les 7 annoncés par Bella.'},{t:'10',n:10,ok:1,why:'7 annoncés par Bella, plus 3 à Anna. Personne n’a eu besoin de voir les quatre poupées en même temps.'}],
+   [{t:'7',n:7,ok:1,why:'6 annoncés par Clara, plus 1 à Bella. Bella ignore que Dina existe, elle fait confiance à Clara.'},{t:'8',n:8,why:'8, c’est 6 + 2. Les 2 bonbons de Dina sont déjà dans le 6 de Clara. Bella ajoute les siens : 1.'},{t:'1',n:1,why:'1, c’est Bella seule. Elle doit y ajouter ce que Clara vient d’annoncer.'}],
+   [{t:'4',n:4,why:'4, ce sont les bonbons de Clara seule. Dina vient d’en annoncer 2, il faut les compter.'},{t:'6',n:6,ok:1,why:'2 annoncés par Dina, plus 4 à Clara. Elle peut répondre parce que Dina a répondu.'},{t:'2',n:2,why:'2, c’est la réponse de Dina recopiée. Clara doit y ajouter ses 4 bonbons.'}],
+   [{t:'0',n:0,why:'La poupée de dedans n’existe pas, elle vaut bien 0. Mais Dina a aussi ses propres bonbons.'},{t:'10',n:10,why:'10 est le total des quatre. Dina ne connaît que ce qu’elle contient, elle ne voit pas les plus grandes.'},{t:'2',n:2,ok:1,why:'Rien à l’intérieur, donc 0, plus ses 2 bonbons. Dina répond sans attendre personne.'}]];
+  const next=()=>{B.innerHTML='';if(k<0){B.innerHTML=`<p class="q">Anna annonce 10 bonbons.</p><p class="tx">Chaque poupée a posé la même question à une plus petite, puis a fait une seule addition. Les réponses sont remontées de Dina vers Anna.</p>`;finir();return}
+   quiz(B,{q:`${NOMS[k]} a ${BON[k]} bonbon${BON[k]>1?'s':''} ${k<3?`et ${NOMS[k+1]} vient d’annoncer ${T[k+1]}`:'et aucune poupée dedans'}. Quel total annonce ${NOMS[k]} ?`,opts:D[k],draw(x){wr=x.ok?null:x.n;if(x.ok)k--;p()},
+    onOk(){const b=el('btn p',k<0?'Terminer':`Passer à ${NOMS[k]}`,'button');B.append(b);b.onclick=next}})};
+  p();next()}},
+
+{id:'mots',st:2,tab:'Les mots',h:'Mettre des mots sur ces gestes',seek:'Nommer ce que tu viens de faire.',
+ found:'Une fonction récursive pose la même question sur un cas plus petit, jusqu’à un cas dont elle connaît la réponse.',miss:'Est-ce une affaire de poupées, ou est-ce que ça sert vraiment ?',
+ run(h){
+  const w=el('two');h.append(w);const A=el('card'),B=el('card');w.append(A,B);
+  A.innerHTML=`<dl><div><dt>Fonction récursive</dt><dd>Une fonction qui s’appelle elle-même. Ici, « compte les bonbons », posée à chaque poupée.</dd></div>
+  <div><dt>Appel récursif</dt><dd>Le moment où elle se rappelle sur un cas plus petit. Anna interroge Bella.</dd></div>
+  <div><dt>Cas de base</dt><dd>Le cas où elle répond sans se rappeler. Il n’y a plus de poupée : 0.</dd></div>
+  <div><dt>Remontée</dt><dd>Les appels en attente se terminent, du dernier au premier. Dina, Clara, Bella, puis Anna annoncent leur total.</dd></div></dl>`;
+  quiz(B,{key:'mots',q:'Quelqu’un interroge Bella en oubliant le cas de base. Où est-ce que ça casse ?',opts:[
+   {t:'Tout de suite, sur Bella',why:'Bella a une poupée dedans : elle peut interroger Clara sans problème. Suis la chaîne jusqu’au bout.'},
+   {t:'Après Dina, quand il n’y a plus de poupée à interroger',ok:1,why:'Dina cherche à interroger une poupée qui n’existe pas. Le cas de base sert à cet endroit précis.'},
+   {t:'Nulle part, le total est juste un peu faux',why:'Pour avoir un total, même faux, il faut qu’une poupée réponde la première. Sans cas de base, personne ne commence.'}],
+   draw:x=>{$('.dd',B)?.remove();const L={0:[1,'✗ ici ?'],1:[3,'interroge… qui ?'],2:[1,'attend toujours']}[[0,1,2].find(i=>x.why.startsWith(['Bella','Dina','Pour'][i]))];const d=el('dd',dolls(NOMS.map((_,i)=>({i,open:true,on:i===L[0],dim:i===0,lab:i===L[0]?L[1]:i===0?'hors jeu':'attend'}))));B.append(d)},onOk:finir});
+  const d=el('','<summary>Le mot « récursif » a deux usages</summary><p class="tx">Il désigne une fonction qui s’appelle elle-même, et aussi une structure qui contient une version d’elle-même : une poupée contient une poupée. Les deux vont bien ensemble. En maths, l’idée voisine s’appelle récurrence.</p>','details');h.append(d)}},
+
+{id:'dossiers',st:2,tab:'Les dossiers',h:'La même idée dans ton ordinateur',seek:'Trouver le poids du dossier Cours.',
+ found:'La question reste la même et rétrécit, un cas s’arrête, les réponses remontent. Voilà la récursivité, avec ou sans poupées.',miss:'Comment expliquer cette règle à un ordinateur ?',
+ run(h){
+  const w=el('two');h.append(w);const A=el('card'),B=el('card');w.append(A,B);
+  const N={Cours:{f:5,s:['TP','Notes']},TP:{f:2,s:['Images']},Images:{f:9,s:[]},Notes:{f:1,s:[]}};const T={};let wait={};
+  A.innerHTML='<p class="tx">Chaque dossier connaît le poids des fichiers posés directement dedans. Touche un dossier pour lui demander son poids total. Commence par Cours.</p><div class="ta"></div><p class="msg" aria-live="polite"></p>';
+  const node=n=>`<div><button class="dos" data-f="${n}"><span>${n}<br><span class="cap">${N[n].f} Mo de fichiers à lui</span></span><span class="st8">${T[n]?`✓ ${T[n]} Mo`:wait[n]?'… attend':'?'}</span></button>${N[n].s.length?`<div class="tree">${N[n].s.map(node).join('')}</div>`:''}</div>`;
+  const p=()=>{draw($('.ta',A),`<div class="tree">${node('Cours')}</div>`);$$('.dos',A).forEach(b=>b.onclick=()=>{const n=b.dataset.f,m=$('.msg',A),x=N[n],q=x.s.filter(s=>!T[s]);
+   if(T[n])m.textContent=`${n} a déjà répondu : ${T[n]} Mo.`;
+   else if(q.length){wait[n]=1;m.textContent=`${n} ne peut pas encore répondre. Il attend ${q.join(' et ')}.`}
+   else{T[n]=x.f+x.s.reduce((a,s)=>a+T[s],0);m.textContent=x.s.length?`${n} ajoute ses ${x.f} Mo à ce qu’on lui annonce (${x.s.map(s=>T[s]).join(' + ')}). Total : ${T[n]} Mo.`:`${n} ne contient aucun sous-dossier : il répond ${T[n]} Mo tout de suite.`}
+   p();if(T.Cours&&B.hidden){B.hidden=false}})};p();
+  B.innerHTML='<p class="q">Associe chaque élément à son équivalent chez les poupées.</p>';B.hidden=!S.ok.dossiers;
+  const O=['une poupée','les bonbons d’une poupée','la poupée de dedans','une poupée qui ne cache personne'];
+  const R=[['un dossier',0,'On pose la même question à chaque dossier, comme à chaque poupée.'],['un sous-dossier',2,'C’est le cas plus petit, celui qu’on interroge avant de répondre.'],['les fichiers posés dans le dossier',1,'C’est la part que chacun ajoute lui-même.'],['un dossier sans sous-dossier',3,'Il répond sans attendre personne, comme Dina.']];
+  R.forEach((r,i)=>B.insertAdjacentHTML('beforeend',`<div><label for="as${i}"><b>${r[0]}</b></label><br><select id="as${i}"><option value="">choisir…</option>${O.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select><p class="cap" id="ax${i}" aria-live="polite"></p></div>`));
+  const lim=el('fb','<b>Où l’image s’arrête :</b> une poupée en cache une seule, un dossier peut en contenir plusieurs. Il doit alors interroger chacun, puis additionner toutes les réponses.');lim.hidden=true;B.append(lim);
+  const KO=[[,'Les bonbons sont une quantité. Un dossier est un contenant.','C’est l’équivalent d’un dossier vu depuis un autre. Cherche plus général.','Seulement certains dossiers, ceux qui n’ont pas de sous-dossier.'],
+   ['Vrai aussi, mais il y a plus précis : il est rangé à l’intérieur d’un autre.','Un sous-dossier se fait interroger, un bonbon se compte.',,'TP est un sous-dossier et contient pourtant Images.'],
+   ['Un fichier ne contient rien à interroger.',,'La poupée de dedans répond à une question. Un fichier apporte juste son poids.','Un fichier n’est pas un dossier, on ne lui pose pas la question.'],
+   ['Vrai, mais tu peux être plus précis : ici, personne à interroger.','Les bonbons sont une quantité, pas un contenant.','La poupée de dedans peut encore en cacher une autre, comme Bella.',]];
+  const chk=()=>{let g=0;R.forEach((r,i)=>{const s=$('#as'+i,B),x=$('#ax'+i,B);if(s.value===''){x.textContent='';return}const ok=+s.value===r[1];g+=ok;x.textContent=(ok?'✓ '+r[2]:'✗ '+KO[i][+s.value])});if(g===4){lim.hidden=false;S.ok.dossiers=1;save();finir()}};
+  if(S.ok.dossiers)R.forEach((r,i)=>$('#as'+i,B).value=r[1]);
+  $$('select',B).forEach(s=>s.onchange=chk);chk()}},
+
+{id:'memoire',st:3,tab:'1. La mémoire',h:'De la poupée à la mémoire',seek:'Décider ce que l’ordinateur doit retenir de chaque poupée.',
+ found:'Deux informations par poupée : ses bonbons, et le moyen de trouver celle de dedans.',miss:'La mémoire est prête. Quelles étapes l’ordinateur doit-il suivre ?',
+ run(h){
+  const w=el('two');h.append(w);const A=el('card'),B=el('card');w.append(A,B);let b=[...BON];
+  B.innerHTML='<div class="co"></div><div class="vr stack" hidden><p class="tx">Touche une poupée pour y ajouter un bonbon, ou retire la plus petite. La mémoire suit.</p><div class="ta"></div><div class="me"></div><p class="msg" aria-live="polite" style="min-height:3em"></p><div class="row"><button class="btn" data-a="x">Retirer la plus petite</button><button class="btn" data-a="r">Revenir au départ</button></div></div>';
+  quiz(A,{key:'memoire',q:'Que doit retenir chaque poupée pour qu’on puisse retrouver tous les bonbons ?',opts:[
+   {t:'Seulement son nombre de bonbons',n:'seul',why:'On saurait qu’Anna en a 3, puis plus rien : aucun moyen d’arriver jusqu’à Bella.'},
+   {t:'Son nombre de bonbons et le total général',n:'tot',why:'Le total changerait dès qu’on ajoute un bonbon quelque part, et il faudrait corriger toutes les poupées. On peut le recalculer quand on veut.'},
+   {t:'Son nombre de bonbons et quelle poupée se trouve dedans',ok:1,why:'Avec le lien « dedans », on part d’Anna et on atteint les autres une par une.'}],
+   draw(x){const d=$('.co',B);d.innerHTML=x.ok?'':`<p class="cap">Avec ta réponse, la mémoire donnerait :</p><div class="mem">${NOMS.map((n,i)=>`<div class="box"><header>${n}</header><div><span>bonbons</span><span>${BON[i]}</span></div>${x.n==='tot'?'<div><span>total</span><span>10</span></div>':''}</div>`).join('')}</div><p class="cap">Aucun lien entre les boîtes.</p>`;$('.vr',B).hidden=!x.ok},
+   onOk:finir});
+  if(S.ok.memoire)$('.vr',B).hidden=false;
+  const p=hot=>{draw($('.ta',B),dolls(b.map((x,i)=>({i,open:true,b:x,click:1,aria:`Ajouter un bonbon à ${NOMS[i]}`}))));$('.me',B).innerHTML=memRow(b.map((x,i)=>({n:NOMS[i],b:x})),v().rien,hot);
+   $$('.doll',B).forEach((d,i)=>d.onclick=()=>{if(b[i]<9)b[i]++;$('.msg',B).innerHTML=md(`Un bonbon de plus dans ${NOMS[i]} : seule sa case \`bonbons\` change. Les autres boîtes ne bougent pas.`);p(i)})};
+  $$('.row button',B).forEach(q=>q.onclick=()=>{if(q.dataset.a==='r'){b=[...BON];$('.msg',B).textContent='';p()}else if(b.length>1){const n=NOMS[b.length-1];b.pop();$('.msg',B).innerHTML=md(`${n} est retirée. La case \`dedans\` de ${NOMS[b.length-1]} contient maintenant \`${v().rien}\`, « aucune poupée ».`);p(b.length-1)}else $('.msg',B).textContent='Il ne reste qu’Anna, on la garde.'});
+  p()}},
+
+{id:'etapes',st:3,tab:'2. Les étapes',h:'Les étapes, en français',seek:'Dire ce que fait une poupée quand on lui demande son total.',
+ found:'Demander, ajouter, annoncer. Le code sera la traduction de ces trois étapes.',miss:'Il faut maintenant décrire une poupée dans le langage choisi.',
+ run(h){
+  const c=el('card','<p class="tx">Clara reçoit la question « combien de bonbons en tout ? ». Remets dans l’ordre ce qu’elle fait.</p><div class="ta"></div>');h.append(c);
+  const sh=(a,b)=>$('.ta',c).innerHTML=dolls([{i:2,open:true,b:4,w:22,on:1,lab:a},{i:3,open:true,b:2,w:17,lab:b}]);sh('?','2, si on lui demande');
+  assemble(c,{fr:1,btn:'Vérifier l’ordre',items:{a:'Ajouter mes bonbons à cette réponse',r:'Annoncer le résultat à celle qui m’a posé la question',d:'Demander son total à la poupée de dedans'},
+   check(s){const j=s.join('');if(s.length<3)return{why:'Il manque des étapes : utilise les trois.'};
+    if(j==='dar'){sh('4 + 2 = 6','annonce 2');return{ok:1,why:'Clara demande à Dina (2), ajoute ses 4, annonce 6 à Bella.'}}
+    if(j[0]==='r'){sh('annonce… ?','pas interrogée');return{why:'Clara annonce avant d’avoir calculé quoi que ce soit. Annoncer termine son travail : rien ne se fait après.'}}
+    if(j[0]==='a'){sh('4 + ?','pas encore interrogée');return{why:'Clara veut ajouter ses bonbons à une réponse qu’elle n’a pas encore demandée.'}}
+    sh('annonce 2','annonce 2');return{why:'Clara répète le 2 de Dina avant d’ajouter ses 4 bonbons. Ils sont perdus pour le total.'}},onOk:finir})}},
+
+{id:'c1',st:3,tab:'3. Une poupée',h:'Décrire une poupée',seek:'Traduire « ses bonbons, et la poupée de dedans ».',code:1,
+ found:'Le type `Poupee` : un nombre, et un lien vers une autre poupée ou vers rien.',miss:'On a le modèle. Il faut fabriquer nos quatre poupées.',
+ run(h){const L=l();
+  const O={c:[{t:'`int dedans;`',d:'int',why:'Un `int` est un nombre. On saurait peut-être combien, mais jamais où se trouve Bella.'},{t:'`struct Poupee *dedans;`',ok:1,why:'L’étoile indique une adresse. Chaque poupée garde l’endroit où se trouve la suivante, et une adresse a toujours la même taille.'},{t:'`struct Poupee dedans;`',d:'inf',why:'Une poupée entière dans chaque poupée, sans fin : sa taille serait infinie. Le compilateur refuse.'}],
+   py:[{t:'`self.dedans = 0`',d:'int',why:'La poupée reçue serait perdue : 0 ne mène à aucune autre poupée.'},{t:'`self.dedans = dedans`',ok:1,why:'On garde le lien vers la poupée reçue. Si on reçoit `None`, on retient qu’il n’y a personne.'},{t:'`self.dedans = Poupee(bonbons, dedans)`',d:'inf',why:'Créer une poupée en créerait une autre, qui en créerait une autre… sans fin. Python s’arrête sur une `RecursionError`.'}],
+   java:[{t:'`int dedans;`',d:'int',why:'Un `int` est un nombre. On saurait peut-être combien, mais jamais où se trouve Bella.'},{t:'`Poupee dedans;`',ok:1,why:'Cette variable peut désigner une autre poupée, ou valoir `null` quand il n’y a personne.'},{t:'`Poupee dedans = new Poupee(0, null);`',d:'inf',why:'Créer une poupée en créerait une autre, qui en créerait une autre… sans fin. Java s’arrête sur une `StackOverflowError`.'}]}[L];
+  const c=el('card');h.append(c);const T=el('stack');h.append(T);const dz=el();
+  quiz(c,{key:'c1'+L,q:'Comment écrire le lien vers la poupée de dedans ?',opts:O,draw(x){dz.innerHTML=x.ok?'':x.d==='int'?memRow([{n:'Anna',b:3,d:'0 ?'},{n:'Bella',b:1,d:'?'}],'')+'<p class="cap">Pas de flèche : Bella est introuvable depuis Anna.</p>':`<div class="mem">${box('Poupee','…','Poupee')}<span class="arr">→</span>${box('Poupee','…','Poupee')}<span class="arr">→</span>${box('Poupee','…','Poupee')}<span class="arr">→ …</span></div>`},
+   onOk(){const r=v().rien,b=(x,y)=>`<div class="mem">${box('Dina',x,y)}</div>`,mod=(x,y)=>`<p class="cap">Le modèle, pas encore de poupée</p><div class="mem"><div class="box"><header>Poupee</header>${x?'<div>bonbons : int</div>':''}${y?`<div>dedans : ${L==='c'?'adresse':'Poupee'}</div>`:''}</div></div>`;
+    const steps=L==='c'?[{t:'s0',d:mod(),m:'On ouvre la description. Aucune case pour l’instant.'},{t:'s1',d:mod(1),m:'Une première case, pour un nombre entier.'},{t:'s2',d:mod(1,1),m:'Une deuxième case, pour l’adresse d’une autre poupée.'},{t:'s3',d:mod(1,1),m:'Le modèle a un nom : `Poupee`. Aucune poupée n’existe encore en mémoire.'}]
+     :[...(L==='java'?[{t:'s0',d:mod(),m:'On ouvre la description. Aucune case pour l’instant.'},{t:'s1',d:mod(1),m:'Une première case, pour un nombre entier.'},{t:'s2',d:mod(1,1),m:'Une deuxième case, qui désignera une autre poupée.'}]:[{t:'s0',d:'<p class="vide">Le type Poupee existe, aucune poupée pour l’instant.</p>',m:'Python enregistre la description.'}]),
+      {t:'ct',d:L==='java'?b(0,r):'<div class="mem"><div class="box"><header>Dina</header><div>(vide)</div></div></div>',m:`On crée Dina avec 2 bonbons et \`${r}\`. ${L==='java'?'Java met d’abord 0 et `null` dans les cases.':'L’objet existe, sans aucune case.'}`},
+      {t:'t1',d:L==='java'?b(2,r):'<div class="mem"><div class="box"><header>Dina</header><div><span>bonbons</span><span>2</span></div></div></div>',m:'Le 2 est rangé dans la case `bonbons` de Dina.'},{t:'t2',d:b(2,r),m:`La case \`dedans\` reçoit \`${r}\` : Dina ne cache personne.`}];
+    trace(T,{rows:STRUCT[L],steps,onEnd:finir})}});
+  c.append(dz)}},
+
+{id:'c2',st:3,tab:'4. Les quatre',h:'Fabriquer les quatre poupées',seek:'Créer Anna, Bella, Clara et Dina en mémoire, bien reliées.',code:1,
+ found:'On construit de la plus petite à la plus grande. Anna suffit ensuite pour retrouver toutes les autres.',miss:'Les bonbons sont en mémoire. Il reste à poser la question.',
+ run(h){const L=l(),r=v().rien;
+  const mk={c:x=>`\`Poupee clara = {4, ${x}};\``,py:x=>`\`clara = Poupee(4, ${x})\``,java:x=>`\`Poupee clara = new Poupee(4, ${x});\``}[L];
+  const O=[L==='c'?{t:mk('dina'),d:'t',why:'`dina` est la poupée entière. La case `dedans` attend une adresse, donc le compilateur refuse.'}:{t:mk('bella'),d:'b',why:`Bella n’existe pas encore, et c’est elle qui contient Clara. ${L==='py'?'Python répond `NameError`.':'Le compilateur refuse.'}`},
+   {t:mk(r),d:'n',why:`Le programme marcherait, mais Clara oublierait Dina. Le total donnerait 8, sans aucune erreur affichée.`},
+   {t:mk(L==='c'?'&dina':'dina'),ok:1,why:L==='c'?'`&` veut dire « l’adresse de ». Clara sait maintenant où trouver Dina.':'Clara retient le lien vers Dina, qui existe déjà.'}];
+  const c=el('card'),T=el('stack'),dz=el();h.append(c,T);
+  quiz(c,{key:'c2'+L,q:'Dina vient d’être créée. Clara a 4 bonbons et contient Dina. Quelle ligne la fabrique ?',opts:O,
+   draw(x){dz.innerHTML=x.ok?'':x.d==='n'?`<div class="mem">${box('Clara',4,r)}${box('Dina',2,r)}</div><p class="cap">Dina est isolée.</p>`:`<div class="mem">${box('Clara',4,x.d==='b'?'Bella ?':'✗')}<span class="arr">→ ?</span>${box('Dina',2,r)}</div>`},
+   onOk(){const d=k=>memRow(NOMS.map((n,i)=>({n,b:BON[i]})).slice(k),r,0)+dolls(NOMS.map((_,i)=>({i,b:BON[i],dim:i<k,open:i>=k,lab:i<k?'pas créée':null})));
+    trace(T,{rows:BUILD[L],steps:[{t:'b3',d:d(3),m:`Dina est créée. Elle ne cache personne : \`dedans\` vaut \`${r}\`.`},{t:'b2',d:d(2),m:'Clara est créée et sa case `dedans` mène à Dina.'},{t:'b1',d:d(1),m:'Bella est créée et mène à Clara.'},{t:'b0',d:d(0),m:'Anna est créée et mène à Bella. Suis les flèches : la rangée du début est entière.'}],onEnd:finir})}});c.append(dz)}},
+
+{id:'c3',st:3,tab:'5. L’appel',h:'La fonction qui s’appelle elle-même',seek:'Traduire « demander, ajouter, annoncer », et essayer.',code:1,
+ found:'L’appel récursif descend bien de poupée en poupée. Arrivé au bout, le programme plante.',miss:'Il manque ce qui dit « stop ». C’est la clé de notre question de départ.',
+ run(h){const L=l(),V0=v(),r=V0.rien;
+  const line=x=>L==='py'?`reste = total(${x})`:`int reste = total(${x});`;
+  const c=el('card'),T=el('stack'),dz=el();h.append(c,T);
+  quiz(c,{key:'c3'+L,q:`Anna est la poupée \`p\`. Que mettre dans \`${line(' … ')}\` pour savoir combien de bonbons se cachent plus bas ?`,opts:[
+   {t:`\`${V0.ded}\``,ok:1,why:'On pose la même question à la poupée de dedans. Elle est plus petite, on avance donc vers la fin.'},
+   {t:'`p`',d:'p',why:`Anna se poserait la question à elle-même, encore et encore. Les appels s’empilent jusqu’à remplir la mémoire prévue : ${V0.debord}.`},
+   {t:`\`${V0.bon}\``,d:'b',why:`On donnerait le nombre 3 à une fonction qui attend une poupée. ${L==='py'?'Python plante en cherchant `dedans` dans le nombre 3.':'Le compilateur proteste.'}`}],
+   draw(x){dz.innerHTML=x.ok?'':x.d==='p'?pile([1,2,3,4].map(()=>({n:'total(Anna)',t:'attend total(Anna)',c:'x'})).concat({n:'…',t:'sans fin'})):pile([{n:'total(Anna)',t:'attend…'},{n:'total(3)',t:'3 n’est pas une poupée',c:'x'}])},
+   onOk(){const st=[],frames=k=>NOMS.slice(0,k+1).map((n,i)=>({n:`total(${n})`,t:i<k?`attend ${NOMS[i+1]}`:'en cours',c:i===k?'a':''}));
+    const dd=(k,f)=>dolls(NOMS.map((_,i)=>({i,open:i<=k,b:i<=k?BON[i]:null,on:i===k,lab:i<=k?(i<k?'attend':'répond ?'):null})))+pile(f);
+    NOMS.forEach((n,k)=>{st.push({t:'sig',d:dd(k,frames(k)),m:k?`Un nouvel appel commence, avec son propre \`p\` : ${n}. ${NOMS[k-1]} attend.`:'Le programme appelle `total` sur Anna. `p` désigne Anna.'});
+     st.push({t:'call',d:dd(k,frames(k)),m:k<3?`On a besoin du total de ${NOMS[k+1]}. La fonction se rappelle, et cet appel se met en attente.`:`Dina veut interroger sa poupée de dedans. Sa case \`dedans\` contient \`${r}\`. On appelle donc \`total(${r})\`.`})});
+    const f4=[...NOMS.map((n,i)=>({n:`total(${n})`,t:i<3?`attend ${NOMS[i+1]}`:`attend ${r}`})),{n:`total(${r})`,t:'en cours',c:'a'}];
+    st.push({t:'sig',d:dd(4,f4),m:`Cette fois, \`p\` vaut \`${r}\`. Il n’y a aucune poupée.`});
+    st.push({t:'call',d:dd(4,[...f4.slice(0,4),{n:`total(${r})`,t:'✗ plantage',c:'x'}]),m:`On cherche la case \`dedans\` d’une poupée qui n’existe pas. Le programme s’arrête : \`${V0.crash}\`.${L==='c'?' (C’est ce qu’on observe d’habitude ; le C ne garantit rien ici.)':''} Aucun total n’est affiché.`});
+    trace(T,{rows:fnRows(L,false),steps:st,onEnd:finir})}});c.append(dz)}},
+
+{id:'c4',st:3,tab:'6. L’arrêt',h:'Dire quand s’arrêter',seek:'Réparer le plantage en ajoutant le cas de base.',code:1,
+ found:'Descente jusqu’au cas de base, puis remontée : 0, 2, 6, 7, 10. La fonction ne tourne pas en rond.',miss:'Il reste à rassembler les morceaux dans un vrai programme.',
+ run(h){const L=l(),V0=v(),r=V0.rien,s=L==='py'?'':';';
+  const c=el('card'),c2=el('card'),T=el('stack'),dz=el();h.append(c,T,c2);c2.hidden=true;let a=!!S.ok['c4b'+L],b=false;const f=()=>a&&b&&finir();
+  quiz(c,{key:'c4'+L,q:`On ajoute un test : si \`p\` vaut \`${r}\`, il n’y a pas de poupée. Que doit répondre la fonction ?`,opts:[
+   {t:`\`return 1${s}\``,d:[11,8,7,3],why:'Le programme ne plante plus, mais il invente un bonbon. Dina annonce 3 et Anna 11. Une erreur discrète est plus dangereuse qu’un plantage.'},
+   {t:`\`return ${V0.bon}${s}\``,d:0,why:`\`p\` vaut \`${r}\` : il n’y a pas de poupée, donc pas de case \`bonbons\` à lire. Même plantage qu’avant.`},
+   {t:`\`return 0${s}\``,ok:1,why:'Aucune poupée, aucun bonbon. Et ajouter 0 ne change pas le total de Dina.'}],
+   draw(x){dz.innerHTML=x.ok?'':x.d?reponses(x.d.map(n=>`annonce ${n}`)):pile([{n:'total(Dina)',t:`attend ${r}`},{n:`total(${r})`,t:'✗ plantage',c:'x'}])},
+   onOk(){
+    T.append(el('tx','Chaque appel a ses propres variables <code>p</code> et <code>reste</code>, rangées sur la <b>pile d’appels</b>. Un appel en attente les garde intactes. C’est ce qui permet à Anna de retrouver ses 3 bonbons à la fin.','p'));
+    const A=[10,7,6,2],st=[],F=(k,o)=>{const x=NOMS.slice(0,Math.min(k,3)+1).map((n,i)=>({n:`total(${n})`,t:i<k?`attend ${NOMS[i+1]||r}`:(o||'en cours'),c:i===k?'a':''}));if(k===4)x.push({n:`total(${r})`,t:o||'en cours',c:'a'});return x};
+    const dd=(k,o,ans=9)=>dolls(NOMS.map((_,i)=>({i,open:i<=k,b:i<=k||i>=ans?BON[i]:null,on:i===k,go:i>=ans,lab:i>=ans?`annonce ${A[i]}`:i<k?'attend':null})))+pile(k<0?[]:F(k,o));
+    NOMS.forEach((n,k)=>{st.push({t:'sig',d:dd(k),m:k?`Nouvel appel : \`p\` désigne ${n}.`:'Le programme appelle `total` sur Anna.'},{t:'if',d:dd(k),m:`${n} existe : le test est faux, on passe à la suite.`},{t:'call',d:dd(k),m:k<3?`On interroge ${NOMS[k+1]}. L’appel sur ${n} se met en attente.`:`On interroge la case \`dedans\` de Dina, qui vaut \`${r}\`.`})});
+    st.push({t:'sig',d:dd(4),m:`Nouvel appel : \`p\` vaut \`${r}\`.`},{t:'if',d:dd(4),m:'Cette fois, le test est vrai.'},{t:'r0',d:dd(4,'rend 0'),m:'Cas de base : on rend 0 sans se rappeler. La descente est finie.'});
+    for(let k=3;k>=0;k--){const re=k<3?A[k+1]:0;st.push({t:'call',d:dd(k,`reste = ${re}`,k+1),m:`Retour à l’appel sur ${NOMS[k]}, là où il attendait. \`reste\` reçoit ${re}.`},{t:'ret',d:dd(k,`rend ${BON[k]} + ${re} = ${A[k]}`,k+1),m:`${BON[k]} + ${re} = ${A[k]}. ${k?`${NOMS[k]} annonce ${A[k]} à ${NOMS[k-1]}, et son appel disparaît de la pile.`:'Anna annonce 10. C’est le même total que quand tu as compté à la main.'}`})}
+    trace(T,{rows:fnRows(L,true),steps:st,onEnd(){b=true;c2.hidden=false;f()}})}});c.append(dz);
+  const d2=el();quiz(c2,{key:'c4b'+L,q:'Et si on plaçait ce test après la ligne de l’appel récursif ?',opts:[
+   {t:'Rien ne change, le test est toujours là',d:1,why:`Présent, oui, mais trop tard : avec \`p\` à \`${r}\`, la ligne de l’appel lit \`${V0.ded}\` avant que le test soit atteint.`},
+   {t:'Le programme plante comme avant',ok:1,why:`La ligne de l’appel lit \`${V0.ded}\` alors que \`p\` vaut \`${r}\`. Le test n’a pas le temps de protéger. On vérifie donc toujours avant de descendre.`},
+   {t:'Les bonbons sont comptés deux fois',d:1,why:'L’addition ne se fait qu’une fois par poupée, et on n’arrive même pas jusque-là.'}],
+   draw(x){d2.innerHTML=pile([{n:'total(Dina)',t:`attend ${r}`},{n:`total(${r})`,t:`✗ lit ${V0.ded} avant le test`,c:'x'}])},onOk(){a=true;f()}});c2.append(d2)}},
+
+{id:'prog',st:3,tab:'7. Le programme',h:'Le programme complet',seek:'Le lancer chez toi, et prévoir son affichage après un changement.',code:1,
+ found:'Un programme entier, dont tu connais l’origine de chaque ligne.',miss:'Saurais-tu refaire ce raisonnement sans poupées et sans aide ? À toi.',
+ run(h){const L=l(),rows=progRows(L),r=el('row',`<button class="btn p">Copier le programme</button><span class="cap" aria-live="polite">à enregistrer sous <code>${v().fichier}</code></span>`);
+  const w=el('two'),A=el('card',`<h3>Pour le lancer</h3><pre class="out">${esc(v().cmd)}</pre><h3>Ce qui s’affiche</h3><pre class="out">Total : 10 bonbons</pre>`),B=el('card');
+  h.append(r,codeBlock(rows,{wide:1}),w);w.append(A,B);
+  $('button',r).onclick=async()=>{const t=codeText(rows);let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){ok=false}a.remove()}$('.cap',r).innerHTML=ok?`Copié. À enregistrer sous <code>${v().fichier}</code>`:'La copie est bloquée ici. Sélectionne le code à la main.'};
+  quiz(B,{key:'prog',q:'Tu remplaces les 4 bonbons de Clara par 10. Quel total s’affiche ?',opts:[
+   {t:'14',d:[14,11,10,'?'],why:'14, c’est 3 + 1 + 10. Il manque les 2 bonbons de Dina, annoncés à Clara avant qu’elle réponde.'},
+   {t:'16',ok:1,d:[16,13,12,2],why:'Dina annonce 2, Clara 12, Bella 13, Anna 16. Une seule valeur a changé, la fonction reste la même.'},
+   {t:'20',d:['20 ?',13,12,2],why:'20, c’est l’ancien total plus 10. Les 4 anciens bonbons de Clara ont été remplacés, ils ne comptent plus.'}],
+   draw(x){$('.dz',B)?.remove();B.append(el('dz',dolls(x.d.map((n,i)=>({i,open:true,b:i===2?10:BON[i],lab:`${n}`})))))},onOk:finir})}},
+
+{id:'d1',st:4,tab:'Réparer',h:'Défi 1 : réparer',seek:'Trouver la ligne fautive dans une fonction qui compte les poupées.',code:1,
+ found:'Quand un résultat est décalé, on regarde d’abord ce que répond le cas de base.',miss:'Réparer, c’est fait. Peux-tu compléter une fonction ?',
+ run(h){const L=l(),s=L==='py'?'':';',w=el('two'),A=el('stack'),B=el('card');h.append(w);w.append(A,B);
+  A.innerHTML='<p class="tx">Il y a 4 poupées, et <code>compter(anna)</code> donne 5.</p>'.replace('anna',L==='c'?'&amp;anna':'anna');A.append(codeBlock(compterRows(L,false)));
+  const dz=el('',reponses(['dit 5','dit 4','dit 3','dit 2']));
+  quiz(B,{key:'d1',res:'d1',q:'Quel changement donne 4 ?',opts:[
+   {t:`Dernière ligne : \`return reste${s}\``,d:['dit 1','dit 1','dit 1','dit 1'],why:'Plus personne ne se compte. Le 1 du cas de base remonte tel quel, et Anna annonce 1.'},
+   {t:'Appel récursif : `compter(p)`',d:['attend','jamais atteinte','jamais atteinte','jamais atteinte'],why:'La question ne rétrécit plus. Anna s’interroge elle-même sans fin et le programme plante.'},
+   {t:`Cas de base : \`return 0${s}\``,ok:1,d:['dit 4','dit 3','dit 2','dit 1'],why:'Dina disait 2 alors qu’elle est seule : l’erreur venait d’en dessous. « Aucune poupée » comptait pour une.'}],
+   draw(x){dz.innerHTML=reponses(x.d)},onOk(){A.innerHTML='<p class="q">La version réparée</p>';A.append(codeBlock(compterRows(L,true)));finir()}});B.append(dz)}},
+
+{id:'d2',st:4,tab:'Compléter',h:'Défi 2 : compléter',seek:'Trouver le plus grand nombre de bonbons caché dans une seule poupée.',code:1,
+ found:'La structure ne change pas : un arrêt, un appel plus petit, puis une décision. Ici on compare au lieu d’additionner.',miss:'Encore faut-il savoir quand cette méthode est un bon choix.',
+ run(h){const L=l(),V0=v(),n=V0.max,w=el('two'),A=el('stack'),B=el('card');h.append(w);w.append(A,B);let faux=0;
+  const O=[['1','0',V0.bon],[`${n}(p)`,V0.ded,`${n}(${V0.ded})`],['reste',`${V0.bon} + reste`,V0.bon]],G=[1,2,2];
+  const W=[['Avec 1, une poupée seule et vide aurait un record de 1 bonbon. Le deuxième test le montre.','Aucune poupée, donc 0.',`\`p\` vaut \`${V0.rien}\` à cet endroit : aucune case à lire.`],
+   ['La question ne rétrécit pas : appels sans fin.','C’est une poupée. Il faut lui poser la question pour obtenir un nombre.','La même question, sur la poupée de dedans.'],
+   ['On vient de vérifier que `p` fait mieux, et on rend quand même l’ancien record.','Additionner, c’était pour le total. Ici on veut un seul nombre, le plus grand.','`p` détient le nouveau record.']];
+  const solved=()=>{A.innerHTML='<p class="q">La fonction complète</p>';A.append(codeBlock(maxRows(L,true)));B.innerHTML='<p class="q">Résultat</p>'+reponses(['dit 4','dit 4','dit 4','dit 2'])+`<p class="tx">Dina dit 2, Clara fait mieux avec 4. Bella et Anna n’ont pas mieux et font remonter ce 4.</p>`;finir()};
+  if(S.ok.d2)return solved();
+  A.append(codeBlock(maxRows(L,false),{html:r=>hl(r[1]).replace(/@(?:<span class="nu">)?(\d)(?:<\/span>)?/,(_,k)=>`<select aria-label="Trou ${k}" id="t${k-1}"><option value="">trou ${k}…</option>${O[k-1].map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('')}</select>`)}));
+  B.innerHTML='<p class="tx">Choisis les trois morceaux, puis teste. Rangée habituelle : 3, 1, 4, 2. La bonne réponse est 4.</p><button class="btn p">Tester</button><div class="rs stack" aria-live="polite"></div>';
+  $('.btn',B).onclick=()=>{const p=[0,1,2].map(i=>$('#t'+i,A).value),rs=$('.rs',B);if(p.includes('')){rs.innerHTML='<p>Il reste un trou à remplir.</p>';return}
+   const q=p.map(Number);let out,crash='';
+   if(q[1]===1)crash=L==='py'?'TypeError : on compare un nombre et une poupée':'Le compilateur proteste : un entier était attendu';
+   else if(q[1]===0)crash='Les appels ne s’arrêtent jamais : la pile déborde';else if(q[0]===2)crash='Plantage dans le cas de base';
+   const sim=a=>{const r=[];let re=q[0]===0?1:0;for(let i=a.length-1;i>=0;i--){re=a[i]>re?[re,a[i]+re,a[i]][q[2]]:re;r[i]=re}return r};
+   if(crash)out=`<p><b>✗ ${esc(crash)}.</b></p>`+pile([{n:`${n}(Anna)`,t:q[1]===0?`attend ${n}(Anna)`:'✗',c:'x'}]);else{const a=sim(BON),b=sim([0]);out=reponses(a.map(x=>`dit ${x}`))+`<table><tr><th>Test</th><th class="n">Attendu</th><th class="n">Obtenu</th></tr><tr><td>3, 1, 4, 2</td><td class="n">4</td><td class="n">${a[0]} ${a[0]===4?'✓':'✗'}</td></tr><tr><td>une seule poupée, 0 bonbon</td><td class="n">0</td><td class="n">${b[0]} ${b[0]===0?'✓':'✗'}</td></tr></table>`}
+   const good=q.every((x,i)=>x===G[i]);
+   rs.innerHTML=out+q.map((x,i)=>`<div class="fb ${x===G[i]?'ok':'ko'}"><b>${x===G[i]?'✓':'✗'} Trou ${i+1}.</b> ${md(W[i][x])}</div>`).join('');
+   if(good){S.ok.d2=1;note('d2',faux?'aide':'seul');solved()}else{faux++;rate('d2')}}}},
+
+{id:'d3',st:4,tab:'Reconnaître',h:'Défi 3 : reconnaître',seek:'Dire quand la récursivité convient, et ce qu’elle coûte.',code:1,
+ found:'Elle convient quand le problème contient une version plus petite de lui-même. Son coût dépend du nombre d’appels et de ceux qui attendent.',miss:'Dernière marche : écrire une fonction pour un problème nouveau.',
+ run(h){
+  const Z=[['Un forum : chaque commentaire peut recevoir des réponses, qui peuvent aussi en recevoir. On veut tout compter.',1,'Un commentaire contient des commentaires, sans limite de profondeur. Compter = moi + le compte de chacune de mes réponses.','Avec une boucle simple, combien de niveaux de réponses prévoir ? On ne le sait pas. Chaque réponse est elle-même un petit forum.'],
+   ['Convertir un prix de dinars en euros.',0,'Une multiplication suffit. Aucun cas plus petit du même problème là-dedans.','Quel serait le cas plus petit ? Il n’y en a pas : une multiplication donne directement la réponse.'],
+   ['Sortir d’un labyrinthe : depuis chaque case, on essaie les cases voisines pas encore visitées.',1,'« Trouver la sortie depuis ici » devient la même question depuis la case voisine. On marque les cases visitées pour que le problème rétrécisse vraiment.','Regarde la question posée après un pas : c’est encore « trouver la sortie depuis ici », avec moins de cases à visiter.'],
+   ['Afficher les 30 notes d’une classe, rangées dans un tableau.',0,'On pourrait, mais une boucle le fait plus simplement, sans empiler d’appels. Il n’y a qu’un niveau, rien d’emboîté.','C’est possible, mais 30 notes à la suite se parcourent avec une boucle, plus lisible. La récursivité devient utile quand les choses s’emboîtent.']];
+  const c=el('card');h.append(c);const co=el('stack');h.append(co);let k=0,faux=0;
+  const cout=()=>{co.innerHTML='';const L=l(),a=el('card');co.append(a);
+   quiz(a,{key:'d3c',q:'Combien d’appels à `total` pour une rangée de 1 000 poupées ?',opts:[
+    {t:'1 000 000',why:'Il faudrait que chaque poupée interroge toutes les autres. Chacune interroge seulement celle de dedans.'},
+    {t:'1 001',ok:1,why:`Un par poupée, plus celui du cas de base. Et ils attendent tous en même temps sur la pile.${L==='py'?' Python s’arrête par défaut autour de 1 000 appels en attente : ici, il afficherait une `RecursionError`.':' 1 000 passe sans souci ; avec des millions, la pile finit par déborder.'} Pour une simple rangée, une boucle éviterait cette attente.`},
+    {t:'1 000',why:'Presque : pense à l’appel qui tombe sur « aucune poupée » et rend 0.'}],
+    wrong:n=>{note('d3',faux+n?'aide':'seul')},
+    onOk(){const b=el('card',`<p class="tx">Une fonction peut aussi se rappeler <b>deux fois</b>. Voici <code>fib</code>, qui calcule la suite de Fibonacci. Change <code>n</code> et compare les nombres d’appels.</p>`);b.append(codeBlock(fibRows(L),{wide:1}));
+     const g=el('stack');b.append(g);const f=n=>{let x=1,y=1;for(let i=2;i<=n;i++)[x,y]=[y,x+y+1];return y};
+     const sh=n=>{draw(g,`<div class="row"><span class="cap">Taille n :</span>${[5,10,20,30].map(x=>`<button class="btn ${x===n?'p':''}" aria-pressed="${x===n}" data-f="n${x}" data-n="${x}">${x}</button>`).join('')}</div><table><tr><th>Fonction</th><th class="n">Appels pour n = ${n}</th></tr><tr><td>total, un appel récursif</td><td class="n">${(n+1).toLocaleString('fr-FR')}</td></tr><tr><td>fib, deux appels récursifs</td><td class="n">${f(n).toLocaleString('fr-FR')}</td></tr></table><p class="tx">Passer de 20 à 30 ajoute 10 appels à <code>total</code>. Pour <code>fib</code>, le nombre d’appels est multiplié par 123, car les mêmes calculs sont refaits.</p>`);$$('[data-n]',g).forEach(q=>q.onclick=()=>sh(+q.dataset.n))};sh(5);co.append(b);finir()}})};
+  const next=()=>{c.innerHTML='';if(k===4||S.ok.d3s){S.ok.d3s=1;save();c.innerHTML=`<p class="q">Tes quatre situations</p><table>${Z.map(z=>`<tr><td>${z[1]?'✓ convient':'✗ inutile'}</td><td>${z[0]}</td></tr>`).join('')}</table>`;cout();return}
+   const z=Z[k];c.append(el('cap',`Situation ${k+1} sur 4`,'p'),el('big',z[0],'p'));
+   quiz(c,{q:'La récursivité est-elle un bon choix ?',opts:[{t:'Oui, elle convient',ok:z[1],why:z[1]?z[2]:z[3]},{t:'Non, il y a plus simple',ok:!z[1],why:z[1]?z[3]:z[2]}],wrong:n=>{if(n){faux+=n;rate('d3')}},onOk(){k++;const b=el('btn p',k<4?'Situation suivante':'Passer au coût','button');c.append(b);b.onclick=next}})};
+  next()}},
+
+{id:'d4',st:4,tab:'Écrire',h:'Défi 4 : écrire',seek:'Écrire une fonction qui additionne les chiffres d’un nombre : 472 donne 4 + 7 + 2 = 13.',code:1,
+ found:'Sans poupée ni dossier, le raisonnement est le même : cas plus petit, arrêt, combinaison.',miss:'Il reste à relire ta réponse du tout début.',
+ run(h){const L=l(),I=sommeLines(L),c=el('card');h.append(c);let faux=0,ind=0;
+  c.innerHTML=`<p class="tx">Assemble le corps de <code>somme(n)</code>, avec <code>n</code> positif ou nul. Certaines lignes sont des pièges. Tes lignes seront testées sur trois nombres.</p>`;
+  const cor=(vu)=>{const d=el('card',`<h3>Le corrigé, en raisonnant</h3><ol><li><b>Plus petit :</b> 472 sans son dernier chiffre, c’est 47. Même question, un chiffre de moins.</li><li><b>Arrêt :</b> un nombre d’un seul chiffre est sa propre somme.</li><li><b>Combiner :</b> si 47 donne 11, il reste à ajouter 2 : 13.</li></ol>`);d.append(codeBlock(sommeRows(L),{wide:1}));h.append(d);finir()};
+  const run=(seq,n,dep=0)=>{if(dep>40)throw'inf';let re;for(const x of seq){if(x==='A'){if(n<10)return n}else if(x==='E'){if(n<10)return 0}else if(x==='B')re=run(seq,Math.floor(n/10),dep+1);else if(x==='D')re=run(seq,n,dep+1);else{if(re===undefined)throw'reste';return(x==='C'?n%10:n)+re}}throw'rien'};
+  const TR={D:'`somme(n)` repose la même question sur le même nombre : elle ne rétrécit pas.',F:'`n + reste` ajoute le nombre entier. On veut seulement son dernier chiffre.',E:'Rendre 0 pour un nombre d’un chiffre fait disparaître ce chiffre : le 4 de 472 est perdu.'};
+  const ER={inf:'appels sans fin',reste:'reste n’existe pas',rien:'aucune réponse'};
+  const as=assemble(c,{btn:'Tester',items:I,check(s){
+    if(!s.length)return{why:'Ajoute au moins une ligne.'};
+    const t=[[472,13],[7,7],[1000,1]].map(([n,a])=>{let o;try{o=run(s,n)}catch(e){o=e}return{n,a,o,ok:o===a}});
+    const html=`<table style="margin-bottom:14px"><tr><th>Test</th><th class="n">Attendu</th><th class="n">Obtenu</th></tr>${t.map(x=>`<tr><td>somme(${x.n})</td><td class="n">${x.a}</td><td class="n">${ER[x.o]||x.o} ${x.ok?'✓':'✗'}</td></tr>`).join('')}</table>`;
+    const all=t.every(x=>x.ok),j=s.join('');if(j==='ABC')return{ok:1,html,why:'Les trois tests passent. La question rétrécit, s’arrête, et chaque retour ajoute un chiffre.'};
+    faux++;rate('d4');let w;const os=t.map(x=>x.o),iR=s.findIndex(x=>'BD'.includes(x)),iT=s.findIndex(x=>'AE'.includes(x));
+    if(all)w=s.includes('E')||s.length>3?'Le résultat est bon, mais une de tes lignes ne sert jamais. Retire-la.':'Presque.';
+    else if(s.includes('B')&&s.includes('D'))w='Tu calcules `reste` deux fois. Garde un seul appel récursif. '+TR.D;
+    else if(iT<0)w='Rien ne dit quand s’arrêter. Il manque un cas de base.';
+    else if(iR<0)w='Aucune ligne ne pose la question sur un nombre plus petit. Il manque l’appel récursif.';
+    else if(iR<iT)w='L’appel récursif passe avant le test d’arrêt, qui n’est donc jamais atteint.';
+    else if(s.includes('D'))w=TR.D;else if(os.includes('reste'))w='Tu utilises `reste` avant de l’avoir calculé.';
+    else if(!s.includes('C')&&!s.includes('F'))w='La fonction calcule `reste`, puis n’annonce rien. Il manque la dernière étape.';
+    else if(s.includes('E')&&(s.indexOf('A')<0||s.indexOf('E')<s.indexOf('A')))w=TR.E;else w=TR.F;
+    return{html,why:w}},
+   onOk(){if(!S.ok.d4){S.ok.d4=1;note('d4',faux||ind?'aide':'seul');cor()}else finir()}});
+  const H=['Quel nombre ressemble à 472, en plus court, et donne presque la réponse ?',`Diviser par 10 enlève le dernier chiffre (47). Le reste de cette division le donne (2) : c’est \`n % 10\`.`,'Commence par le cas où il n’y a rien à découper : un seul chiffre. Ensuite l’appel sur le nombre raccourci, enfin l’addition.'];
+  const r=el('stack',`<div class="hs stack" aria-live="polite"></div><div class="row"><button class="btn" data-a="h">Indice 1 sur 3</button><button class="btn" data-a="c">Voir le corrigé</button></div>`);c.append(r);
+  if(S.ok.d4){r.hidden=true;cor()}
+  r.onclick=e=>{const a=e.target.dataset.a;if(a==='h'&&ind<3){$('.hs',r).append(el('fb',md(H[ind])));ind++;rate('d4');e.target.textContent=ind<3?`Indice ${ind+1} sur 3`:'Plus d’indice';e.target.disabled=ind===3}
+   if(a==='c'){if(!S.ok.d4){note('d4','revoir');S.ok.d4=1;save();cor()}e.target.disabled=true}}}},
+
+{id:'bilan',st:4,tab:'Bilan',h:'Ce que tu sais maintenant',seek:'Répondre à la question du début, dans un cas plus difficile.',found:'',miss:'',
+ run(h){
+  const w=el('two'),A=el('card'),B=el('card'),R=el('stack');h.append(w,R);w.append(A,B);
+  const tree=o=>{const n=(x,s='')=>`<div><div class="dos"><span>${x}</span><span class="st8">${o?`répond n° ${o.indexOf(x)+1}`:''}</span></div>${s?`<div class="tree">${s}</div>`:''}</div>`;return`<div class="tree">${n('Photos',n('Été',n('Plage')+n('Dîner'))+n('Hiver'))}</div>`};
+  const dt=el('',tree());
+  A.innerHTML='<p class="tx">On demande son poids au dossier Photos. Les sous-dossiers sont interrogés de haut en bas.</p>';A.append(dt);
+  const OP=[{t:'Photos, Été, Plage, Dîner, Hiver',o:['Photos','Été','Plage','Dîner','Hiver'],why:'C’est l’ordre dans lequel on les interroge. Photos attend encore Été et Hiver : il ne peut pas répondre.'},
+   {t:'Plage, Dîner, Hiver, Été, Photos',o:['Plage','Dîner','Hiver','Été','Photos'],why:'Les dossiers sans sous-dossier d’abord, l’idée est tentante. Mais Été a tout reçu dès que Dîner a répondu : il finit avant qu’on interroge Hiver.'},
+   {t:'Plage, Dîner, Été, Hiver, Photos',ok:1,o:['Plage','Dîner','Été','Hiver','Photos'],why:'Été répond dès que ses deux sous-dossiers ont répondu. Photos, interrogé en premier, répond en dernier.'}];
+  let first=null;
+  quiz(B,{key:'final',res:'final',q:'Dans quel ordre les dossiers donnent-ils leur réponse ?',opts:OP,draw(x){if(first===null&&S.fin==null){first=x.t;S.fin=x.t;save()}dt.innerHTML=tree(x.o)},onOk(){
+   const N={d1:['Réparer un cas de base','d1'],d2:['Compléter une fonction','d2'],d3:['Reconnaître et estimer le coût','d3'],d4:['Écrire une fonction','d4'],final:['Suivre l’ordre des réponses','dossiers']},M={seul:'✓ réussi seul',aide:'~ réussi avec aide',revoir:'↺ à revoir'};
+   const back={d1:'c4',d2:'c3',d3:'dossiers',d4:'etapes',final:'regle'};
+   R.innerHTML=`<div class="two"><div class="card"><h3>Tes deux réponses</h3><p class="tx"><b>Au début,</b> « Laquelle répond la première ? » : ${S.prev==null?'tu n’avais pas répondu.':PREV[S.prev]+(S.prev===1?' ✓':' ✗')}</p><p class="tx"><b>Maintenant, au premier essai :</b> ${S.fin} ${S.fin===OP[2].t?'✓':'✗'}</p><p class="tx">Chez les poupées, la plus petite répond la première. Ici, il y a plusieurs « plus petites », et chaque dossier attend seulement les siens.</p></div>
+   <div class="card"><h3>${Q}</h3><p class="tx">Parce qu’elle ne repose jamais tout à fait la même question. Chaque appel porte sur un cas plus petit. Un jour, elle atteint un cas dont elle connaît la réponse, et les appels en attente se terminent un par un.</p></div></div>
+   <div class="two"><div class="card"><h3>À retenir</h3><ol><li>Un cas de base qui répond sans se rappeler.</li><li>Un appel récursif sur un cas strictement plus petit.</li><li>Une ligne qui combine la réponse reçue avec sa propre part.</li><li>Le test d’arrêt passe avant l’appel.</li><li>Chaque appel en attente occupe la pile.</li></ol></div>
+   <div class="card"><h3>Ton bilan</h3><table>${Object.keys(N).map(k=>`<tr><td>${N[k][0]}</td><td>${M[S.res[k]]||'pas encore fait'}</td><td>${S.res[k]==='seul'?'':`<button class="btn" data-go="${S.res[k]?back[k]:N[k][1]}">${S.res[k]?'Revoir le cours':'Y aller'}</button>`}</td></tr>`).join('')}</table><button class="btn" data-go="!">Tout recommencer</button></div></div>`;
+   R.onclick=e=>{const g=e.target.dataset.go;if(g==='!'){const n=vide();n.theme=S.theme;n.lang=S.lang;S=n;save();go('essayer')}else if(g)go(g)};
+   S.done.bilan=1;save();bar()}})}}
+];
+
+/* ===== Navigation ===== */
+const TH={velours:['Velours','sombre, brun et rose, à pois'],papier:['Papier','clair et sobre, pour projeter'],affiche:['Affiche','jaune vif, gros traits']};
+function bar(){const cur=E.find(e=>e.id===S.at);
+ draw($('#nav'),ETAPES.map((n,i)=>{const es=E.filter(e=>e.st===i),d=es.filter(e=>S.done[e.id]).length;return`<button aria-label="Étape ${i+1} : ${n}, ${d} sur ${es.length} faits" data-f="s${i}" data-go="${es[0].id}" ${cur.st===i?'aria-current="step"':''}><span class="no">${i+1}. </span><span class="nm">${n}</span>${d===es.length?' ✓':d?` <small>${d}/${es.length}</small>`:''}</button>`}).join(''));
+ draw($('#lang'),Object.keys(LANGS).map(k=>`<button data-f="${k}" data-l="${k}" aria-pressed="${S.lang===k}">${LANGS[k]}</button>`).join(''));
+ const sb=$('.sub');if(sb)draw(sb,subs(cur))}
+const subs=cur=>E.filter(e=>e.st===cur.st).map(e=>`<button data-f="${e.id}" data-go="${e.id}" ${e===cur?'aria-current="page"':''}>${e.tab}${S.done[e.id]?' ✓':''}</button>`).join('');
+function render(){const e=E.find(x=>x.id===S.at)||E[0],m=$('main'),i=E.indexOf(e);S.at=e.id;m.innerHTML='';
+ if(e.tab)m.append(el('sub',subs(e),'nav')),$('.sub').setAttribute('aria-label','Parties de l’étape');
+ if(!e.hero)m.append(el('stack',`<h2 tabindex="-1">${e.h}</h2><p class="seek"><b>On cherche :</b> ${md(e.seek)}</p>`));
+ const h=el('stack'),f=el('found');f.hidden=true;f.setAttribute('aria-live','polite');m.append(h,f);
+ const nx=E[i+1],pv=E[i-1],n=el('next',(pv?`<button class="btn" data-go="${pv.id}">Revenir</button>`:'<span></span>')+(nx?`<button class="btn" data-go="${nx.id}">${nx.st!==e.st?`Étape ${nx.st+1} : ${ETAPES[nx.st]}`:nx.h}</button>`:''));m.append(n);
+ finir=()=>{if(!e.found){return}f.hidden=false;f.innerHTML=`<p class="tx"><b>On vient de trouver :</b> ${md(e.found)}</p><p class="tx"><b>Il manque encore :</b> ${md(e.miss)}</p>`;const b=n.lastElementChild;if(b)b.className='btn p';S.done[e.id]=1;save();bar()};
+ e.run(h);bar();document.title=(e.h||'La récursivité')+' · La récursivité'}
+function go(id){S.at=id;save();render();window.scrollTo(0,0);const t=$('main h2');t&&t.focus({preventScroll:true})}
+function theme(t){S.theme=TH[t]?t:'velours';document.documentElement.dataset.th=S.theme;save();$('#ambs').innerHTML=Object.keys(TH).map(k=>`<button data-t="${k}" aria-pressed="${k===S.theme}">${k===S.theme?'● ':'○ '}${TH[k][0]}<small>${TH[k][1]}</small></button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+ if(b&&b.closest('#nav,.sub,.next')&&b.dataset.go)go(b.dataset.go);
+ if(b&&b.dataset.l&&b.dataset.l!==S.lang){S.lang=b.dataset.l;save();const y=scrollY;render();scrollTo(0,y)}
+ if(b&&b.id==='amb'){const o=$('#ambs').hidden;$('#ambs').hidden=!o;b.setAttribute('aria-expanded',o);return}
+ if(b&&b.dataset.t&&b.closest('#ambs')){theme(b.dataset.t);$('#amb').focus()}
+ $('#ambs').hidden=true;$('#amb').setAttribute('aria-expanded',false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ambs').hidden){$('#ambs').hidden=true;$('#amb').setAttribute('aria-expanded',false);$('#amb').focus()}});
+if(!LANGS[S.lang])S.lang='c';
+theme(S.theme);render();
+</script>
+</body>
+</html>

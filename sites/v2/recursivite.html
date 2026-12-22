@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La récursivité, une poupée à la fois</title>
+<style>
+:root{--bg:#241917;--card:#33241f;--line:#5d443b;--txt:#f8ece4;--soft:#d9c0b5;--rose:#e6aeb0;--ink:#2a1a17;--code:#1a1210;--ok:#b5d9a8;--ko:#f7ab96;--gold:#efc271}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--txt);background:var(--bg) radial-gradient(#e6aeb014 3px,transparent 3.5px) 0 0/34px 34px;font:18px/1.55 ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.9rem);color:var(--rose)}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);color:var(--rose)}
+h3{font-size:1.25rem;margin-bottom:.4rem}
+p{margin:.4rem 0;max-width:64ch}
+header,main,footer{max-width:1080px;margin:auto;padding:0 16px}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+nav button,.lang button{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 13px;font-size:.9rem;min-height:38px}
+nav button[aria-current],.lang button[aria-pressed=true]{background:var(--rose);color:var(--ink);border-color:var(--rose);font-weight:700}
+.lang{display:flex;gap:6px;align-items:center;font-size:.9rem}
+.step{display:none;padding-bottom:40px}.step.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin:18px 0}
+.scene{background:#523930 radial-gradient(#e6aeb026 5px,transparent 5.5px) 0 0/44px 44px;border:1px solid var(--line);border-radius:24px;overflow:hidden;margin:14px 0}
+.scene svg{display:block;overflow:visible;width:100%;height:auto;max-height:min(56vh,430px)}
+.doll{transition:transform .55s cubic-bezier(.3,1.2,.5,1),opacity .35s;outline:none}
+.doll.act{cursor:pointer}
+.doll:focus-visible .halo,.doll.hi .halo{opacity:1}
+.halo{opacity:0;fill:none;stroke:#efc271;stroke-width:5;stroke-dasharray:9 6}
+.lid{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.wob{animation:wob .45s}
+@keyframes wob{20%,60%{transform:rotate(-6deg)}40%,80%{transform:rotate(6deg)}}
+.say{transition:opacity .2s}
+.msg{min-height:3.2em;font-size:1.05rem}
+.btn{background:var(--rose);color:var(--ink);border:0;border-radius:99px;padding:10px 20px;font-weight:700;min-height:44px}
+.btn.alt{background:none;color:var(--txt);border:1px solid var(--soft);font-weight:500}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.opts{display:grid;gap:9px;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;background:#42302a;border:2px solid var(--line);border-radius:16px;padding:11px 15px;min-height:46px}
+.opt:hover{border-color:var(--rose)}
+.opt code{white-space:pre-wrap;display:block}
+.opt.ok{border-color:var(--ok)}.opt.ko{border-color:var(--ko);border-style:dashed}
+.opt .m{font-weight:700;font-size:.9rem;display:block}
+.ok .m,.good{color:var(--ok)}.ko .m,.bad{color:var(--ko)}
+.fb{border-left:4px solid var(--soft);padding-left:12px;min-height:1.6em}
+.fb:empty{display:none}
+code,pre,.term{font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:.88em;font-variant-ligatures:none}
+.prog{background:var(--code);border:1px solid var(--line);border-radius:18px;padding:10px 0;margin:12px 0;list-style:none}
+.prog li{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:4px 18px;padding:3px 16px;align-items:baseline;border-left:4px solid transparent}
+.prog li code{white-space:pre-wrap;overflow-wrap:anywhere}
+.prog li span.e{color:var(--soft);font-size:.86rem;line-height:1.4}
+.prog li.new{background:#e6aeb01f;border-left-color:var(--rose)}
+.prog li.cur{background:#efc27133;border-left-color:var(--gold)}
+.prog li:empty{min-height:12px}
+.k{color:#eeb0b2}.s{color:#c5dba4}.n{color:#efc271}
+.term{background:#100a09;border-radius:14px;padding:12px 16px;white-space:pre-wrap;margin:10px 0;overflow-wrap:anywhere}
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:stretch}
+.stick .scene{margin:0}.stick .scene svg{max-height:36vh}
+.pile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:.85rem}
+.pile b{margin-bottom:auto}
+.fr{background:#4a342d;border:1px solid var(--line);border-radius:10px;padding:3px 9px;text-align:left;font-size:.83rem}
+button.fr:hover{border-color:var(--gold)}
+.fr.top{border-color:var(--gold)}
+details{margin:12px 0;border:1px dashed var(--line);border-radius:16px;padding:9px 14px}
+summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tiles{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.tile{width:30px;height:30px;border-radius:9px 9px 12px 12px;background:var(--rose);color:var(--ink);display:grid;place-items:center;font-size:.75rem;font-weight:700}
+.tile.v{background:none;border:2px dashed var(--soft);color:var(--soft)}
+textarea{width:100%;min-height:150px;background:var(--code);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px;font:15px/1.5 ui-monospace,Consolas,monospace}
+.fig{width:100%;max-width:440px;height:auto;display:block}
+footer{color:var(--soft);font-size:.85rem;padding-bottom:30px}
+@media(max-width:720px){
+ body{font-size:17px}
+ .card{padding:15px;border-radius:20px}
+ .prog li{grid-template-columns:1fr;gap:0;padding:5px 12px}
+ .prog li span.e{padding-left:14px}
+ .stick{grid-template-columns:1fr;gap:5px}
+ .stick .scene svg{max-height:27vh}
+ .pile{flex-flow:row wrap;justify-content:flex-start;padding:6px;border-radius:14px}
+ .pile b{display:none}.fr{font-size:.72rem;padding:2px 6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="cTop"><rect x="-10" y="-10" width="140" height="110"/></clipPath>
+<clipPath id="cBot"><rect x="-10" y="100" width="140" height="90"/></clipPath>
+</defs></svg>
+<header>
+<nav id="nav" aria-label="Étapes"></nav>
+<div class="lang" id="lang" role="group" aria-label="Langage du code"><span>Langage</span></div>
+</header>
+<main id="main"></main>
+<footer>♡ Le site marche sans connexion, à la souris, au doigt ou au clavier (Tab puis Entrée).</footer>
+<script>
+"use strict";
+/* ---------- outils ---------- */
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const i in a||{}){if(i.startsWith('on'))e.addEventListener(i.slice(2),a[i]);else if(i==='html')e.innerHTML=a[i];else if(a[i]!=null&&a[i]!==false)e.setAttribute(i,a[i])}k.flat().forEach(c=>c!=null&&e.append(c));return e};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW=/("(?:[^"\\]|\\.)*"|&lt;stdio\.h&gt;|&lt;string\.h&gt;)|\b(int|void|char|const|struct|typedef|return|if|while|class|static|public|new|def|is|None|NULL|null|this|String|boolean|True|False|true|false)\b|(#include)|\b(\d+)\b/g;
+const color=s=>esc(s).replace(KW,(m,a,b,c,d)=>`<span class="${a?'s':d?'n':'k'}">${m}</span>`);
+const parse=t=>t.replace(/^\n|\n\s*$/g,'').split('\n').map(l=>{const [c,e]=l.split('~~');return{c:c.trimEnd(),e:(e||'').trim()}});
+const text=ls=>ls.map(l=>l.c).join('\n')+'\n';
+const dedent=ls=>{const m=Math.min(...ls.filter(l=>l.c).map(l=>l.c.match(/^ */)[0].length));return ls.map(l=>({c:l.c.slice(m),e:l.e}))};
+let old=null;
+const prog=(ls,isNew)=>h('ul',{class:'prog'},ls.map(l=>l.c?h('li',{class:isNew&&isNew(l)?'new':''},h('code',{html:color(l.c)}),l.e?h('span',{class:'e'},l.e):null):h('li')));
+let lang='c';try{lang=localStorage.getItem('rec-lang')||'c'}catch(e){}
+if(!['c','py','java'].includes(lang))lang='c';
+
+/* ---------- code, un jeu par langage : "ligne ~~ explication" ---------- */
+const R=String.raw;
+const L={
+c:{nom:'C',vide:'NULL',file:'poupees.c',cmd:'gcc -Wall -Wextra poupees.c -o poupees\n./poupees',
+ crash:'Segmentation fault',crashNote:'(le plus souvent : en C, ce cas n’est pas défini)',inf:'Segmentation fault',infNote:'La pile déborde. En C, aucun message ne le dit clairement.',
+ inc:R`#include <stdio.h> ~~ Sans elle, le compilateur ne connaît ni printf ni NULL.`,
+ inc2:R`#include <string.h> ~~ Apporte strcmp, pour comparer deux textes.`,
+ type:R`
+typedef struct Poupee { ~~ On crée un type, pour manipuler une poupée comme un seul objet.
+    const char *nom; ~~ Pour savoir de quelle poupée on parle à l’affichage.
+    struct Poupee *dedans; ~~ L’adresse de la poupée du dedans. Une adresse a une taille fixe, une poupée dans une poupée n’en aurait pas.
+} Poupee; ~~ Le nom court évite d’écrire struct partout.`,
+ head:'int compter(Poupee *p) { ~~ Elle reçoit une poupée et rend un nombre, pour que la poupée du dessus puisse s’en servir.',
+ rec:'    return 1 + compter(p->dedans); ~~ 1 pour moi, plus la réponse de celle du dedans. C’est l’appel récursif.',
+ base1:'    if (p->dedans == NULL) return 1; ~~ La plus petite répond seule : sans ça, elle interrogerait une poupée qui n’existe pas.',
+ base2:'    if (p == NULL) return 0; ~~ Cas de base : pas de poupée, donc zéro. Placé en premier, il protège la ligne du dessous.',
+ end:'}',
+ main:R`
+int main(void) { ~~ Le programme commence ici.
+    Poupee jaune = {"jaune", NULL}; ~~ La plus petite d’abord : NULL dit qu’elle ne contient rien.
+    Poupee verte = {"verte", &jaune}; ~~ &jaune existe déjà, on peut donc la ranger dedans.
+    Poupee bleue = {"bleue", &verte}; ~~ Même geste, une taille au-dessus.
+    Poupee rouge = {"rouge", &bleue}; ~~ La plus grande, qui mène à toutes les autres.
+`,
+ use:R`    printf("%s : %d\n", rouge.nom, compter(&rouge)); ~~ On interroge la rouge seulement, elle fait suivre.
+    printf("table vide : %d\n", compter(NULL)); ~~ On vérifie le cas limite au lieu d’y croire.`,
+ mend:R`    return 0; ~~ Signale au système que tout s’est bien passé. Aucun malloc ici, donc rien à libérer.
+}`,
+ montrer:[R`
+void montrer(Poupee *p) { ~~ void : elle affiche, elle n’a rien à rendre.
+    if (p == NULL) return; ~~ Cas de base : plus de poupée, on s’arrête.
+    montrer(p->dedans); ~~ Tout le dedans passe d’abord.
+    printf("%s\n", p->nom); ~~ Attend la fin de l’appel du dessus.
+}`,R`
+void montrer(Poupee *p) { ~~ void : elle affiche, elle n’a rien à rendre.
+    if (p == NULL) return; ~~ Cas de base : plus de poupée, on s’arrête.
+    printf("%s\n", p->nom); ~~ Se fait avant d’ouvrir la suite.
+    montrer(p->dedans); ~~ Le dedans passe après.
+}`],montrerUse:'    montrer(&rouge); ~~ On part de la plus grande.',
+ usdHead:'int uneSurDeux(Poupee *p) { ~~ Compte la première, la troisième, etc. Elle rend donc un nombre.',
+ usdA:'    if (p == NULL) return 0; ~~ Plus de poupée : rien à compter.',
+ usdB:'    if (p->dedans == NULL) return 1; ~~ Seule et dernière : elle compte pour 1, et il n’y a rien à sauter.',
+ usdB0:'    if (p->dedans == NULL) return 0;',
+ usdR:'    return 1 + uneSurDeux(p->dedans->dedans); ~~ 1 pour moi, puis je saute celle du dedans.',
+ usdUse:R`    printf("%d\n", uneSurDeux(&rouge)); ~~ Quatre poupées : rouge et verte comptent.
+    printf("%d\n", uneSurDeux(&bleue)); ~~ Trois poupées : bleue et jaune comptent.`,
+ boucle:R`
+int compterBoucle(Poupee *p) { ~~ Même entrée, même résultat que compter.
+    int total = 0; ~~ Il faut un compteur : personne ne garde les 1 en attente.
+    while (p != NULL) { ~~ Le cas de base devient la condition d’arrêt.
+        total = total + 1; ~~ On compte la poupée actuelle tout de suite.
+        p = p->dedans; ~~ On passe à la suivante sans retenir la précédente. Oubliée, la boucle ne finit jamais.
+    }
+    return total; ~~ Le total est déjà prêt, rien à remonter.
+}`,boucleUse:R`    printf("%d\n", compterBoucle(&rouge)); ~~ Même poupée, même réponse.`,
+ ctHead:'int contient(Poupee *p, const char *nom) { ~~ Deux infos : où je cherche, et quoi. Rend 1 pour oui, 0 pour non.',
+ ct:{a:'    if (p == NULL) return 0;',b:'    if (strcmp(p->nom, nom) == 0) return 1;',c:'    return contient(p->dedans, nom);',d:'    return contient(p, nom);',e:'    if (p == NULL) return 1;'},
+ ctUse:R`    printf("%d\n", contient(&rouge, "verte")); ~~ Elle y est : 1.
+    printf("%d\n", contient(&rouge, "rose")); ~~ On ouvre tout pour rien : 0.
+    printf("%d\n", contient(NULL, "rouge")); ~~ Table vide : 0.`,
+ oui:'1',non:'0',strNote:'strcmp rend 0 quand les textes sont égaux ; == comparerait les adresses.'},
+py:{nom:'Python',vide:'None',file:'poupees.py',cmd:'python poupees.py',
+ crash:"AttributeError: 'NoneType' object has no attribute 'dedans'",crashNote:'',inf:'RecursionError: maximum recursion depth exceeded',infNote:'Python compte les appels en attente et arrête tout vers 1000.',
+ inc:'',inc2:'',
+ type:R`
+class Poupee: ~~ On crée un type, pour manipuler une poupée comme un seul objet.
+    def __init__(self, nom, dedans): ~~ Appelée à la création, elle exige les deux infos : aucune poupée à moitié remplie.
+        self.nom = nom ~~ Pour savoir de quelle poupée on parle à l’affichage.
+        self.dedans = dedans ~~ La poupée juste dedans, et elle seule. None s’il n’y en a pas.`,
+ head:'def compter(p): ~~ Elle reçoit une poupée. Son return donnera un nombre à la poupée du dessus.',
+ rec:'    return 1 + compter(p.dedans) ~~ 1 pour moi, plus la réponse de celle du dedans. C’est l’appel récursif.',
+ base1:'    if p.dedans is None: ~~ La plus petite n’a personne à interroger.\n        return 1 ~~ Elle répond seule, juste pour elle.',
+ base2:'    if p is None: ~~ Cas de base : pas de poupée. Placé en premier, il protège la dernière ligne.\n        return 0 ~~ Rien sur la table, donc zéro.',
+ end:'',
+ main:R`
+jaune = Poupee("jaune", None) ~~ La plus petite d’abord : None dit qu’elle ne contient rien.
+verte = Poupee("verte", jaune) ~~ jaune existe déjà, on peut donc la ranger dedans.
+bleue = Poupee("bleue", verte) ~~ Même geste, une taille au-dessus.
+rouge = Poupee("rouge", bleue) ~~ La plus grande, qui mène à toutes les autres.
+`,
+ use:R`print(rouge.nom, ":", compter(rouge)) ~~ On interroge la rouge seulement, elle fait suivre.
+print("table vide :", compter(None)) ~~ On vérifie le cas limite au lieu d’y croire.`,
+ mend:'',
+ montrer:[R`
+def montrer(p): ~~ Elle affiche, elle n’a rien à rendre.
+    if p is not None: ~~ Cas de base caché : sans poupée, elle ne fait rien.
+        montrer(p.dedans) ~~ Tout le dedans passe d’abord.
+        print(p.nom) ~~ Attend la fin de l’appel du dessus.`,R`
+def montrer(p): ~~ Elle affiche, elle n’a rien à rendre.
+    if p is not None: ~~ Cas de base caché : sans poupée, elle ne fait rien.
+        print(p.nom) ~~ Se fait avant d’ouvrir la suite.
+        montrer(p.dedans) ~~ Le dedans passe après.`],montrerUse:'montrer(rouge) ~~ On part de la plus grande.',
+ usdHead:'def une_sur_deux(p): ~~ Compte la première, la troisième, etc.',
+ usdA:'    if p is None: ~~ Plus de poupée.\n        return 0 ~~ Rien à compter.',
+ usdB:'    if p.dedans is None: ~~ Seule et dernière : il n’y a rien à sauter.\n        return 1 ~~ Elle compte quand même pour 1.',
+ usdB0:'    if p.dedans is None:\n        return 0',
+ usdR:'    return 1 + une_sur_deux(p.dedans.dedans) ~~ 1 pour moi, puis je saute celle du dedans.',
+ usdUse:R`print(une_sur_deux(rouge)) ~~ Quatre poupées : rouge et verte comptent.
+print(une_sur_deux(bleue)) ~~ Trois poupées : bleue et jaune comptent.`,
+ boucle:R`
+def compter_boucle(p): ~~ Même entrée, même résultat que compter.
+    total = 0 ~~ Il faut un compteur : personne ne garde les 1 en attente.
+    while p is not None: ~~ Le cas de base devient la condition d’arrêt.
+        total = total + 1 ~~ On compte la poupée actuelle tout de suite.
+        p = p.dedans ~~ On passe à la suivante sans retenir la précédente. Oubliée, la boucle ne finit jamais.
+    return total ~~ Le total est déjà prêt, rien à remonter.`,boucleUse:'print(compter_boucle(rouge)) ~~ Même poupée, même réponse.',
+ ctHead:'def contient(p, nom): ~~ Deux infos : où je cherche, et quoi. Rend True ou False.',
+ ct:{a:'    if p is None:\n        return False',b:'    if p.nom == nom:\n        return True',c:'    return contient(p.dedans, nom)',d:'    return contient(p, nom)',e:'    if p is None:\n        return True'},
+ ctUse:R`print(contient(rouge, "verte")) ~~ Elle y est : True.
+print(contient(rouge, "rose")) ~~ On ouvre tout pour rien : False.
+print(contient(None, "rouge")) ~~ Table vide : False.`,
+ oui:'True',non:'False',strNote:'En Python, == compare bien le contenu des textes.'},
+java:{nom:'Java',vide:'null',file:'Main.java',cmd:'javac Main.java\njava Main',
+ crash:'Exception in thread "main" java.lang.NullPointerException',crashNote:'(suivi de l’endroit fautif)',inf:'Exception in thread "main" java.lang.StackOverflowError',infNote:'La pile d’appels est pleine.',
+ inc:'',inc2:'',
+ type:R`
+class Poupee { ~~ On crée un type, pour manipuler une poupée comme un seul objet.
+    String nom; ~~ Pour savoir de quelle poupée on parle à l’affichage.
+    Poupee dedans; ~~ Une référence vers la poupée juste dedans, et elle seule. null s’il n’y en a pas.
+    Poupee(String nom, Poupee dedans) { ~~ Le constructeur exige les deux infos : aucune poupée à moitié remplie.
+        this.nom = nom; ~~ this distingue le champ du paramètre, qui porte le même nom.
+        this.dedans = dedans; ~~ Oublier cette ligne laisserait null : la poupée semblerait vide.
+    }
+}`,
+ cls:'public class Main { ~~ En Java, une fonction vit toujours dans une classe.',
+ head:'    static int compter(Poupee p) { ~~ static : on l’appelle sans créer d’objet Main. int : elle rend un nombre à la poupée du dessus.',
+ rec:'        return 1 + compter(p.dedans); ~~ 1 pour moi, plus la réponse de celle du dedans. C’est l’appel récursif.',
+ base1:'        if (p.dedans == null) return 1; ~~ La plus petite répond seule : sans ça, elle interrogerait une poupée qui n’existe pas.',
+ base2:'        if (p == null) return 0; ~~ Cas de base : pas de poupée, donc zéro. Placé en premier, il protège la ligne du dessous.',
+ end:'    }',
+ main:R`
+    public static void main(String[] args) { ~~ Le programme commence ici. Java impose cette forme exacte.
+        Poupee jaune = new Poupee("jaune", null); ~~ La plus petite d’abord : null dit qu’elle ne contient rien.
+        Poupee verte = new Poupee("verte", jaune); ~~ jaune existe déjà, on peut donc la ranger dedans.
+        Poupee bleue = new Poupee("bleue", verte); ~~ Même geste, une taille au-dessus.
+        Poupee rouge = new Poupee("rouge", bleue); ~~ La plus grande, qui mène à toutes les autres.
+`,
+ use:R`        System.out.println(rouge.nom + " : " + compter(rouge)); ~~ On interroge la rouge seulement, elle fait suivre.
+        System.out.println("table vide : " + compter(null)); ~~ On vérifie le cas limite au lieu d’y croire.`,
+ mend:'    }\n}',
+ montrer:[R`
+    static void montrer(Poupee p) { ~~ void : elle affiche, elle n’a rien à rendre.
+        if (p == null) return; ~~ Cas de base : plus de poupée, on s’arrête.
+        montrer(p.dedans); ~~ Tout le dedans passe d’abord.
+        System.out.println(p.nom); ~~ Attend la fin de l’appel du dessus.
+    }`,R`
+    static void montrer(Poupee p) { ~~ void : elle affiche, elle n’a rien à rendre.
+        if (p == null) return; ~~ Cas de base : plus de poupée, on s’arrête.
+        System.out.println(p.nom); ~~ Se fait avant d’ouvrir la suite.
+        montrer(p.dedans); ~~ Le dedans passe après.
+    }`],montrerUse:'        montrer(rouge); ~~ On part de la plus grande.',
+ usdHead:'    static int uneSurDeux(Poupee p) { ~~ Compte la première, la troisième, etc. Elle rend donc un nombre.',
+ usdA:'        if (p == null) return 0; ~~ Plus de poupée : rien à compter.',
+ usdB:'        if (p.dedans == null) return 1; ~~ Seule et dernière : elle compte pour 1, et il n’y a rien à sauter.',
+ usdB0:'        if (p.dedans == null) return 0;',
+ usdR:'        return 1 + uneSurDeux(p.dedans.dedans); ~~ 1 pour moi, puis je saute celle du dedans.',
+ usdUse:R`        System.out.println(uneSurDeux(rouge)); ~~ Quatre poupées : rouge et verte comptent.
+        System.out.println(uneSurDeux(bleue)); ~~ Trois poupées : bleue et jaune comptent.`,
+ boucle:R`
+    static int compterBoucle(Poupee p) { ~~ Même entrée, même résultat que compter.
+        int total = 0; ~~ Il faut un compteur : personne ne garde les 1 en attente.
+        while (p != null) { ~~ Le cas de base devient la condition d’arrêt.
+            total = total + 1; ~~ On compte la poupée actuelle tout de suite.
+            p = p.dedans; ~~ On passe à la suivante sans retenir la précédente. Oubliée, la boucle ne finit jamais.
+        }
+        return total; ~~ Le total est déjà prêt, rien à remonter.
+    }`,boucleUse:'        System.out.println(compterBoucle(rouge)); ~~ Même poupée, même réponse.',
+ ctHead:'    static boolean contient(Poupee p, String nom) { ~~ Deux infos : où je cherche, et quoi. Rend true ou false.',
+ ct:{a:'        if (p == null) return false;',b:'        if (p.nom.equals(nom)) return true;',c:'        return contient(p.dedans, nom);',d:'        return contient(p, nom);',e:'        if (p == null) return true;'},
+ ctUse:R`        System.out.println(contient(rouge, "verte")); ~~ Elle y est : true.
+        System.out.println(contient(rouge, "rose")); ~~ On ouvre tout pour rien : false.
+        System.out.println(contient(null, "rouge")); ~~ Table vide : false.`,
+ oui:'true',non:'false',strNote:'equals compare le contenu ; == comparerait les références.'}
+};
+const CTE={a:'Plus de poupée : on a tout ouvert sans trouver.',b:'Trouvée : inutile d’ouvrir la suite.',c:'Pas moi ? Je rends telle quelle la réponse de celle du dedans.'};
+const withE=(code,e)=>code.split('\n').map((l,i,a)=>l+' ~~ '+(i===a.length-1?e:'On teste d’abord ce cas.')).join('\n');
+/* assemble un programme complet */
+function build(lg,fn,use,opt={}){const x=L[lg],o=[];
+ if(x.inc)o.push(x.inc);if(opt.str&&x.inc2)o.push(x.inc2);if(x.inc)o.push('');
+ o.push(x.type.trim(),'');if(lg==='py')o.push('');if(x.cls)o.push(x.cls);
+ o.push(fn.replace(/^\n/,'').trimEnd(),'');if(lg==='py')o.push('');
+ o.push(x.main.replace(/^\n/,'').trimEnd());if(use){if(lg!=='java'||1)o.push('');o.push(use)}
+ if(x.mend)o.push(x.mend);return parse(o.join('\n'))}
+const fnCompter=(x,b)=>[x.head,b,x.rec,x.end].filter(Boolean).join('\n');
+const fnUsd=(x,ok)=>[x.usdHead,x.usdA,ok?x.usdB:'',x.usdR,x.end].filter(Boolean).join('\n');
+const fnCt=x=>[x.ctHead,withE(x.ct.a,CTE.a),withE(x.ct.b,CTE.b),withE(x.ct.c,CTE.c),x.end].filter(Boolean).join('\n');
+/* tous les programmes affichés, avec leur sortie annoncée */
+window.PROGS={};
+for(const g in L){const x=L[g];window.PROGS[g]={file:x.file,list:{
+ compter:[text(build(g,fnCompter(x,x.base2),x.use)),'rouge : 4\ntable vide : 0\n'],
+ montrerApres:[text(build(g,x.montrer[0],x.montrerUse)),'jaune\nverte\nbleue\nrouge\n'],
+ montrerAvant:[text(build(g,x.montrer[1],x.montrerUse)),'rouge\nbleue\nverte\njaune\n'],
+ uneSurDeux:[text(build(g,fnUsd(x,true),x.usdUse)),'2\n2\n'],
+ boucle:[text(build(g,x.boucle,x.boucleUse)),'4\n'],
+ contient:[text(build(g,fnCt(x),x.ctUse,{str:1})),[x.oui,x.non,x.non].join('\n')+'\n']}}}
+
+/* ---------- les poupées ---------- */
+const D=[{n:'rouge',c:'#cf554b',d:'#96332e',x:92,s:1.3},{n:'bleue',c:'#5f95c2',d:'#365f86',x:268,s:1.08},{n:'verte',c:'#6fa876',d:'#41704a',x:416,s:.86},{n:'jaune',c:'#e8b44c',d:'#a97820',x:534,s:.68}];
+const BODY='M60 6C85 6 96 25 94 47C93 60 101 68 108 85C118 112 113 150 97 169Q60 179 23 169C7 150 2 112 12 85C19 68 27 60 26 47C24 25 35 6 60 6Z';
+const FL=350;
+function dollSVG(d,i){
+ const dots=(ys)=>ys.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#fff5ea" opacity=".75"/>`).join('');
+ const fleur=[0,72,144,216,288].map(a=>`<ellipse cx="60" cy="121" rx="7" ry="10" fill="#ffd9d3" transform="rotate(${a} 60 131)"/>`).join('')+'<circle cx="60" cy="131" r="6.5" fill="#efc271"/>';
+ return `<g class="in"><path class="halo" d="${BODY}" transform="translate(-60 -174) translate(60 174) scale(1.13 1.05) translate(-60 -174)"/>
+ <g transform="translate(-60 -174)">
+ <g clip-path="url(#cBot)"><path d="${BODY}" fill="${d.d}"/>${dots([[24,118],[96,118],[28,146],[92,146],[44,164],[76,164]])}${fleur}</g>
+ <ellipse class="creux" cx="60" cy="100" rx="51" ry="8" fill="#7a5232" stroke="#dcb184" stroke-width="3"/>
+ <g class="lid" style="transform-origin:60px 100px"><ellipse cx="60" cy="100" rx="50.5" ry="7" fill="#5c3b22"/><g clip-path="url(#cTop)"><path d="${BODY}" fill="${d.c}"/>${dots([[38,20],[60,13],[82,20],[22,88],[98,88],[42,92],[78,92]])}</g>
+ <circle cx="60" cy="46" r="25" fill="#ffe6d3"/><path d="M36 41C40 22 58 20 60 27C62 20 80 22 84 41C74 40 64 34 60 29C56 34 46 40 36 41Z" fill="#5b352a"/>
+ <circle cx="51" cy="47" r="2.9" fill="#2a1a17"/><circle cx="69" cy="47" r="2.9" fill="#2a1a17"/><circle cx="44" cy="55" r="4.5" fill="#f0a79c"/><circle cx="76" cy="55" r="4.5" fill="#f0a79c"/><path d="M55 58Q60 63 65 58" stroke="#a8453f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <path d="M60 74l-13-6v13zM60 74l13-6v13z" fill="#fff5ea"/><circle cx="60" cy="74" r="3.5" fill="#efc271"/></g>
+ <path class="joint" d="M9.500 100Q60 108 110.500 100" stroke="#fff5ea" stroke-width="2.500" fill="none"/>
+ </g></g><text class="lab" y="${24/d.s}" text-anchor="middle" font-size="${21/d.s}" fill="#fff0e4">${d.n}</text>`}
+function Stage(o={}){
+ const NS='http://www.w3.org/2000/svg',host=h('div',{class:'scene'});
+ host.innerHTML=`<svg viewBox="0 0 640 386" role="group" aria-label="${o.label||'Poupées russes sur une table'}"><rect x="-900" y="${FL}" width="2440" height="36" fill="#38241d"/><rect x="-900" y="${FL}" width="2440" height="4" fill="#b88a68"/><g class="ghost" opacity="0"><circle cx="605" cy="322" r="24" fill="none" stroke="#fff0e4" stroke-width="2.500" stroke-dasharray="6 5"/><text x="605" y="374" text-anchor="middle" font-size="20" fill="#fff0e4">rien</text></g><g class="dolls"></g><g class="says"></g></svg>`;
+ const gd=host.querySelector('.dolls'),gs=host.querySelector('.says'),gh=host.querySelector('.ghost');
+ const st={open:[0,0,0,0],out:[1,0,0,0],say:['','','','',''],hi:-1,ghost:0,hide:-1};
+ const els=D.map((d,i)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','doll'+(o.onClick?' act':''));g.innerHTML=dollSVG(d,i);
+  if(o.onClick){g.setAttribute('role','button');const f=()=>o.onClick(i);g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})}
+  gd.append(g);return g});
+ let tm=[];
+ const S={el:host,st,
+  set(p){Object.assign(st,p);S.paint()},
+  stop(){tm.forEach(clearTimeout);tm=[]},
+  play(seq){S.stop();let t=0;seq.forEach(([d,f])=>{t+=d;tm.push(setTimeout(f,t))})},
+  wob(i){const n=els[i].querySelector('.in');n.classList.remove('wob');n.getBoundingClientRect();n.classList.add('wob')},
+  /* poupée k devant, toutes les précédentes ouvertes */
+  focus(k,say,x={}){const say2=['','','','',''];for(const i in say||{})say2[i]=say[i];const j=Math.min(k,3);S.set({out:D.map((_,i)=>i<=j?1:0),open:D.map((_,i)=>i<j?1:0),say:say2,ghost:k>3?1:0,hi:k>3?-1:k,hide:-1,...x})},
+  all(x={}){S.set({out:[1,1,1,1],open:[1,1,1,0],say:['','','','',''],hi:-1,ghost:0,hide:-1,...x})},
+  paint(){
+   D.forEach((d,i)=>{let j=i;while(j>0&&!st.out[j])j--;const vis=st.out[i]&&i!==st.hide,g=els[i];
+    g.style.transform=`translate(${D[j].x}px,${FL}px) scale(${d.s})`;g.style.opacity=vis?1:0;g.style.pointerEvents=vis&&o.onClick?'auto':'none';
+    g.classList.toggle('hi',st.hi===i);
+    if(o.onClick){g.setAttribute('tabindex',vis?0:-1);g.setAttribute('aria-hidden',vis?'false':'true');g.setAttribute('aria-label',`Poupée ${d.n}, ${i===3?'la plus petite':st.open[i]?'ouverte':'fermée'}`)}
+    g.querySelector('.lid').style.transform=st.open[i]?'translate(9px,-34px) rotate(9deg)':'none';
+    g.querySelector('.joint').style.opacity=st.open[i]||i===3?0:.8;g.querySelector('.creux').style.opacity=st.open[i]?1:0});
+   gh.setAttribute('opacity',st.ghost?1:0);
+   gs.innerHTML=st.say.map((s,i)=>{if(!s||(i<4&&(!st.out[i]||i===st.hide)))return'';const X=i<4?D[i].x:600,top=i<4?FL-174*D[i].s-(st.open[i]?42*D[i].s:8)-14:284,w=String(s).length*12.500+24,cx=Math.max(w/2+4,Math.min(636-w/2,X));
+    return `<g class="say"><rect x="${cx-w/2}" y="${top-34}" width="${w}" height="36" rx="16" fill="#fff5ea"/><path d="M${X-7} ${top}h14l-7 10z" fill="#fff5ea"/><text x="${cx}" y="${top-9}" text-anchor="middle" font-size="22" font-weight="700" fill="#2a1a17">${esc(String(s))}</text></g>`}).join('')}
+ };S.paint();return S}
+
+/* ---------- questions à choix ---------- */
+function choice(q,opts,done){
+ const fb=h('p',{class:'fb','aria-live':'polite'}),box=h('div',{class:'opts'});
+ opts.forEach(o=>{const b=h('button',{class:'opt',onclick(){[...box.children].forEach(c=>{c.classList.remove('ok','ko');c.querySelector('.m')?.remove()});b.classList.add(o.ok?'ok':'ko');b.append(h('span',{class:'m'},o.ok?'✓ oui':'✗ regarde ce que ça donne'));fb.textContent=o.fb||'';o.fx&&o.fx();o.ok&&done&&done()}},o.code?h('code',{html:color(o.code)}):null,o.t||null);box.append(b)});
+ return h('div',{},q?h('p',{},h('strong',{},q)):null,box,fb)}
+
+/* ---------- navigation ---------- */
+const STEPS=['Essayer','Se tromper','Trouver','Construire','S’en servir'];
+const main=document.getElementById('main'),nav=document.getElementById('nav'),lgBox=document.getElementById('lang');
+const secs=STEPS.map((s,i)=>{const e=h('section',{class:'step',id:'etape'+(i+1),'aria-label':s});main.append(e);nav.append(h('button',{onclick:()=>go(i)},`${i+1} ${s}`));return e});
+function go(i,keep){secs.forEach((s,j)=>s.classList.toggle('on',i===j));[...nav.children].forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));if(!keep){try{history.replaceState(null,'','#'+(i+1))}catch(e){}scrollTo(0,0)}}
+const next=(i,t)=>h('div',{class:'row'},h('button',{class:'btn',onclick:()=>go(i)},t+' →'));
+const onLang=[];
+Object.keys(L).forEach(g=>lgBox.append(h('button',{'data-l':g,onclick(){lang=g;try{localStorage.setItem('rec-lang',g)}catch(e){}paintLang();onLang.forEach(f=>f())}},L[g].nom)));
+const paintLang=()=>lgBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+
+/* ---------- 1. essayer ---------- */
+{const msg=h('p',{class:'msg','aria-live':'polite'},'Elle a l’air pleine, non ?');
+ const S=Stage({label:'Une poupée russe à ouvrir',onClick(i){
+  if(i===3){S.wob(3);msg.textContent='La jaune ne s’ouvre pas. C’est la plus petite, elle ne contient rien.';return}
+  if(S.st.open[i]){S.wob(i);msg.textContent=`La ${D[i].n} est déjà ouverte. Regarde ce qui en est sorti.`;return}
+  const out=[...S.st.out],open=[...S.st.open];open[i]=1;out[i+1]=1;S.set({out,open,hi:-1});
+  msg.textContent=i<2?`Dans la ${D[i].n}, il y a encore une poupée. Et dans la ${D[i+1].n} ?`:'Quatre poupées. Essaie quand même d’ouvrir la jaune.'}});
+ secs[0].append(h('h1',{},'La récursivité'),h('p',{},'Touche la poupée rouge pour l’ouvrir. Puis continue.'),S.el,msg,
+  h('div',{class:'row'},h('button',{class:'btn',onclick:()=>go(1)},'Maintenant, il faut ranger →'),h('button',{class:'btn alt',onclick(){S.set({open:[0,0,0,0],out:[1,0,0,0]});msg.textContent='Tout est rentré.'}},'Recommencer')))}
+
+/* jeu de rangement, utilisé deux fois */
+function ranger(onEnd,intro){
+ const msg=h('p',{class:'msg','aria-live':'polite'},intro);
+ const close=i=>{const s=S.st,open=[...s.open],out=[...s.out];if(!open[i])return;open[i]=0;const ready=out[i+1]&&!open[i+1]&&S.full[i+1];
+  if(ready){out[i+1]=0;S.full[i]=1;msg.textContent=`La ${D[i+1].n} est rentrée dans la ${D[i].n}.`}
+  else msg.textContent=S.full[i+1]?`La ${D[i].n} se ferme.`:open[i+1]?`La ${D[i].n} se ferme à vide : la ${D[i+1].n} est encore ouverte, elle n’a pas pu rentrer.`:`La ${D[i+1].n} s’est refermée vide. On la laisse dehors, sinon les autres resteraient sur la table.`;
+  S.set({open,out,hi:i});
+  if(!open.some(x=>x)){const n=out.filter(x=>x).length;msg.textContent+=n===1?' Une seule poupée sur la table : tout est rangé.':` Tout est fermé, et il reste ${n} poupées sur la table.`;onEnd&&onEnd(n===1)}};
+ const S=Stage({label:'Quatre poupées à ranger',onClick(i){S.stop();if(!S.st.open[i]){S.wob(i);msg.textContent=i===3?'La jaune est déjà entière. Ferme une poupée ouverte.':`La ${D[i].n} est déjà fermée.`;return}close(i)}});
+ const reset=t=>{S.stop();S.full=[0,0,0,1];S.all();if(t)msg.textContent=t};reset();
+ const demo=(ord)=>{reset('Regarde…');S.play(ord.map((i,k)=>[k?1300:700,()=>close(i)]))};
+ return{S,msg,reset,demo,ui:[S.el,msg]}}
+
+/* ---------- 2. se tromper ---------- */
+{const after=h('div');let shown=false;
+ const G=ranger(ok=>{if(shown)return;shown=true;
+  if(ok)after.append(h('div',{class:'card'},h('p',{},'Bien vu. Beaucoup de gens commencent par la rouge, puisqu’ils l’ont ouverte en premier.'),h('button',{class:'btn',onclick(){G.demo([0,1,2]);G.S.el.scrollIntoView({block:'nearest'});quiz()}},'Voir ce que ça donne')));
+  else quiz()},'Touche une poupée ouverte pour la fermer.');
+ let q=false;const quiz=()=>{if(q)return;q=true;after.append(h('div',{class:'card'},choice('Quand la rouge se ferme en premier, qu’est-ce qui manque ?',[
+  {t:'Il fallait commencer par la bleue.',fb:'La verte est encore ouverte à ce moment-là : la bleue se ferme à vide, elle aussi.',fx:()=>G.demo([1,2,0])},
+  {t:'La bleue n’était pas prête à rentrer.',ok:1,fb:'La bleue attendait la verte, qui devait d’abord accueillir la jaune. La rouge doit donc patienter.',fx:()=>G.S.all({say:['j’attends','j’attends','','','']})},
+  {t:'Rien, il fallait juste réessayer.',fb:'Même ordre, même résultat. C’est la méthode qui coince.',fx:()=>G.demo([0,1,2])}]),next(2,'Trouver la bonne méthode')))};
+ secs[1].append(h('h2',{},'Range tout dans la rouge'),h('p',{},'À la fin, une seule poupée doit rester sur la table.'),...G.ui,
+  h('div',{class:'row'},h('button',{class:'btn alt',onclick:()=>G.reset('On reprend. Laquelle fermes-tu d’abord ?')},'Tout rouvrir'),h('button',{class:'btn alt',onclick(){shown=true;G.demo([0,1,2]);quiz()}},'Montre-moi l’idée qui rate')),after)}
+
+/* ---------- 3. trouver ---------- */
+{const G=ranger(ok=>G.msg.append(ok?' Chacune a attendu que celle du dedans ait fini.':' Rouvre tout, et cherche celle qui n’attend personne.'),'Nouvel essai : quelle poupée ouverte n’attend plus rien ?');
+ /* compter */
+ const msg=h('p',{class:'msg','aria-live':'polite'}),ctl=h('div',{class:'row'});let k=0,up=false,v=[];
+ const says=()=>{const s={};for(let i=0;i<=3;i++){if(v[i]!=null)s[i]=v[i];else if(i<k||(i===k&&!up))s[i]=i<k?'1 + ?':'combien ?';}return s};
+ const S=Stage({label:'Les poupées se transmettent une question',onClick(i){
+   if(up){S.wob(i);return}
+   if(i===k){if(k===3)return;S.wob(i);msg.textContent=`La ${D[k].n} ne connaît pas la réponse : elle ne voit qu’elle-même et celle du dedans.`;return}
+   if(i<k){S.wob(i);msg.textContent=`La ${D[i].n} a déjà passé la question. Elle attend.`;return}}});
+ const ask=()=>{ctl.replaceChildren();
+  if(!up&&k<3){S.focus(k,says());msg.textContent=`On demande à la ${D[k].n} : combien êtes-vous ? Elle ne voit que sa voisine du dedans. Que fait-elle ?`;
+   ctl.append(h('button',{class:'btn',onclick(){k++;ask()}},'Poser la même question à celle du dedans'),h('button',{class:'btn alt',onclick(){S.wob(k);msg.textContent=`Elle répondrait 2 au hasard. Mais la ${D[k+1].n} cache peut-être d’autres poupées, elle seule peut vérifier.`}},'Répondre 2 tout de suite'));return}
+  up=true;S.focus(k,says());
+  if(k===3){msg.textContent='La jaune ne contient rien, elle n’a personne à interroger. Que répond-elle ?';nums([0,1,4])}
+  else{const p=v[k+1];msg.textContent=`La ${D[k+1].n} répond ${p}. Que répond la ${D[k].n} ?`;nums([p,p+1,p+2])}};
+ const nums=a=>a.forEach(n=>ctl.append(h('button',{class:'btn alt',onclick(){v[k]=n;if(k>0){k--;ask()}else fin()}},String(n))));
+ const fin=()=>{ctl.replaceChildren();const good=[4,3,2,1],bad=[3,2,1,0].find(i=>v[i]!==(i===3?1:v[i+1]+1));
+  if(bad===undefined){S.focus(0,{0:4});msg.textContent='4, et c’est juste. Personne n’a vu toutes les poupées à la fois.'}
+  else{S.all({say:[...v.map(String),''],hi:bad});msg.textContent=`La rouge annonce ${v[0]}, mais elles sont 4. L’erreur vient de la ${D[bad].n} : `+(bad===3?'elle est seule, donc 1.':`elle doit dire la réponse reçue (${v[bad+1]}) plus 1 pour elle.`);
+   ctl.append(h('button',{class:'btn',onclick(){for(let i=0;i<=bad;i++)v[i]=null;k=bad;ask()}},`Reprendre à la ${D[bad].n}`))}
+  ctl.append(h('button',{class:'btn alt',onclick(){k=0;up=false;v=[];ask()}},'Recommencer'))};
+ ask();
+ /* vocabulaire */
+ const V=Stage({label:'Le geste à nommer'}),W=['appel récursif','cas de base','retour','pile d’appels'];
+ const G2=[['La rouge pose sa propre question à la bleue.',0,()=>V.focus(1,{0:'combien ?',1:'combien ?'})],['La jaune répond toute seule.',1,()=>V.focus(3,{3:'1'})],['La verte donne sa réponse à la bleue.',2,()=>V.focus(2,{1:'1 + 2',2:'2'})],['Rouge, bleue et verte restent ouvertes, en attente.',3,()=>V.focus(3,{0:'1 + ?',1:'1 + ?',2:'1 + ?'},{hi:-1})]];
+ const WHY=['la fonction s’appelle elle-même, sur plus petit','le cas simple, qui répond sans nouvel appel','la réponse rendue à l’appel qui attendait','les appels commencés et pas encore finis'];
+ const vq=h('div');let r=0;const voc=()=>{const [t,a,f]=G2[r];f();vq.replaceChildren(choice(`${r+1}/4. ${t} C’est…`,W.map((w,i)=>({t:w,ok:i===a,fb:`${w[0].toUpperCase()+w.slice(1)} : ${WHY[i]}.`,fx:i===a?f:G2[i][2]})),()=>{if(!vq.querySelector('.nx'))vq.append(r<3?h('button',{class:'btn nx',onclick(){r++;voc()}},'Geste suivant'):h('button',{class:'btn nx',onclick:()=>go(3)},'Écrire le code →'))}))};voc();
+ secs[2].append(h('h2',{},'La plus petite d’abord'),h('div',{class:'card'},...G.ui,h('button',{class:'btn alt',onclick:()=>G.reset('Quelle poupée ouverte n’attend plus rien ?')},'Tout rouvrir')),
+  h('div',{class:'card'},h('h3',{},'Combien sont-elles ?'),S.el,msg,ctl),
+  h('div',{class:'card'},h('h3',{},'Mets des mots dessus'),h('p',{},'Une fonction est ',h('strong',{},'récursive'),' quand elle s’appelle elle-même pour résoudre un problème plus petit. Voici quatre gestes que tu viens de faire.'),V.el,vq),next(3,'Construire le code'))}
+
+/* ---------- 4. construire ---------- */
+let bi=0,sim=-1;
+const S4=Stage({label:'Effet du code sur les poupées'}),pile=h('div',{class:'pile','aria-label':'Pile d’appels'}),work=h('div');
+secs[3].append(h('h2',{},'Construis la fonction compter'),h('p',{},'Le code part de zéro. À chaque question, tu choisis ce qu’on ajoute.'),h('div',{class:'stick'},S4.el,pile),work,next(4,'Passer aux défis'));
+const arg=i=>i>3?L[lang].vide:(lang==='c'&&i===0?'&':'')+D[i].n;
+const who=i=>i>3?L[lang].vide:D[i].n;
+function frames(a,click){pile.replaceChildren(h('b',{},'Pile d’appels'),...[...a].reverse().map((t,j)=>h(click?'button':'div',{class:'fr'+(j===0?' top':''),onclick:click?()=>click(a.length-1-j):null},t)));if(!a.length)pile.append(h('span',{},'vide'))}
+const err=(t,n)=>h('div',{class:'term'},h('span',{class:'bad'},t),n?' '+n:'');
+function DEC(){const x=L[lang],arr=lang==='c'?'p->dedans':'p.dedans',sc=lang==='py'?'':';',nul=x.vide,ind=lang==='java'?8:4,cut=s=>text(dedent(parse(s))).trimEnd();
+ const crash=(k,s)=>()=>{S4.focus(k,s);frames([])},
+ inf=()=>{S4.stop();let n=1;S4.focus(0,{0:'combien ?'});frames(['compter(rouge)']);S4.play(Array.from({length:7},()=>[260,()=>{n++;S4.wob(0);frames([...Array(Math.min(n,5)).fill('compter(rouge)'),...(n>5?[`… et ça continue (${n})`]:[])])}]))};
+ return[
+ {need:'La rouge doit pouvoir trouver la bleue. Que doit-elle retenir ?',opts:[
+  {code:{c:'int total;',py:'self.total = total',java:'int total;'}[lang],t:'le nombre de poupées',fb:'Pour remplir total, il faudrait déjà avoir compté. Et si on retire la jaune, tous les totaux deviennent faux.',fx:()=>S4.set({out:[1,1,1,0],open:[1,1,0,0],say:['4 ?','3 ?','2 ?','',''],hi:-1,ghost:0})},
+  {code:{c:'struct Poupee *dedans;',py:'self.dedans = dedans',java:'Poupee dedans;'}[lang],t:'la poupée juste dedans',ok:1,fb:'Comme sur la table : chacune ne connaît que la suivante, et ça suffit pour atteindre la jaune.',fx:()=>S4.focus(1,{0:'dedans : bleue'})},
+  lang==='c'?{code:'struct Poupee dedans;',t:'la poupée elle-même, sans adresse',fb:'Refusé par le compilateur : une Poupee contiendrait une Poupee entière, qui en contiendrait une autre, et sa taille serait infinie.',fx:()=>S4.all({say:['taille ?','taille ?','taille ?','taille ?','']})}
+  :{code:lang==='py'?'self.toutes = [bleue, verte, jaune]':'List<Poupee> toutes;',t:'la liste de toutes les autres',fb:'Ça marcherait, mais retirer la jaune obligerait à corriger la liste de chaque poupée. Retenir la voisine suffit.',fx:()=>S4.set({out:[1,1,1,0],open:[1,1,0,0],say:['3 à revoir','2 ?','1 ?','',''],hi:-1,ghost:0})}]},
+ {need:'La bleue connaît sa réponse. Comment la rouge la reçoit-elle ?',opts:lang==='py'?[
+  {code:'def compter(p):   # finit par print(...)',t:'compter affiche la réponse',fb:'Le nombre part à l’écran et la fonction rend None. La rouge calcule 1 + None : TypeError.',fx:()=>S4.focus(1,{0:'1 + None',1:'3 à l’écran'})},
+  {code:'def compter():',t:'compter ne reçoit rien',fb:'Sans paramètre, impossible de dire de quelle poupée on parle : la fonction ne sait pas où regarder.',fx:()=>S4.focus(0,{0:'qui, moi ?'},{hi:-1})},
+  {code:'def compter(p):   # finit par return ...',t:'compter rend la réponse',ok:1,fb:'return remet le nombre à celle qui a posé la question. Elle peut alors ajouter 1.',fx:()=>S4.focus(1,{0:'1 + 3',1:'3'})}]:[
+  {code:lang==='c'?'void compter(Poupee *p)':'static void compter(Poupee p)',t:'compter affiche la réponse',fb:'Le nombre part à l’écran, mais rien ne revient à la rouge. 1 + rien ne compile pas.',fx:()=>S4.focus(1,{0:'1 + ???',1:'3 à l’écran'})},
+  {code:lang==='c'?'int compter(void)':'static int compter()',t:'compter ne reçoit rien',fb:'Sans paramètre, impossible de dire de quelle poupée on parle : la fonction ne sait pas où regarder.',fx:()=>S4.focus(0,{0:'qui, moi ?'},{hi:-1})},
+  {code:lang==='c'?'int compter(Poupee *p)':'static int compter(Poupee p)',t:'compter rend la réponse',ok:1,fb:'Le nombre revient à celle qui a posé la question. Elle peut alors ajouter 1.',fx:()=>S4.focus(1,{0:'1 + 3',1:'3'})}]},
+ {need:'La rouge se compte, puis interroge celle du dedans. Comment l’écrire ?',opts:[
+  {code:`return 1 + compter(${arr})${sc}`,t:'1, plus la réponse du dedans',ok:1,fb:'C’est ta phrase de tout à l’heure, mot pour mot. Mais que va faire la jaune ?',fx:()=>{S4.focus(1,{0:'1 + ?',1:'combien ?'});frames(['compter(rouge)','compter(bleue)'])}},
+  {code:`return 1 + compter(p)${sc}`,t:'1, plus la réponse de p',fb:`La rouge se repose la question à elle-même, sans fin. ${x.infNote} Message : ${x.inf}`,fx:inf},
+  {code:`compter(${arr})${sc}\nreturn 1${sc}`,t:'interroger, puis rendre 1',fb:'La réponse du dedans est calculée puis perdue. Même avec un arrêt correct, la rouge dirait toujours 1.',fx:()=>S4.focus(1,{0:'1',1:'3 (perdu)'})}]},
+ {need:'On lance : la jaune interroge une poupée qui n’existe pas. Quelle ligne arrête la chaîne ?',pre:()=>{S4.focus(4,{3:'1 + ?',4:'?!'});frames(['compter(rouge)','compter(bleue)','compter(verte)','compter(jaune)',`compter(${nul})`])},term:[x.crash,x.crashNote],opts:[
+  {code:cut(x.base1).replace(/return 1/,'return 0'),t:'avant l’appel, et la jaune répond 0',fb:'La chaîne s’arrête, mais la jaune s’est oubliée : la rouge annonce 3 poupées au lieu de 4.',fx:()=>{S4.all({say:['3','2','1','0',''],hi:3});frames([])}},
+  {code:`return 1 + compter(${arr})${sc}\n`+cut(x.base1),t:'le test placé après l’appel',fb:lang==='java'?'Refusé à la compilation : unreachable statement. Après un return, plus rien ne s’exécute.':'Après un return, plus rien ne s’exécute. Le test n’est jamais atteint et le programme plante comme avant.',fx:()=>{S4.focus(4,{3:'1 + ?',4:'?!'});frames([])}},
+  {code:cut(x.base1),t:'avant l’appel, et la jaune répond 1',ok:1,fb:'La jaune répond seule. Les réponses remontent : 1, 2, 3, 4.',fx:()=>{frames([]);S4.play([3,2,1,0].map(i=>[i===3?0:800,()=>S4.focus(i,Object.fromEntries([0,1,2,3].filter(j=>j<=i).map(j=>[j,j===i?4-i:'1 + ?'])))]))}}]},
+ {need:`Et si la table est vide, compter(${nul}) ? Le test lit dans une poupée absente et ça plante. Que mettre à la place ?`,pre:()=>{S4.set({hide:0,out:[1,0,0,0],open:[0,0,0,0],say:['','','','','?!'],ghost:1,hi:-1});frames([`compter(${nul})`])},term:[x.crash,x.crashNote],opts:[
+  {code:cut(x.base1)+'\n'+cut(x.base2),t:'garder l’ancien test, ajouter le nouveau dessous',fb:'La première ligne lit encore dans une poupée absente. Le programme plante avant d’arriver à la bonne question.',fx:()=>{S4.set({hide:0,out:[1,0,0,0],open:[0,0,0,0],say:['','','','','?!'],ghost:1,hi:-1});frames([`compter(${nul})`])}},
+  {code:cut(x.base2),t:'une seule question : y a-t-il une poupée ?',ok:1,fb:'Table vide : 0. Et la jaune n’a plus besoin d’un cas à part, elle dit 1 + 0, donc 1.',fx:()=>{S4.focus(4,{0:'1 + ?',1:'1 + ?',2:'1 + ?',3:'1 + 0',4:'0'});frames([])}},
+  {code:cut(x.base2).replace(/return 0/,'return 1'),t:'pareil, mais répondre 1',fb:'Le vide compte alors pour une poupée : la table vide donne 1 et la rouge annonce 5.',fx:()=>{S4.all({say:['5','4','3','2','1'],ghost:1});frames([])}}]},
+ {need:'La fonction est prête. À quelle poupée poser la question pour compter tout le monde ?',opts:[
+  {code:lang==='c'?'compter(&jaune)':'compter(jaune)',fb:'La jaune ne voit que ce qu’elle contient. Réponse : 1.',fx:()=>{S4.all({say:['','','','1',''],hi:3});frames([])}},
+  {code:'compter(rouge.dedans)',fb:'On part de la bleue, la rouge n’est jamais comptée. Réponse : 3.',fx:()=>{S4.all({say:['','3','','',''],hi:1});frames([])}},
+  {code:lang==='c'?'compter(&rouge)':'compter(rouge)',ok:1,fb:'Une seule question, et chacune fait suivre. Réponse : 4.',fx:()=>{S4.focus(0,{0:'4'});frames([])}}]}]}
+function partial(n){const x=L[lang],o=[];if(!n)return[];
+ if(n>=6)return build(lang,fnCompter(x,x.base2),x.use);
+ if(x.inc)o.push(x.inc,'');o.push(x.type.trim());
+ if(n>=2){o.push('');if(x.cls)o.push(x.cls);o.push(x.head);
+  if(n===2)o.push((lang==='java'?'        ':'    ')+'... ~~ Il reste à écrire ce qu’elle fait.');
+  if(n>=3){if(n===4)o.push(x.base1);if(n>=5)o.push(x.base2);o.push(x.rec)}
+  if(x.end)o.push(x.end);if(x.cls)o.push('}')}
+ return parse(o.join('\n'))}
+function simStep(i){ // 0..3 descente, 4 vide, 5..8 remontée
+ if(i<=3)return{fr:Array.from({length:i+1},(_,j)=>`compter(${who(j)}) : ${j<i?'attend':'1 + ?'}`),t:`compter(${who(i)}) commence. Il y a une poupée, donc on passe à la dernière ligne et on interroge ${i<3?'la '+D[i+1].n:nulTxt()}.`,cur:'rec',f:()=>S4.focus(i,Object.fromEntries(Array.from({length:i+1},(_,j)=>[j,'1 + ?'])))};
+ if(i===4)return{fr:[0,1,2,3].map(j=>`compter(${who(j)}) : attend`).concat(`compter(${L[lang].vide}) : rend 0`),t:'Pas de poupée : le cas de base répond 0. Quel appel pourra finir juste après ? Touche-le dans la pile.',cur:'base',f:()=>S4.focus(4,{0:'1 + ?',1:'1 + ?',2:'1 + ?',3:'1 + ?',4:'0'}),ask:1};
+ const k=8-i,val=4-k;return{fr:Array.from({length:k+1},(_,j)=>`compter(${who(j)}) : ${j<k?'attend':'rend '+val}`),t:`compter(${who(k)}) reçoit ${val-1}, ajoute 1 et rend ${val}.`+(k?` Seul l’appel au sommet de la pile peut finir.`:' Plus aucun appel n’attend : c’est le résultat.'),cur:'rec',f:()=>S4.focus(k,Object.fromEntries(Array.from({length:k+1},(_,j)=>[j,j<k?'1 + ?':val])))}}
+const nulTxt=()=>L[lang].vide;
+let live=null;
+function render4(note){const ds=DEC(),x=L[lang];work.replaceChildren();S4.stop();
+ const now=partial(bi),prev=new Set(partial(bi-1).map(l=>l.c));
+ const p=now.length?prog(now,l=>bi>0&&!prev.has(l.c)):h('p',{class:'term'},'(programme vide)');
+ if(bi<ds.length){const d=ds[bi],c=h('div',{class:'card'});
+  c.append(h('h3',{},`Décision ${bi+1} sur ${ds.length}`));if(d.term)c.append(err(...d.term));
+  c.append(choice(d.need,d.opts,()=>{if(!c.querySelector('.nx'))c.append(h('button',{class:'btn nx',onclick:adv},'Ajouter au programme ↓'))}));
+  c.append(h('div',{class:'row'},h('button',{class:'btn alt',onclick:adv},'Passer cette question'),bi?h('button',{class:'btn alt',onclick(){bi--;sim=-1;render4()}},'Revenir'):null));
+  work.append(c,h('h3',{},'Ton programme'),p);
+  if(d.pre)d.pre();else{if(bi===0)S4.focus(0);else S4.focus(1);frames([])}
+ }else{
+  const t=h('p',{class:'msg','aria-live':'polite'}),b1=h('button',{class:'btn alt',onclick:()=>play(sim-1)},'← Avant'),b2=h('button',{class:'btn',onclick:()=>play(sim+1)},'Exécuter pas à pas →');
+  const play=i=>{sim=Math.max(0,Math.min(8,i));const s=simStep(sim);s.f();t.textContent=s.t;b1.disabled=sim===0;b2.disabled=sim===8;b2.textContent='Pas suivant →';
+   frames(s.fr,s.ask?j=>{if(j===3){play(5)}else t.textContent=j===4?'Celui-là finit maintenant. Mais juste après lui ?':`${s.fr[j].split(' :')[0]} attend encore la réponse de compter(${who(j+1)}).`}:null);
+   p.querySelectorAll('li').forEach(li=>{const c=li.textContent;li.classList.remove('new');li.classList.toggle('cur',s.cur==='base'?/^\s*(if|return 0)/.test(c)&&!/tout s’est bien/.test(c):/return 1 \+/.test(c))})};
+  const cp=h('button',{class:'btn alt',async onclick(){const s=text(now);let ok=true;try{await navigator.clipboard.writeText(s)}catch(e){const a=h('textarea',{},s);document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}cp.textContent=ok?'Copié ♡':'Copie bloquée : sélectionne le texte';setTimeout(()=>cp.textContent='Copier le programme',1800)}},'Copier le programme');
+  work.append(h('div',{class:'card'},h('h3',{},'Regarde-le tourner'),t,h('div',{class:'row'},b1,b2)),h('h3',{},`Ton programme : ${x.file}`),p,
+   h('div',{class:'row'},cp,h('button',{class:'btn alt',onclick(){bi=0;sim=-1;render4()}},'Refaire les décisions')),
+   h('details',{},h('summary',{},'Où l’image des poupées s’arrête'),h('p',{},'Les quatre poupées sont quatre objets. La fonction compter, elle, n’existe qu’une fois : c’est elle qu’on relance. Chaque appel a seulement son propre p, rangé dans la pile.')),
+   h('p',{},'Pour le lancer :'),h('div',{class:'term'},x.cmd),h('p',{},'Affichage obtenu :'),h('div',{class:'term'},'rouge : 4\ntable vide : 0'));
+  if(sim>=0)play(sim);else{b1.disabled=true;t.textContent='Avant de lancer : combien d’appels y aura-t-il pour 4 poupées ? Compte-les dans la pile.';S4.focus(0);frames([])}
+ }}
+function adv(){bi++;render4();const e=work.querySelector('h3');e.scrollIntoView&&scrollTo({top:work.offsetTop-document.querySelector('.stick').offsetHeight-20})}
+onLang.push(()=>render4());
+
+/* ---------- 5. défis ---------- */
+{const C=(n,t,...k)=>h('div',{class:'card',id:'defi'+n},h('h3',{},`${n}. ${t}`),...k);
+ const full=(sum,ls)=>h('details',{},h('summary',{},sum),prog(ls));
+ /* 1 prévoir */
+ const d1=h('div');let m=0;const pre1=()=>{const x=L[lang],msg=h('p',{class:'msg','aria-live':'polite'}),pick=[];
+  const S=Stage({label:'Touche les poupées dans l’ordre d’affichage',onClick(i){if(pick.length===4)return;if(pick.includes(i)){S.wob(i);return}pick.push(i);const s=['','','','',''];pick.forEach((p,j)=>s[p]=`${j+1}`);S.set({say:s});msg.textContent='Ta prévision : '+pick.map(p=>D[p].n).join(', ');if(pick.length===4)end()}});
+  const real=m?[0,1,2,3]:[3,2,1,0];
+  const end=()=>{const ok=pick.every((p,i)=>p===real[i]);msg.textContent=`Tu as prévu ${pick.map(p=>D[p].n).join(', ')}. Le programme affiche ${real.map(p=>D[p].n).join(', ')}. `+(ok?'✓ ':'✗ ')+(m?'Chacune dit son nom avant d’ouvrir : c’est l’ordre de l’ouverture.':'Chacune attend le dedans avant de dire son nom : c’est l’ordre de la fermeture.');
+   const s=['','','','',''];S.play([[900,()=>S.set({say:s})],...real.map((p,j)=>[700,()=>{s[p]=`${j+1}`;S.set({say:[...s],hi:p})}])]);
+   row.append(h('button',{class:'btn',onclick(){m=1-m;pre1()}},m?'Revoir l’autre ordre':'Et si on affiche avant l’appel ?'))};
+  const row=h('div',{class:'row'},h('button',{class:'btn alt',onclick:pre1},'Recommencer'));S.all();msg.textContent='Touche les poupées dans l’ordre où leur nom s’affichera.';
+  d1.replaceChildren(prog(dedent(parse(x.montrer[m]))),S.el,msg,row,full('Le programme complet',build(lang,x.montrer[m],x.montrerUse)))};
+ /* 2 réparer */
+ const d2=h('div');const pre2=()=>{const x=L[lang],S=Stage({label:'Une poupée sur deux'}),out=h('div',{'aria-live':'polite'}),ex=h('div');
+  const run=(start,mode)=>{const lines=mode==='c'?['B','A']:mode==='b'?['A','Z']:mode==='ok'?['A','B']:['A'];let i=start,vis=[],crash=false,base=0;
+   for(;;){let r=null;for(const t of lines){if(t==='A'){if(i>3){r=0;break}}else{if(i>3){crash=true;break}if(i===3){r=t==='B'?1:0;break}}}
+    if(crash||r!==null){if(r!==null){base=r;if(r)vis.push(i)}break}
+    if(i===3){vis.push(i);crash=true;break}vis.push(i);i+=2}
+   return{vis,crash,res:crash?null:vis.length}};
+  const show=(start,mode)=>{const r=run(start,mode),s=['','','','',''];r.vis.forEach(v=>s[v]='+1');if(r.crash)s[4]='?!';S.all({hide:start?0:-1,say:s,ghost:r.crash?1:0});return r};
+  const line=(start,mode)=>{const r=run(start,mode);return h('div',{class:'term'},`${start?3:4} poupées : `,r.crash?h('span',{class:'bad'},x.crash+' '+x.crashNote):h('span',{class:r.res===2?'good':'bad'},`${r.res}${r.res===2?' ✓':' ✗ il fallait 2'}`))};
+  const cut=s=>text(dedent(parse(s))).trimEnd();
+  const try_=mode=>()=>{out.replaceChildren(line(0,mode),line(1,mode));const bad=[0,1].find(s=>run(s,mode).res!==2);show(bad===undefined?1:bad,mode)};
+  S.all();
+  d2.replaceChildren(h('p',{},'Cette fonction compte une poupée sur deux. Lance-la avec 4 poupées, puis avec 3.'),prog(dedent(parse(fnUsd(x,false)))),S.el,
+   h('div',{class:'row'},h('button',{class:'btn',onclick(){show(0);out.replaceChildren(line(0))}},'Lancer avec 4'),h('button',{class:'btn',onclick(){show(1);out.replaceChildren(line(1))}},'Lancer avec 3')),out,
+   choice('Avec 3, la jaune saute par-dessus le cas de base. Quel début de fonction répare ?',[
+    {code:cut(x.usdB)+'\n'+cut(x.usdA),fb:'Avec 4, on finit par appeler la fonction sur rien. La première ligne lit dedans, et ça plante : l’ordre des tests compte.',fx:try_('c')},
+    {code:cut(x.usdA)+'\n'+cut(x.usdB),ok:1,fb:'On avance de deux en deux, il faut donc deux arrêts : plus rien, ou une seule poupée restante.',fx:try_('ok'),},
+    {code:cut(x.usdA)+'\n'+x.usdB0.split('\n').map(l=>l.replace(/^ {4}/,'').replace(/^ {4}(?=if)/,'')).join('\n'),fb:'Plus de plantage, mais la jaune est oubliée quand elle est la dernière : 1 au lieu de 2.',fx:try_('b')}],()=>{if(!ex.children.length)ex.append(full('Le corrigé complet',build(lang,fnUsd(x,true),x.usdUse)))}),ex)};
+ /* 3 mesurer */
+ const d3=h('div');const pre3=()=>{const x=L[lang],viz=h('div'),q=h('div');let r=0;
+  const draw=n=>{viz.replaceChildren(h('p',{},`${n} poupées : `,h('strong',{},`${n+1} appels`)),h('div',{class:'tiles','aria-hidden':'true'},Array.from({length:Math.min(n,40)},(_,i)=>h('span',{class:'tile'},String(i+1))),n>40?h('span',{},'… 1000 '):null,h('span',{class:'tile v'},'0')))};
+  const note={c:'En C, 1000 appels tiennent sans souci. Avec des millions, la pile peut déborder, sans message clair.',py:'En Python, ces 1001 appels dépassent la limite par défaut (1000) : RecursionError. La boucle, elle, passe.',java:'En Java, 1000 appels tiennent sans souci. Avec beaucoup plus, on finit par un StackOverflowError.'}[lang];
+  const Q=[['Avec 8 poupées, combien d’appels ?',[['10, deux fois plus que 5',0,'Regarde la dernière case, « rien ». Elle est là une seule fois, même quand on double les poupées.'],['9',1,'Un par poupée, plus un pour « rien ».'],['16, chaque poupée est vue deux fois',0,'On repasse bien devant chacune à la remontée, mais c’est la fin du même appel, pas un nouveau.']],8],
+   ['Et avec 1000 ?',[['1001',1,'Une poupée de plus, un appel de plus : le temps est proportionnel à n. On écrit O(n).'],['environ 1 000 000',0,'Ce serait le cas si chaque poupée réinterrogeait toutes les autres. Ici, chacune parle à une seule.'],['environ 10',0,'Il faudrait sauter la moitié des poupées à chaque fois. Ici, on n’en ôte qu’une.']],1000],
+   ['Quand on atteint « rien », combien d’appels sont dans la pile ?',[['1, le dernier',0,'Les autres ne sont pas finis : chacun garde son « 1 + ? » en attente.'],['tous, 1001',1,'Personne n’a encore pu finir. La mémoire grandit donc aussi en O(n). '+note]],1000]];
+  const ask=()=>{const [t,o,n]=Q[r];q.replaceChildren(choice(t,o.map(([a,ok,fb])=>({t:a,ok,fb,fx:()=>draw(n)})),()=>{if(!q.querySelector('.nx')&&r<2)q.append(h('button',{class:'btn nx',onclick(){r++;ask()}},'Question suivante'))}))};
+  draw(4);ask();d3.replaceChildren(viz,q,h('details',{},h('summary',{},'La même chose avec une boucle'),h('p',{},'Temps O(n) aussi, mais une seule variable à retenir : mémoire en plus O(1).'),prog(dedent(parse(x.boucle)))))};
+ /* 4 choisir */
+ const tree='<circle cx="220" cy="22" r="13"/><circle cx="110" cy="80" r="13"/><circle cx="330" cy="80" r="13"/><circle cx="60" cy="138" r="13"/><circle cx="160" cy="138" r="13"/><circle cx="330" cy="138" r="13"/>',tl='<path d="M220 22L110 80M220 22L330 80M110 80L60 138M110 80L160 138M330 80V138"/>';
+ const flat=Array.from({length:9},(_,i)=>`<rect x="${10+i*47}" y="60" width="40" height="40" rx="9"/>`).join(''),fl='<path d="M12 45H425M415 37l10 8-10 8"/>';
+ const fig=(a,b)=>h('div',{html:`<svg class="fig" viewBox="0 0 440 160" role="img" aria-label="${b===tl?'Une forme qui se ramifie':'Une suite toute droite'}"><g stroke="#d9c0b5" stroke-width="3" fill="none">${b}</g><g fill="#e6aeb0">${a}</g></svg>`});
+ const d4=h('div');const SIT=[['Trouver la taille d’un dossier, avec ses sous-dossiers.',1,'Un dossier contient des dossiers, sans limite connue. Avec la récursivité, chaque sous-dossier est le même problème en plus petit. Une boucle seule devrait gérer sa propre pile.'],['Additionner un million de notes dans un tableau.',0,'Une ligne droite, aucun emboîtement. La boucle garde un seul total, alors qu’un million d’appels en attente risque de faire déborder la pile.'],['Afficher des commentaires, leurs réponses, et les réponses aux réponses.',1,'Une réponse est un commentaire, qui a ses propres réponses. La structure se répète dans elle-même, comme les poupées.'],['Afficher « bonjour » dix fois.',0,'Rien ne s’emboîte et rien ne remonte. Une boucle dit exactement ce qu’on veut.']];
+ let s4=0;const pre4=()=>{const [t,a,w]=SIT[s4],v=h('div'),fx=()=>v.replaceChildren(fig(a?tree:flat,a?tl:fl));d4.replaceChildren(choice(`${s4+1}/4. ${t}`,[{t:'Récursivité',ok:a,fb:w,fx},{t:'Boucle',ok:!a,fb:w,fx}],()=>{if(!d4.querySelector('.nx'))d4.append(h('button',{class:'btn nx',onclick(){s4=(s4+1)%4;pre4()}},s4<3?'Situation suivante':'Refaire'))}),v)};
+ /* 5 écrire */
+ const d5=h('div');let seq=[];const pre5=()=>{const x=L[lang],S=Stage({label:'Recherche dans les poupées'}),out=h('div',{'aria-live':'polite'}),mine=h('div'),bank=h('div',{class:'opts'}),cut=s=>text(dedent(parse(s))).trimEnd();S.focus(0);
+  const run=(start,nom)=>{const vis=[];if(lang==='java'){const j=seq.findIndex(l=>'cd'.includes(l));if(j<0)return{e:'Refusé : missing return statement',vis};if(j<seq.length-1)return{e:'Refusé : unreachable statement',vis}}
+   const f=(i,d)=>{if(d>60)throw x.inf;if(i<4)vis.push(i);for(const l of seq){if(l==='a'&&i>3)return false;if(l==='e'&&i>3)return true;if(l==='b'){if(i>3)throw lang==='py'?"AttributeError: 'NoneType' object has no attribute 'nom'":x.crash;if(D[i].n===nom)return true}if(l==='c'){if(i>3)throw x.crash;return f(i+1,d+1)}if(l==='d')return f(i,d+1)}throw lang==='py'?'rend None : aucun return atteint':'fin sans return : valeur imprévisible'};
+   try{return{v:f(start,0),vis}}catch(e){return{e:String(e),vis}}};
+  const test=()=>{const T=[['contient(rouge, "verte")',0,'verte',true],['contient(rouge, "rose")',0,'rose',false],[`contient(${x.vide}, "rouge")`,4,'rouge',false]].map(([t,s,n,w])=>({t:lang==='c'?t.replace('(rouge','(&rouge'):t,w,n,r:run(s,n)}));const bad=T.find(q=>q.r.v!==q.w);
+   out.replaceChildren(h('table',{},h('tr',{},h('th',{},'Appel'),h('th',{},'Attendu'),h('th',{},'Obtenu')),T.map(q=>h('tr',{},h('td',{},h('code',{},q.t)),h('td',{},q.w?x.oui:x.non),h('td',{class:q.r.v===q.w?'good':'bad'},q.r.e?'✗ '+q.r.e:(q.r.v===q.w?'✓ ':'✗ ')+(q.r.v?x.oui:x.non))))),h('p',{},bad?`Regarde la ligne fautive : quel cas n’est pas prévu, ou prévu trop tard ?`:'Les trois tests passent. Tu viens d’écrire une fonction récursive.'));
+   const b=bad||T[0],s=['','','','',''];[...new Set(b.r.vis)].forEach(i=>s[i]=D[i].n===b.n?'oui':'non');const ref=/^Refus/.test(b.r.e||'');if(b.r.e)s[ref?0:4]=ref?'refusé':'?!';const k=b.r.vis.length?Math.max(...b.r.vis):0;S.focus(b.r.e&&k===3?4:k,s,{ghost:b.r.e&&!ref?1:0})};
+  const paint=()=>{mine.replaceChildren(prog(parse([x.ctHead,...(seq.length?seq.map(l=>withE(x.ct[l],{a:'Que répondre quand tout est ouvert ?',b:'Que faire si c’est elle ?',c:'On passe la question au dedans.',d:'On repasse la question à p.',e:'Que répondre quand tout est ouvert ?'}[l])):[(lang==='java'?'        ':'    ')+'... ~~ Tes lignes viendront ici.']),x.end].filter(Boolean).join('\n'))));
+   bank.replaceChildren(...['c','e','b','d','a'].filter(l=>!seq.includes(l)).map(l=>h('button',{class:'opt',onclick(){seq.push(l);out.replaceChildren();paint()}},h('code',{html:color(cut(x.ct[l]))}))));bT.disabled=!seq.length};
+  const bT=h('button',{class:'btn',onclick:test},'Tester');
+  d5.replaceChildren(h('p',{},'Écris contient : y a-t-il une poupée de cette couleur dans la rouge ? Ajoute les lignes dans l’ordre. Deux sont des pièges.'),S.el,mine,bank,h('div',{class:'row'},bT,h('button',{class:'btn alt',onclick(){seq=[];out.replaceChildren();paint()}},'Effacer')),out,
+   h('details',{},h('summary',{},'Indice'),h('p',{},'Mets-toi à la place d’une poupée. Est-ce que j’existe ? Est-ce que c’est moi ? Sinon, à qui je demande ?')),
+   h('details',{},h('summary',{},'Je préfère tout écrire moi-même'),h('textarea',{'aria-label':'Ton brouillon',spellcheck:'false',placeholder:'Écris ici, puis compare avec le corrigé. Le site ne peut pas exécuter ce texte.'})),
+   h('details',{},h('summary',{},'Corrigé'),h('p',{},`Deux façons de finir : plus de poupée (non) ou bonne couleur (oui). On vérifie qu’elle existe avant de lire son nom. Sinon, le dedans décide, et rien n’est à ajouter. ${x.strNote}`),prog(build(lang,fnCt(x),x.ctUse,{str:1}))));paint()};
+ const all=()=>{pre1();pre2();pre3();pre4();pre5()};all();onLang.push(all);
+ secs[4].append(h('h2',{},'À toi'),C(1,'Prévois l’affichage',d1),C(2,'Répare la fonction',d2),C(3,'Mesure le coût',d3),C(4,'Récursivité ou boucle ?',d4),C(5,'Écris ta fonction',d5),
+  h('div',{class:'card'},h('h3',{},'À retenir ♡'),h('ol',{},['Une fonction récursive s’appelle elle-même sur un problème plus petit.','Le cas de base répond sans nouvel appel. On le teste en premier.','Chaque appel attend la réponse du suivant, dans la pile.','Le dernier appel commencé est le premier fini.','Si les données s’emboîtent, pense récursivité. Si elles s’alignent, pense boucle.'].map(t=>h('li',{},t)))))}
+
+paintLang();render4();
+go(Math.max(0,Math.min(4,(+(location.hash.match(/(\d)/)||[])[1]||1)-1)),true);
+</script>
+</body>
+</html>
