@@ -2,7 +2,7 @@
 
 [Français](#français) | [English](#english) | [Captures / Screenshots](#captures--screenshots)
 
-![Accueil du site sur les piles, version 8](captures/v8/piles-accueil.png)
+![Accueil du site sur les piles, version 9](captures/v9/piles-accueil.png)
 
 ## Français
 
@@ -10,7 +10,7 @@ Projet informatique de L2. Ce skill pour Claude crée un cours interactif, dans 
 
 ### Contenu
 
-- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v8`.
+- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v9`.
 - `sites/` : les sites obtenus sans skill, puis avec chaque version.
 - `captures/` : des images de ces sites, [à voir plus bas](#captures--screenshots).
 
@@ -18,21 +18,23 @@ Projet informatique de L2. Ce skill pour Claude crée un cours interactif, dans 
 |---|---|
 | `sites/0-sans-skill` | piles |
 | `sites/v1` | piles |
-| `sites/v2` à `sites/v8` | piles, listes chaînées, récursivité |
+| `sites/v2` à `sites/v9` | piles, listes chaînées, récursivité |
 
-`sites/v8` contient aussi le cours en C de chaque site, en PDF.
+`sites/v8` contient aussi le cours en C de chaque site, en PDF. Dans `sites/v9`, ce PDF devient une fiche de révision, plus courte.
 
 ### Utiliser le skill
 
-1. Mettre le dossier `skill/v8` dans un fichier zip.
+1. Mettre le dossier `skill/v9` dans un fichier zip.
 2. Importer ce zip dans les skills de claude.ai.
 3. Dans une nouvelle conversation, demander par exemple :
 
 > Crée un site web pédagogique sur les piles en donnant le choix entre plusieurs langages, dans un seul fichier HTML.
 
-Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles). Avec la v8 : une affiche qui se contient elle-même (récursivité), les pages d'un club reliées entre elles (listes chaînées) et une barque à charger sur une île (piles).
+Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles). Avec la v8 : une affiche qui se contient elle-même (récursivité), les pages d'un club reliées entre elles (listes chaînées) et une barque à charger sur une île (piles). Avec la v9 : des malles rangées dans des malles (récursivité), des billets cachés dans un jardin (listes chaînées) et une fiole de pierres chez une sorcière (piles).
 
 Depuis la v8, on peut écrire du code C ou Python et le lancer dans la page, sans connexion. Le C passe par un petit moteur écrit pour ce skill, qui ne remplace pas gcc.
+
+La v9 ajoute une musique douce, coupée au départ, des encadrés « Le cours » avec des définitions sourcées, et deux fonctions à écrire soi-même.
 
 Pour voir un site, télécharger son fichier HTML et l'ouvrir dans un navigateur.
 
@@ -52,6 +54,8 @@ Le skill a été conçu avec l'aide de Claude. Il reprend des idées des projets
 
 Le Python lancé dans la page utilise [MicroPython](https://micropython.org), de Damien P. George et ses contributeurs, sous licence MIT. Il est joint au skill depuis la v8.
 
+Le bruit de pluie joint au skill depuis la v9 vient de [« rain ambience »](https://freesound.org/people/alex36917/sounds/524605/), enregistré par alex36917 sur Freesound, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Il a été modifié : extrait de 26 secondes, graves du vent retirés, aigus adoucis, volume égalisé, compressé en MP3 et mis en boucle. Le reste de la musique et des bruits est calculé par la page.
+
 Les polices de titre viennent de Fontsource, sous licence SIL Open Font License 1.1.
 
 ---
@@ -64,7 +68,7 @@ Second-year university computer science project. This skill for Claude creates a
 
 ### Contents
 
-- `skill/`: every version of the skill. The latest one here is `skill/v8`.
+- `skill/`: every version of the skill. The latest one here is `skill/v9`.
 - `sites/`: the websites produced without the skill, then with each version.
 - `captures/`: pictures of these websites, [shown below](#captures--screenshots).
 
@@ -72,15 +76,15 @@ Second-year university computer science project. This skill for Claude creates a
 |---|---|
 | `sites/0-sans-skill` (without the skill) | stacks |
 | `sites/v1` | stacks |
-| `sites/v2` to `sites/v8` | stacks, linked lists, recursion |
+| `sites/v2` to `sites/v9` | stacks, linked lists, recursion |
 
-`sites/v8` also contains the C lesson of each website, as a PDF.
+`sites/v8` also contains the C lesson of each website, as a PDF. In `sites/v9`, this PDF becomes a shorter revision sheet.
 
 File names: `piles` means stacks, `listes-chainees` means linked lists, and `recursivite` means recursion.
 
 ### Using the skill
 
-1. Put the `skill/v8` folder in a zip file.
+1. Put the `skill/v9` folder in a zip file.
 2. Import that zip into your skills on claude.ai.
 3. In a new conversation, ask for example:
 
@@ -88,9 +92,11 @@ File names: `piles` means stacks, `listes-chainees` means linked lists, and `rec
 
 In English: "Create an educational website about stacks, with a choice of several programming languages, in a single HTML file."
 
-The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks). With v8: a poster that contains itself (recursion), the linked pages of a club (linked lists) and a boat to load on an island (stacks).
+The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks). With v8: a poster that contains itself (recursion), the linked pages of a club (linked lists) and a boat to load on an island (stacks). With v9: trunks packed inside trunks (recursion), notes hidden in a garden (linked lists) and a vial of stones at a witch's house (stacks).
 
 Since v8, you can write C or Python code and run it in the page, offline. C runs on a small engine written for this skill, which does not replace gcc.
+
+v9 adds soft music, off by default, "Le cours" boxes with sourced definitions, and two functions to write yourself.
 
 To view a website, download its HTML file and open it in a browser.
 
@@ -110,6 +116,8 @@ The skill was designed with the help of Claude. It builds on ideas from the foll
 
 Python code run in the page uses [MicroPython](https://micropython.org), by Damien P. George and contributors, under the MIT licence. It is bundled with the skill since v8.
 
+The rain sound bundled with the skill since v9 comes from ["rain ambience"](https://freesound.org/people/alex36917/sounds/524605/), recorded by alex36917 on Freesound, under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence. It was modified: 26-second excerpt, low wind frequencies removed, treble softened, volume evened out, compressed to MP3 and looped. All other music and sounds are computed by the page.
+
 The title fonts come from Fontsource, under the SIL Open Font License 1.1.
 
 ---
@@ -119,6 +127,32 @@ The title fonts come from Fontsource, under the SIL Open Font License 1.1.
 De la plus récente à la plus ancienne. Cliquer sur une image pour l'agrandir.
 
 *From newest to oldest. Click an image to enlarge it.*
+
+### Version 9
+
+De la musique, des définitions sourcées, deux fonctions à écrire et une fiche de révision en PDF. Univers : maison de sorcière, cottage aux fraises et château d'apprentis sorciers.
+
+*Music, sourced definitions, two functions to write and a PDF revision sheet. Worlds: a witch's house, a strawberry cottage and a castle of apprentice wizards.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v9](captures/v9/piles-accueil.png) | ![Listes chaînées, accueil, v9](captures/v9/listes-chainees-accueil.png) | ![Récursivité, accueil, v9](captures/v9/recursivite-accueil.png) |
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v9](captures/v9/piles-code.png) | ![Listes chaînées, code, v9](captures/v9/listes-chainees-code.png) | ![Récursivité, code, v9](captures/v9/recursivite-code.png) |
+
+</details>
+
+<details>
+<summary>Voir la fiche en PDF / See the PDF revision sheet</summary>
+
+![Deux pages du PDF sur les piles, v9](captures/v9/piles-pdf.png)
+
+</details>
 
 ### Version 8
 
