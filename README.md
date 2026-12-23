@@ -2,7 +2,7 @@
 
 [Français](#français) | [English](#english) | [Captures / Screenshots](#captures--screenshots)
 
-![Accueil du site sur les piles, version 12](captures/v12/piles-accueil.png)
+![Accueil du site sur les piles, version 13](captures/v13/piles-accueil.png)
 
 ## Français
 
@@ -10,7 +10,7 @@ Projet informatique de L2. Ce skill pour Claude crée un cours interactif, dans 
 
 ### Contenu
 
-- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v12`.
+- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v13`.
 - `sites/` : les sites obtenus sans skill, puis avec chaque version.
 - `captures/` : des images de ces sites, [à voir plus bas](#captures--screenshots).
 
@@ -18,19 +18,19 @@ Projet informatique de L2. Ce skill pour Claude crée un cours interactif, dans 
 |---|---|
 | `sites/0-sans-skill` | piles |
 | `sites/v1` | piles |
-| `sites/v2` à `sites/v12` | piles, listes chaînées, récursivité |
+| `sites/v2` à `sites/v13` | piles, listes chaînées, récursivité |
 
-`sites/v8` contient aussi le cours en C de chaque site, en PDF. À partir de `sites/v9`, ce PDF devient une fiche de révision, plus courte. `sites/v12` ajoute une fiche courte de 3 ou 4 pages.
+`sites/v8` contient aussi le cours en C de chaque site, en PDF. À partir de `sites/v9`, ce PDF devient une fiche de révision, plus courte. À partir de `sites/v12`, il y a aussi une fiche courte de 3 ou 4 pages.
 
 ### Utiliser le skill
 
-1. Mettre le dossier `skill/v12` dans un fichier zip.
+1. Mettre le dossier `skill/v13` dans un fichier zip.
 2. Importer ce zip dans les skills de claude.ai.
 3. Dans une nouvelle conversation, demander par exemple :
 
 > Crée un site web pédagogique sur les piles en donnant le choix entre plusieurs langages, dans un seul fichier HTML.
 
-Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles). Avec la v8 : une affiche qui se contient elle-même (récursivité), les pages d'un club reliées entre elles (listes chaînées) et une barque à charger sur une île (piles). Avec la v9 : des malles rangées dans des malles (récursivité), des billets cachés dans un jardin (listes chaînées) et une fiole de pierres chez une sorcière (piles). Avec la v10 : une guirlande de méduses (récursivité), l'ordre de passage d'un gala de danse (listes chaînées) et les cartes perforées d'une fusée postale (piles). Avec la v11 : les rameurs du navire Argo (récursivité), des ateliers de peintres à visiter (listes chaînées) et les disques interrompus d'un dôme (piles). Avec la v12 : un carnet de remèdes dont chaque page renvoie à la précédente (récursivité), des téléphones qui ne connaissent qu'un numéro (listes chaînées) et les bagues d'un baguier (piles).
+Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles). Avec la v8 : une affiche qui se contient elle-même (récursivité), les pages d'un club reliées entre elles (listes chaînées) et une barque à charger sur une île (piles). Avec la v9 : des malles rangées dans des malles (récursivité), des billets cachés dans un jardin (listes chaînées) et une fiole de pierres chez une sorcière (piles). Avec la v10 : une guirlande de méduses (récursivité), l'ordre de passage d'un gala de danse (listes chaînées) et les cartes perforées d'une fusée postale (piles). Avec la v11 : les rameurs du navire Argo (récursivité), des ateliers de peintres à visiter (listes chaînées) et les disques interrompus d'un dôme (piles). Avec la v12 : un carnet de remèdes dont chaque page renvoie à la précédente (récursivité), des téléphones qui ne connaissent qu'un numéro (listes chaînées) et les bagues d'un baguier (piles). Avec la v13 : une file d'androïdes dans le noir (récursivité), des toits reliés par des câbles (listes chaînées) et les vêtements superposés d'un mannequin (piles).
 
 Depuis la v8, on peut écrire du code C ou Python et le lancer dans la page, sans connexion. Le C passe par un petit moteur écrit pour ce skill, qui ne remplace pas gcc.
 
@@ -41,6 +41,8 @@ La v10 présente chaque situation avant l'exercice, impose au moins deux exemple
 La v11 découpe chaque situation en quatre étapes courtes, explique chaque signe du C avant de s'en servir et allège les écrans de code.
 
 La v12 peut lire tout le cours à voix haute, avec un bouton pour réécouter, et propose un cours complet ou une révision courte. Elle demande aussi si l'on a un cours à fournir : le site sur la récursivité a été fait ainsi. Le cours fourni n'est pas dans ce dépôt.
+
+La v13 ajoute une partie « S'entraîner », avec des flashcards, un QCM, un TD et un entraînement type partiel. Elle demande aussi si l'on a un TD à fournir et en reprend alors les exercices : c'est le cas du site sur les listes chaînées. Les documents fournis sont cités dans les sources du site, mais ne sont pas dans ce dépôt.
 
 Pour voir un site, télécharger son fichier HTML et l'ouvrir dans un navigateur.
 
@@ -74,7 +76,7 @@ Second-year university computer science project. This skill for Claude creates a
 
 ### Contents
 
-- `skill/`: every version of the skill. The latest one here is `skill/v12`.
+- `skill/`: every version of the skill. The latest one here is `skill/v13`.
 - `sites/`: the websites produced without the skill, then with each version.
 - `captures/`: pictures of these websites, [shown below](#captures--screenshots).
 
@@ -82,15 +84,15 @@ Second-year university computer science project. This skill for Claude creates a
 |---|---|
 | `sites/0-sans-skill` (without the skill) | stacks |
 | `sites/v1` | stacks |
-| `sites/v2` to `sites/v12` | stacks, linked lists, recursion |
+| `sites/v2` to `sites/v13` | stacks, linked lists, recursion |
 
-`sites/v8` also contains the C lesson of each website, as a PDF. From `sites/v9` on, this PDF becomes a shorter revision sheet. `sites/v12` adds a short sheet of 3 or 4 pages.
+`sites/v8` also contains the C lesson of each website, as a PDF. From `sites/v9` on, this PDF becomes a shorter revision sheet. From `sites/v12` on, there is also a short sheet of 3 or 4 pages.
 
 File names: `piles` means stacks, `listes-chainees` means linked lists, and `recursivite` means recursion.
 
 ### Using the skill
 
-1. Put the `skill/v12` folder in a zip file.
+1. Put the `skill/v13` folder in a zip file.
 2. Import that zip into your skills on claude.ai.
 3. In a new conversation, ask for example:
 
@@ -98,7 +100,7 @@ File names: `piles` means stacks, `listes-chainees` means linked lists, and `rec
 
 In English: "Create an educational website about stacks, with a choice of several programming languages, in a single HTML file."
 
-The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks). With v8: a poster that contains itself (recursion), the linked pages of a club (linked lists) and a boat to load on an island (stacks). With v9: trunks packed inside trunks (recursion), notes hidden in a garden (linked lists) and a vial of stones at a witch's house (stacks). With v10: a string of jellyfish (recursion), the running order of a ballet gala (linked lists) and the punched cards of a mail rocket (stacks). With v11: the rowers of the ship Argo (recursion), painters' studios to visit (linked lists) and the interrupted discs of a dome (stacks). With v12: a remedy notebook where each page refers to the previous one (recursion), phones that each know a single number (linked lists) and rings on a ring holder (stacks).
+The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks). With v8: a poster that contains itself (recursion), the linked pages of a club (linked lists) and a boat to load on an island (stacks). With v9: trunks packed inside trunks (recursion), notes hidden in a garden (linked lists) and a vial of stones at a witch's house (stacks). With v10: a string of jellyfish (recursion), the running order of a ballet gala (linked lists) and the punched cards of a mail rocket (stacks). With v11: the rowers of the ship Argo (recursion), painters' studios to visit (linked lists) and the interrupted discs of a dome (stacks). With v12: a remedy notebook where each page refers to the previous one (recursion), phones that each know a single number (linked lists) and rings on a ring holder (stacks). With v13: a line of androids in the dark (recursion), rooftops linked by cables (linked lists) and the layered clothes of a mannequin (stacks).
 
 Since v8, you can write C or Python code and run it in the page, offline. C runs on a small engine written for this skill, which does not replace gcc.
 
@@ -109,6 +111,8 @@ v10 introduces each situation before the exercise, requires at least two example
 v11 splits each situation into four short steps, explains each C symbol before using it and declutters the code screens.
 
 v12 can read the whole lesson aloud, with a button to listen again, and offers a full lesson or a short revision. It also asks whether you have course notes to provide: the recursion website was made this way. Those notes are not in this repository.
+
+v13 adds a practice section, with flashcards, a quiz, exercises and a mock exam. It also asks whether you have an exercise sheet to provide, and then uses its exercises: this is the case for the linked lists website. The documents provided are cited in the sources of the website, but are not in this repository.
 
 To view a website, download its HTML file and open it in a browser.
 
@@ -140,11 +144,55 @@ De la plus récente à la plus ancienne. Cliquer sur une image pour l'agrandir.
 
 *From newest to oldest. Click an image to enlarge it.*
 
+### Version 13
+
+Une partie « S'entraîner » réunit flashcards, QCM et TD, et les six lieux se voient dès l'accueil. Univers demandés : acubi, spiderverse et detroit: become human.
+
+*A practice section brings together flashcards, a quiz and exercises, and all six places are visible on the home page. Requested worlds: acubi, spiderverse and detroit: become human.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v13](captures/v13/piles-accueil.png) | ![Listes chaînées, accueil, v13](captures/v13/listes-chainees-accueil.png) | ![Récursivité, accueil, v13](captures/v13/recursivite-accueil.png) |
+
+<details>
+<summary>Voir une situation / See a situation</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, situation, v13](captures/v13/piles-situation.png) | ![Listes chaînées, situation, v13](captures/v13/listes-chainees-situation.png) | ![Récursivité, situation, v13](captures/v13/recursivite-situation.png) |
+
+</details>
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v13](captures/v13/piles-code.png) | ![Listes chaînées, code, v13](captures/v13/listes-chainees-code.png) | ![Récursivité, code, v13](captures/v13/recursivite-code.png) |
+
+</details>
+
+<details>
+<summary>Voir le TD / See the exercises</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, TD, v13](captures/v13/piles-td.png) | ![Listes chaînées, TD, v13](captures/v13/listes-chainees-td.png) | ![Récursivité, TD, v13](captures/v13/recursivite-td.png) |
+
+</details>
+
+<details>
+<summary>Voir la fiche courte en PDF / See the short PDF revision sheet</summary>
+
+![Deux pages du PDF sur les piles, v13](captures/v13/piles-pdf.png)
+
+</details>
+
 ### Version 12
 
-Le cours peut être lu à voix haute, et l'accueil propose le cours complet ou une révision courte. Univers demandés : celestial whimsigoth, Heisei retro et Les Carnets de l'apothicaire.
+Le cours peut être lu à voix haute, et l'accueil propose le cours complet ou une révision courte. Univers demandés : celestial whimsigoth, heisei retro et les carnets de l'apothicaire.
 
-*The lesson can be read aloud, and the home page offers the full lesson or a short revision. Requested worlds: celestial whimsigoth, Heisei retro and The Apothecary Diaries.*
+*The lesson can be read aloud, and the home page offers the full lesson or a short revision. Requested worlds: celestial whimsigoth, heisei retro and the apothecary diaries.*
 
 | Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
 |---|---|---|
@@ -177,9 +225,9 @@ Le cours peut être lu à voix haute, et l'accueil propose le cours complet ou u
 
 ### Version 11
 
-Chaque situation avance en quatre étapes courtes, et les écrans de code sont plus clairs. Univers demandés : frutiger aero, Parisian Bohemian et Greek mythology.
+Chaque situation avance en quatre étapes courtes, et les écrans de code sont plus clairs. Univers demandés : frutiger aero, parisian bohemian et greek mythology.
 
-*Each situation moves forward in four short steps, and the code screens are clearer. Requested worlds: frutiger aero, Parisian Bohemian and Greek mythology.*
+*Each situation moves forward in four short steps, and the code screens are clearer. Requested worlds: frutiger aero, parisian bohemian and greek mythology.*
 
 | Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
 |---|---|---|
@@ -273,9 +321,9 @@ De la musique, des définitions sourcées, deux fonctions à écrire et une fich
 
 ### Version 8
 
-On écrit son code et on le lance dans la page, en C ou en Python. Univers demandés : Mediterranean summer, Y2K et art indie.
+On écrit son code et on le lance dans la page, en C ou en Python. Univers demandés : mediterranean summer, y2k et art indie.
 
-*You write code and run it in the page, in C or Python. Requested worlds: Mediterranean summer, Y2K and indie art.*
+*You write code and run it in the page, in C or Python. Requested worlds: mediterranean summer, y2k and indie art.*
 
 | Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
 |---|---|---|
