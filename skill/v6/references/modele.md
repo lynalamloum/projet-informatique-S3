@@ -1,0 +1,220 @@
+# Remplir le modèle
+
+`assets/modele.html` contient trois zones. **Remplacer** `<style id="style-cours">` et `<script id="cours">`. **Ne pas toucher** au reste : le moteur s'occupe de la carte du monde, de la touche Entrée, de la navigation, du plan, des réglages de lecture, des animations, du clavier, du téléphone, de la progression, du bilan et du contrôle.
+
+Travailler sur une copie, faite avec `node scripts/nouveau.cjs <monde> site.html`. Le modèle contient un petit cours complet sur les variables : s'en servir pour la syntaxe, pas pour le contenu.
+
+## Table des matières
+1. L'objet COURS · 2. Dessiner · 3. Le code · 4. Les écrans · 5. Le contrôle · 6. Le monde · 7. Pièges
+
+## 1. L'objet COURS
+
+| Champ | Contenu |
+|---|---|
+| `id` | nom court et unique, sert à garder la progression |
+| `titre`, `question`, `promesse`, `duree` | l'accueil : la notion, la question du site, ce qu'on saura faire, une durée honnête |
+| `langages` | `{ c: 'C', py: 'Python', java: 'Java' }`, le premier est choisi au départ. Garder ces clés : le script de vérification s'en sert |
+| `depart` | l'état dessiné sur l'accueil de la version sobre |
+| `dessiner(etat, {L, etroit})` | renvoie le HTML du dessin pour un état. `etroit` est vrai sur téléphone |
+| `code` | par langage, la liste des lignes `{ id, t, dit }` |
+| `programme` | par langage, les identifiants des lignes du programme complet, dans l'ordre |
+| `lancer` | par langage, `{ fichier, commande, sortie }` |
+| `tests` | par langage, les programmes complets qui **prouvent** ce que disent les écrans, voir partie 5 |
+| `attendu` | les bonnes réponses, voir partie 5. Objet, ou fonction `(L) => objet` |
+| `retenir`, `reponse` | les phrases du bilan et la réponse à la question du site |
+| `pieges` | les erreurs fréquentes : `[['erreur', 'ce qui arrive', 'le bon réflexe']]` |
+| `competences` | `[{ nom: 'Prévoir…', scenes: ['id d’exercice', …], revoir: 'id du cours' }]`, trois à six savoir-faire. Le bilan les calcule d'après les réponses |
+| `monde` | l'univers choisi par l'utilisateur, voir partie 6 |
+| `sources` | `[{ t: 'titre', lien: 'https://…', origine: 'source', pour: 'ce qu’on y a pris' }]`. `origine` : `cours` (document fourni, sans lien), `source` (page réellement ouverte) ou `complement` (explication personnelle) |
+| `sansSource` | la phrase qui le dit, si aucune référence n'a pu être consultée |
+| `parties` | `(L) => [{ nom, objectif, acquis, duree: '10 min', scenes: [...] }]`. Six parties au plus, aux noms courts. `objectif` : ce qu'on saura faire, affiché au début. `acquis` : la fin de « Tu sais maintenant … », en minuscule, affichée quand l'objet du lieu est retrouvé |
+
+Une fonction ou une constante partagée se déclare avant `COURS`, dans le même bloc.
+
+Dans tous les textes, `` `code` `` et `**gras**` fonctionnent. Pas d'autre HTML : il s'afficherait tel quel. Le HTML n'est permis que dans `dessiner`.
+
+## 2. Dessiner
+
+Un état est un simple objet, par exemple `{ valeurs: [4, 7], actif: 1 }`. Le moteur redessine à chaque changement et **anime tout seul** ce qui bouge, à une condition : chaque objet porte un attribut `data-cle` stable, le même avant et après.
+
+- `data-cle="b7"` : identité de l'objet, à ne pas placer dans un parent qui a déjà un `data-cle`, sinon il ne glisse plus. S'il change de place, il glisse. S'il est nouveau, il apparaît.
+- `data-vers="b4"` : trace une flèche vers l'objet dont la clé est `b4`.
+- `data-geste="ajouter"` : l'objet devient cliquable, au doigt et au clavier, dans une scène `manip`. Ajouter un `aria-label`.
+- `memoire([{ cle, nom, valeur, adresse, note, vers, actif, vide, erreur, geste }])` : renvoie des cases de mémoire déjà mises en forme. `adresse` s'affiche à côté du nom ; avec de petits numéros, dire qu'ils sont inventés.
+- `appels([{ nom: 'f(3)', vars: { n: 3, r: '?' }, actif, rend, note, erreur }], max)` : les appels de fonction en attente, le plus ancien en haut. `rend: 6` marque un appel qui se termine. `max` : le plus grand nombre d'appels, pour garder la hauteur.
+
+Styles dans `style-cours`, avec les couleurs du modèle : `--texte`, `--doux`, `--carte`, `--fond`, `--trait`, `--accent`, `--accent-clair`, `--sur-accent`, `--oui`, `--non`. Elles suivent le thème. Une couleur fixe demande un texte de couleur fixe, lisible dessus. Ne pas redéfinir ces variables : le monde les calcule, avec un contraste vérifié.
+
+Le dessin doit tenir dans 330 px de large : utiliser `flex-wrap`, des largeurs en `%` ou en `min()`, et `etroit` si besoin. Il est la vedette de l'écran : grand, soigné, reconnaissable, sans décor inutile. Le moteur réserve la place du plus grand état : la page ne saute pas.
+
+## 3. Le code
+
+```js
+code: { c: [ { id: 'plus', t: '    score = score + 10;', dit: "Ce que fait la ligne, et pourquoi elle est là." } ] }
+```
+
+Une ligne est écrite **une seule fois** et réutilisée par son `id`. Ainsi le code du cours et celui du programme final ne peuvent pas se contredire. Pour une variante, une erreur ou un trou, mettre la ligne sur place : `{ t: '    score = 10;', dit: '…' }`. Dans une liste, `['decl', 'plus']` affiche les lignes dans cet ordre.
+
+**Plusieurs langages.** Chaque langage a sa propre liste, et les `id` n'ont pas besoin de se correspondre. `parties(L)` renvoie les écrans du langage choisi : écrire des tableaux d'écrans communs, puis `L === 'c' ? [...] : [...]` pour ceux qui changent. Un écran qui n'a de sens que dans un langage est simplement absent des autres. Garder le même `id` aux écrans communs, pour que le lecteur reste à sa place quand il change de langage.
+
+Pendant le cours, seul le code s'affiche. Toucher une ligne montre son `dit`. Dans le programme complet et les corrigés, les explications sont visibles.
+
+## 4. Les écrans
+
+Chaque écran a un `id` unique, un `type` et un `titre` court. Champs facultatifs partout : `dessiner` (à la place de celui du cours), `genre` (le petit mot au-dessus du titre).
+
+### `demo` : le professeur explique, un temps à la fois
+```js
+{ id: 'ecrire', type: 'demo', titre: '…', temps: [
+  { dit: '…', etat: {…}, code: { lignes: ['a','b'], actif: 'b' }, autrement: '…' } ] }
+```
+Un temps = une idée, 45 mots au plus. `etat` et `code` absents : on garde les précédents. Ajouter une ligne à `lignes` la fait apparaître. `actif` surligne une ligne ou plusieurs (`['a','b']`). `autrement` ajoute le bouton « Explique autrement ». `predire: { q, choix: [{ t, ok: 1 }, { t }] }` arrête la démonstration : le lecteur répond, puis ce temps apparaît avec sa prévision. Le `dit` explique la bonne réponse. Jamais au premier temps. `predire.code: true` montre déjà le code de ce temps. `calcul`, comme dans `pas`, montre le calcul de la ligne qui apparaît. Entrée passe au temps suivant, sans changer de page. Le moteur fournit lecture automatique, pause, retour, vitesse et voix.
+
+### `manip` : le lecteur agit sur l'objet
+```js
+{ id, type: 'manip', titre, consigne: 'Quoi faire, et quand c’est gagné.', depart: {…},
+  boutons: (etat, L) => [{ geste: 'ajouter', t: 'Ajouter 5', inactif: false }],   // facultatif
+  agir: (etat, geste, L) => ({ etat: nouvelEtat, dit: '…', rate: false, fini: false }),
+  solution: ['geste1','geste2'], erreurs: [['mauvais geste']], bloque: [q, indice, reponse] }
+```
+Renvoyer un **nouvel** objet, sans modifier l'ancien : « Annuler » en dépend. `rate` signale une erreur, avec l'état où elle casse. `fini` termine. Chaque suite de `erreurs` doit produire un `rate`.
+
+### `question` : une décision ou une pause pour vérifier
+```js
+{ id, type: 'question', titre, q, etat, code, bloque: [q, indice, reponse], choix: [
+  { t: 'réponse', ok: 1, dit: 'pourquoi' },
+  { t: 'erreur courante', dit: 'où cette idée casse', etats: [{…}, {…}] } ] }
+```
+`etat`, `code` et `bloque` facultatifs, sauf `bloque` obligatoire hors prévision et prérequis. Une seule bonne réponse. `etats` déroule l'idée du lecteur image par image, avec pause et retour. `etat` montre une seule image, `code` remplace le code affiché, par exemple avec la ligne choisie à sa place. Les choix sont mélangés tout seuls : ne pas écrire « la première réponse », ni dans `apres`.
+
+- `pourquoi: { q: 'Qu’est-ce qui le prouve ?', choix: [{ t, ok: 1, dit }, { t, dit }] }` : après la bonne réponse, demande la raison. L'écran n'est réussi qu'ensuite.
+- `prediction: true` : pas de bonne réponse, on garde l'avis. `apres` est la phrase affichée au bilan.
+- `siFaux: 'pointeurs'` : question de prérequis. Une erreur ou « Je ne sais pas encore » fait apparaître les écrans portant `rappel: 'pointeurs'`, placés juste après. Sinon ils restent dans le plan, marqués facultatifs.
+
+### `ordre` : assembler des étapes ou des lignes
+```js
+{ id, type: 'ordre', titre, consigne, code, etat, enCode: true, lignes: { a: 'texte', piege: 'texte' },
+  tester: (suite, L) => ({ ok, dit, tests: [['cas', attendu, obtenu]], etats: [...] }),
+  aussi: [['b','a']], bloque: [...], corrige: 'le raisonnement', corrigeCode: ['id', { t, dit }] }
+```
+`tester` reçoit les identifiants placés. **Simuler** ce que fait vraiment cette suite et expliquer ce qui arrive, plutôt que comparer avec une seule réponse. Si l'écran a un dessin (`etat`), renvoyer aussi `etat` ou `etats` : le résultat obtenu. C'est obligatoire pour la bonne réponse, ici et dans `completer`. `aussi` liste les autres ordres justes. `lignes` peut contenir des pièges. `code`, facultatif, montre les lignes déjà écrites autour, comme l'en-tête de la fonction.
+
+### `completer` : remplir les trous
+```js
+{ id, type: 'completer', titre, consigne, code: { lignes: ['a', { t: 'x = {0};' }] },
+  trous: [['juste', 'faux', 'faux']], tester: (indices, L) => ({ ok, dit, tests }), bloque, corrige, corrigeCode }
+```
+`{0}`, `{1}`… renvoient aux listes de `trous`. Varier la place de la bonne réponse ne sert à rien : l'ordre est mélangé.
+
+### `cours` : une vraie page écrite
+```js
+{ id, type: 'cours', titre, etat, blocs: [ { titre: 'L’intuition', texte: ['paragraphe', 'paragraphe'] },
+  { titre: 'La définition exacte', def: true, source: 0, texte: '…' },
+  { titre: 'Ce que l’image représente', table: [['Dans l’image', 'Dans le programme'], ['…', '…']] } ] }
+```
+150 à 300 mots. `source` : le numéro dans `COURS.sources`, obligatoire avec `def`, affiché sous le texte. `etat` facultatif : le dessin reste à côté du texte. Deux ou trois pages dans tout le site.
+
+### `pas` : exécuter en même temps que l'ordinateur
+```js
+{ id, type: 'pas', titre, consigne, depart: {…}, lignes: ['a', 'b', 'c'], bloque, etapes: [
+  { actif: 'a', lit: 'ce que la ligne demande', etat: {…}, dit: 'ce qui vient de changer' },
+  { actif: 'b', lit: 'Lire `n`, enlever 1, ranger le résultat dans `n`.', calcul: ['n - 1', '3 - 1', '2'], q: 'Que vaudra `n` après cette ligne ?', r: '2', aussi: ['deux'], etat: {…}, dit: 'pourquoi' },
+  { actif: 'c', lit: 'Comparer `n` avec 0.', calcul: ['n > 0', '2 > 0', 'vrai'], q: 'Quelle ligne vient ensuite ?', choix: [{ t: 'Le test', ok: 1 }, { t: 'La fin' }], etat: {…}, dit: '…' } ] }
+```
+La ligne `actif` est marquée avant d'être exécutée. Entrée l'exécute, ou un toucher sur la ligne. Avec `q`, le lecteur écrit une valeur (`r`) puis Entrée, ou choisit avec les touches 1, 2, 3. Le dessin passe à `etat`, et l'explication s'affiche pendant que la ligne suivante est marquée. Chaque étape a donc son texte avant et son texte après :
+- `lit`, **avant** : ce que la ligne demande à l'ordinateur, en français, sans donner la réponse. Obligatoire avec `q`. Sinon, le `dit` de la ligne sert.
+- `calcul`, **après** : l'expression, puis la même avec les valeurs, puis le résultat. Obligatoire sur au moins une étape sur deux. Le laisser absent quand rien ne se calcule.
+- `dit`, **après** : pourquoi, et ce que ça change.
+
+ Au moins une question toutes les trois instructions. La question ne donne pas la réponse, et `etat` ne montre rien qui n'ait pas encore eu lieu. `lignes` peut changer dans une étape, quand on entre dans une autre fonction. `attendu` : la liste des réponses, dans l'ordre. Un test avec `suit` est obligatoire.
+
+### `tableau` : suivre un programme case par case
+```js
+{ id, type: 'tableau', titre, consigne, code, etat, entetes: ['Tour', '`n`', 'Affiché'], bravo: 'pourquoi c’est juste',
+  lignes: [['1', '3', { r: '3', dit: 'pourquoi cette valeur' }], …], bloque, corrige }
+```
+Un texte est affiché, un objet `{ r }` est une case à remplir. `aussi: ['…']` accepte d'autres écritures. `dit` répond à celui qui se trompe sur cette case. `attendu` : la liste des valeurs, de gauche à droite puis de haut en bas.
+
+### `labo` : changer une ligne et prévoir
+```js
+{ id, type: 'labo', titre, consigne, lignes: ['id à montrer', …], essais: [
+  { t: 'Remplacer 3 par 0', ligne: 'app', par: '    f(0);', sortie: '…', dit: 'pourquoi' },
+  { t: 'Enlever le test', ligne: 'test', par: '', plante: 'Segmentation fault', dit: '…' } ] }
+```
+Le programme complet est modifié à cette ligne. **Le script lance réellement chaque essai** et compare avec `sortie`. `plante` : le texte à montrer quand il s'arrête brutalement. La page dit elle-même que le résultat a été enregistré.
+
+### `ecrire` : écrire puis lancer chez soi
+```js
+{ id, type: 'ecrire', defi, titre, consigne, fichier: 'exo.c', debut: 'int f(int n) {\n    \n}', avant: '#include…\n', apres: 'int main(void) {…}\n',
+  sortie: '13', bravo: '…', verifier: 'où chercher si l’affichage est différent', bloque, corrige, corrigeCode }
+```
+Le bouton copie `avant` + le code du lecteur + `apres`. Le script lance le corrigé de la même façon.
+
+### `dire`, `programme`, `bilan`
+- `{ id, type: 'dire', titre, consigne, modele: '…', idees: ['…','…'] }` : le lecteur écrit, compare, coche.
+- `{ id, type: 'programme', titre, dit }` : le programme complet, à copier, avec sa commande et son affichage.
+- `{ id, type: 'bilan', titre }` : toujours en dernier.
+
+**Défi** : ajouter `defi: 'Nom court'` à une question, un `ordre`, un `completer` ou une `manip`. Il apparaît au bilan avec son résultat réel. `revoir: 'id'` indique l'écran du cours à rouvrir en cas de difficulté.
+
+## 5. Le contrôle
+
+`attendu` répète les bonnes réponses à part, pour que le contrôle puisse contredire l'exercice : `{ maQuestion: 'texte exact de la bonne réponse', monOrdre: ['a','b'], mesTrous: [0, 2] }`. Le remplir en **refaisant** l'exercice, pas en recopiant.
+
+### Les preuves : `tests`
+
+```js
+tests: { c: [
+  { nom: 'sans avancer', ecran: 'reparer', fichier: 'a.c', source: `…`, fin: 'boucle' },
+  { nom: 'case suivante', ecran: ['limite', 'casse'], fichier: 'b.c', source: `…`, sortie: 'nb = 5' },
+  { nom: 'déroulé', ecran: 'pas', fichier: 'c.c', source: `…`, suit: e => `n=${e.n} total=${e.total}` } ] }
+```
+- `ecran` : l'écran, ou les écrans, dont ce programme prouve les affirmations. **Obligatoire pour chaque question, tableau, assemblage ou code à trous qui montre du code.** Un seul programme peut appliquer chaque réponse proposée et afficher ce qui arrive. Une réponse qui plante ou boucle a son propre test.
+- `fin` : `'plante'` ou `'boucle'`. Dans ce cas, un avertissement du compilateur ne bloque pas le test. `message` : un morceau du message d'erreur attendu.
+- `suit` : pour un `pas` (obligatoire) ou une `demo`. Le programme affiche ses variables à chaque étape, une ligne par état. `suit` écrit la même ligne à partir de l'`etat` dessiné, ou `null` pour l'ignorer. L'état de `depart` n'est pas compté. Le script compare tout.
+
+Ne pas recopier dans `sortie` ce que dit l'écran : lancer, lire, puis corriger l'écran si besoin. En C, un accès interdit peut donner autre chose sur une autre machine : l'écran dit « peut », et le test ne fige que ce qui est garanti.
+
+```
+node scripts/verifier.cjs site.html captures
+```
+Le script exécute les programmes, les preuves et les essais, joue tout le site sur trois largeurs, puis prend une capture par écran. `captures/planches` contient **chaque image du cours**, temps par temps et réponse par réponse, et `textes.txt` la phrase de chacune. Les regarder toutes : le script ne juge ni la vraisemblance, ni la beauté, ni la clarté.
+
+## 6. Le monde
+
+`monde: 'biblio'` suffit pour prendre un monde tel quel. Pour l'adapter au cours, ce qui est conseillé :
+```js
+monde: { base: 'station', histoire: 'Ce qui est cassé ici, et pourquoi il faut comprendre la notion.', fin: 'Ce qui est réparé.', lieux: ['…', '…'] }
+```
+Tout champ absent vient de `base`. Champs :
+
+| Champ | Contenu |
+|---|---|
+| `nom` | le nom du lieu |
+| `histoire`, `fin` | la mission, 45 mots au plus, et sa conclusion. Le mot « six » y est remplacé par le vrai nombre de séances |
+| `lieux` | au moins un nom de lieu par séance, dans l'ordre |
+| `objet` | `['lampe', 'lampes', 'rallumée']` : ce qu'on retrouve, au singulier, au pluriel, et le participe accordé |
+| `gagner` | facultatif : la suite de « réussir ici pour… », par exemple `'rallumer cette lampe'` |
+| `icone` | SVG 64 × 64 de cet objet. Couleurs `var(--o1)`, `var(--o2)`, `var(--o3)` |
+| `ami` | SVG 64 × 64 du compagnon, de face, avec des yeux |
+| `teinte`, `chroma` | la couleur du monde : angle de 0 à 360 (rose 5, orange 50, jaune 90, vert 150, bleu 240, violet 300), et sa force de 0,03 à 0,1 |
+| `theme` | `'clair'` ou `'sombre'`, l'heure au départ |
+| `decor` | fonction qui renvoie l'intérieur d'un SVG de 1600 × 900 |
+
+**Inventer un monde.** Garder `base` sur le monde prêt dont la police convient, et remplacer tous les champs, `decor`, `icone` et `ami` compris. Lire d'abord un décor existant dans `<script id="univers">` : c'est le niveau attendu.
+- Les briques sont dans `U_.outils` : `R(x, y, l, h, couleur, rayon)`, `C(x, y, r, couleur)`, `E` (ellipse), `P(chemin, couleur)`, `L(chemin, couleur, épaisseur)`, `G(x, y, taille, dessin)`, `S(dessin)` pour une icône, `serie(n, i => …)`, `hasard(graine)`, et des objets : `livres`, `plante`, `pot`, `nuage`, `etoiles`, `guirlande`, `ampoule`, `lueur`, `oeil`, `joues`. Écrire `decor: () => { const { R, C, serie } = U_.outils; return …; }`.
+- Pendant le cours, on ne voit que les **bords gauche et droit**, sur 100 à 250 px. Y mettre les objets qui font reconnaître le lieu. Le centre se voit sur la carte, derrière les lieux.
+- Fond avec `var(--m1)`, `var(--m2)`, `var(--m3)`, ciel avec `url(#u-ciel)`. Ces couleurs suivent le jour et la nuit. `lueur(x, y, r)` s'allume la nuit, et de plus en plus quand on progresse.
+- Trois plans (fond, meubles, premier plan), de vraies ombres et des détails en nombre. Un lieu vide avec trois formes n'est pas un monde.
+- Classes d'animation : `d-scint` (scintille), `d-flotte`, `d-derive`, `d-vapeur`, `d-pluie`. Une ou deux par décor.
+- Ne pas reprendre un personnage, un logo ou un lieu protégé : s'inspirer de l'ambiance.
+
+`monde: 'sobre'` donne un site sans décor ni histoire. Tout site a aussi ce mode, dans les réglages, sur l'accueil, ou en ajoutant `#sobre` à l'adresse.
+
+## 7. Pièges
+
+- Un texte JavaScript contenant une apostrophe s'écrit entre guillemets doubles, ou avec l'apostrophe ’.
+- Dans une chaîne C placée en JavaScript, `\n` s'écrit `\\n`.
+- Une source de test entre accents graves : écrire `\\n` pour `\n`, et éviter `${`.
+- Ne pas écrire `</script>` dans un texte.
+- Le dernier temps d'une `demo` reste affiché quand on revient en arrière : il doit se comprendre seul.

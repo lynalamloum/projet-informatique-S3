@@ -1,0 +1,180 @@
+---
+name: site-pedagogique
+description: Crée un site web pédagogique interactif (un fichier HTML) sur une notion d'informatique, comme les piles, les arbres ou la récursivité. À utiliser dès qu'on demande un site ou un cours interactif pour l'apprendre.
+---
+
+# Site pédagogique sur une notion d'informatique
+
+Créer un cours où l'on a l'impression d'**avoir un professeur à côté de soi**. Le lecteur part de zéro sur la notion. Il doit comprendre pourquoi elle existe, voir le code naître une décision après l'autre, puis réussir seul un exercice nouveau.
+
+**Le but n'est pas d'impressionner, c'est de rendre un débutant capable de programmer.** Le site fermé, il doit pouvoir expliquer la notion, la dessiner, dire ce qui se passe en mémoire, prévoir un résultat, écrire une solution et trouver une erreur. Un cours plus court mais exact et bien expliqué vaut mieux qu'un long. Une erreur dans un exemple est plus grave qu'un écran en moins : un débutant la croit.
+
+Le site se parcourt **comme un jeu** : un univers choisi par l'utilisateur, une mission, une carte de lieux, un objet à retrouver dans chacun. On n'y gagne qu'en comprenant. Tout ce cadre est déjà fait et testé dans `assets/modele.html`. L'effort va donc dans **ce que dit le professeur, ce qu'il dessine et ce qu'il fait faire**.
+
+## 1. Demander l'univers, puis régler le reste
+
+**Avant de fabriquer quoi que ce soit, demander l'univers, et attendre la réponse.** Une seule question, courte, dans la conversation. Proposer quatre ou cinq idées de familles différentes, puis laisser la porte ouverte :
+
+> Dans quel univers veux-tu apprendre ? Par exemple : une vieille université pleine de livres, une petite boulangerie toute mignonne, une station spatiale, une salle d'arcade, un café sous la pluie. Ou un autre, si tu as mieux en tête. Pour un cours à projeter, il existe aussi une version sobre.
+
+- Si l'univers, une ambiance ou « sobre » est déjà dans la demande, ne pas poser la question : fabriquer le site.
+- Si la personne répond « comme tu veux », choisir et le dire.
+- S'il manque aussi la notion, demander les deux dans le même message. Ne rien demander d'autre.
+- Le site ne contient que cet univers. Il ne pose aucune question de goût.
+
+| Réglage | Par défaut | Si l'utilisateur précise |
+|---|---|---|
+| Notion | aucune : la demander | une seule par site |
+| Langage | C | le langage voulu, ou un sélecteur s'il en veut plusieurs |
+| Niveau | L2, bases du langage connues | adapter les rappels |
+| Univers | à demander, voir ci-dessus | un des huit mondes prêts, ou un monde inventé |
+
+- Pour tout le reste, ne pas poser de questions : prendre les valeurs par défaut.
+- Si plusieurs langages sont demandés sans être nommés, proposer C, Python et Java. Partager les écrans sur l'objet, et adapter ceux du code à ce que chaque langage fait vraiment.
+- Si un cours est fourni, reprendre ses noms et son style de code. Signaler ses erreurs au lieu de les recopier.
+- Si la notion a plusieurs sens, ou n'existe pas telle quelle dans le langage, le dire quand son nom apparaît.
+
+**D'où vient ce qu'on affirme.** Avant d'écrire, réunir les sources, dans cet ordre :
+1. le cours fourni par l'utilisateur, qui fixe les définitions, les noms et les conventions ;
+2. des références reconnues, **réellement ouvertes** pendant ce travail : documentation officielle du langage, manuel d'un projet de référence, cours d'université. Pas de forum ni de page sans auteur ;
+3. l'exécution, pour tout ce qui concerne le comportement d'un programme.
+
+Chaque définition est reformulée simplement, puis donnée exactement et reliée à sa source. Le site distingue ce qui vient du cours, d'une source consultée ou d'un complément. Si deux sources divergent, suivre le cours et le dire. Sans cours ni accès au web, écrire dans `sansSource` qu'aucune référence n'a pu être consultée : ne jamais citer de mémoire un titre, un lien ou une page.
+
+### Faire de l'univers un vrai monde de jeu
+
+Huit mondes sont dessinés : `biblio` (vieille université), `boulangerie`, `serre` (serre pleine de plantes), `station` (spatiale), `cafe` (sous la pluie), `arcade`, `phare` (au bord de la mer), `concert` (coulisses). Prendre celui qui correspond. Si la personne en veut un autre, le **dessiner vraiment**, avec un lieu, des meubles, une lumière et un compagnon : changer les couleurs d'un monde existant ne suffit pas. Voir `references/modele.md`, partie 6.
+
+Comme il n'y a qu'un univers, le soigner pour ce cours :
+- **La mission rejoint la notion.** Réécrire `histoire` en deux ou trois phrases : ce qui est cassé ou perdu dans ce monde, et pourquoi il faut comprendre la notion pour le réparer. `fin` dit ce qui est réparé.
+- **Chaque lieu a un sens.** Un lieu par séance, dont le nom va avec ce qu'on y fait. `acquis` dit ce que la personne sait faire en sortant.
+- **Le décor ne touche pas au cours.** L'objet de départ, les dessins, les valeurs et les explications restent ceux de la partie 2, choisis pour leur exactitude, même s'ils ne viennent pas de cet univers. Ne pas glisser l'histoire dans les explications.
+- **Comprendre est la seule façon de gagner.** Pas de points, de vies, de chronomètre ni de classement. Une erreur ne fait rien perdre : elle montre où l'idée casse.
+
+## 2. Choisir la question et les exemples
+
+**La question du site** est concrète et intrigante. Elle ouvre le cours, chaque partie en résout un morceau, la fin y répond. Éviter « Qu'est-ce qu'une… ? ».
+
+**L'objet de départ.** Si l'utilisateur en propose un, le prendre. Sinon, chercher, sans se contenter de la première idée : c'est presque toujours celle de tous les cours.
+
+1. Écrire en une phrase ce que fait la notion : quelle opération, sur quoi, avec quelle contrainte.
+2. Imaginer cinq situations de familles différentes : un geste de la maison, un lieu ou un trajet, un échange entre personnes, un jeu, un usage réel de l'ordinateur.
+3. Éliminer toutes celles qui ratent une de ces questions :
+   - **Vrai ?** L'objet se comporte-t-il ainsi dans la vie, du début à la fin du cours, y compris quand ça casse ?
+   - **Sans accessoire ?** Porte-t-il la notion tel qu'il est ? S'il faut lui ajouter quelque chose qu'il n'a pas pour que le calcul marche, c'est le mauvais objet.
+   - **Même opération ?** Son geste correspond-il à celui du code, et sa difficulté à celle de la notion ?
+   - **Évident ?** Le reconnaît-on et sait-on s'en servir sans explication ?
+4. Garder celle qui correspond le mieux. L'exactitude passe avant l'originalité. À égalité, prendre la moins attendue. Un exemple très connu n'est ni interdit ni choisi d'office : il doit gagner sur ces questions.
+5. Noter les deux suivantes : le message final les propose à l'utilisateur.
+
+Garder les mêmes valeurs de l'objet jusqu'au code.
+
+**Changer d'exemple plutôt que déformer l'objet.** Dès que l'objet ne peut plus montrer un cas (une deuxième branche, une insertion, une erreur), l'annoncer et prendre un autre exemple où ce cas existe vraiment. Deux ou trois exemples simples valent mieux qu'un seul étiré. Le dernier est un usage réel en informatique. Dire qu'on change d'exemple, avec un titre propre à ce cours. Il ne contient aucune difficulté nouvelle.
+
+**Dire ce que l'image représente vraiment.** Avant le code, un tableau relie chaque élément de l'image à ce qu'il deviendra dans le programme, avec des mots déjà compris, puis dit ce que l'image ne montre pas ou montre mal.
+
+Ne pas inventer d'histoire de l'informatique : un nom ou une date demande une source vérifiée, citée avec son lien.
+
+## 3. Parler comme un professeur
+
+Avant d'écrire les écrans, rédiger pour soi le fil oral du cours, comme si on était au tableau. Le découper ensuite en temps. C'est ce qui évite la suite de fiches.
+
+- **Une seule nouveauté à la fois.** Un mot, un symbole ou une idée, jamais deux dans le même temps. Si une phrase en suppose une autre, la dire avant.
+- **L'idée d'abord, le mot technique ensuite.** « On garde le numéro de la prochaine place libre. Ce numéro, on l'appelle un indice. »
+- **Penser à voix haute.** Montrer l'hésitation et le choix : « Où ranger la nouvelle valeur ? On pourrait chercher la première case vide à chaque fois. Ça marche, mais c'est long. Et si on retenait sa place ? »
+- **Relier.** Chaque temps s'appuie sur le précédent : « donc », « mais alors », « il reste un problème ». Si on peut échanger deux temps sans rien casser, le raisonnement manque.
+- **Un exemple déroulé lentement** vaut mieux que trois résumés. De vraies valeurs, un geste par temps, et le dessin qui change à chaque fois.
+- **S'arrêter.** Après deux à cinq temps, une question courte vérifie qu'on suit avant d'aller plus loin.
+- **Redire autrement** aux endroits où l'on décroche, avec une autre image ou un cas plus petit, jamais la même phrase allongée. C'est le rôle de `autrement`.
+
+**Trois façons d'expliquer se complètent :**
+- **au tableau** (`demo`) : une idée à la fois, qui se dessine et se discute ;
+- **en partant d'un problème** : une question, une tentative, une comparaison, comme une bonne vidéo ;
+- **par écrit** (`cours`) : aux deux ou trois passages difficiles, une vraie page de cours. D'abord l'intuition, puis le raisonnement complet, puis la définition exacte avec ses propriétés et ses limites. Elle développe et relie ce que les bulles ont seulement montré.
+
+Trois phrases courtes au plus par temps de `demo`. Mieux raconter n'est pas écrire plus : supprimer ce qui annonce, répète ou félicite.
+
+**Insuffisant** : « On utilise la variable nb. On écrit `nb = nb + 1;` pour l'incrémenter. »
+**Attendu**, en trois temps : « La case 3 vient d'être remplie. Si on ajoute encore, où va la valeur ? Notre compteur dit toujours 3. » Puis : « Elle écraserait donc celle qu'on vient de ranger. Il faut que le compteur avance. » Puis la ligne apparaît : « On prend l'ancien nombre, on ajoute 1, on le range au même endroit. Il vaut 4 : la prochaine case libre. »
+
+## 4. Le parcours
+
+Six séances courtes, de cinq à quinze minutes, que l'on peut faire un autre jour. Chacune se passe dans un lieu, a une `duree`, un `objectif` vérifiable et un `acquis`, et finit par une question ou un exercice sans aide visible : c'est ce qui dit si on peut passer à la suite. Jamais plus de deux écrans d'explication (`demo`, `cours`) de suite.
+
+1. **Découvrir.** Un problème, sans programmation. Il donne son avis, essaie l'objet, voit la première idée échouer.
+2. **Comprendre.** Le raisonnement vers la solution, pourquoi les autres conviennent moins, puis le nom et le vocabulaire. Une page de cours avec la définition exacte. Le deuxième exemple.
+3. **Voir la mémoire.** Ce que l'image représente en programmation. Variables, valeurs, adresses ou appels en attente, une instruction à la fois.
+4. **Coder**, partie 5, avec l'exécution pas à pas. Partager en deux séances si elle dépasse dix écrans.
+5. **S'entraîner**, puis 6. **Seul**, partie 6.
+
+**Une interaction sert à réfléchir, pas à cliquer.** Avant d'en placer une, répondre à : que doit-il avoir compris pour réussir, et quelle erreur révèle-t-elle ? Sans réponse, l'enlever.
+- **Prévoir avant de voir** : dans chaque démonstration importante, arrêter l'animation avec `predire` juste avant le moment où tout se joue.
+- **Justifier** : quand on peut tomber juste par hasard, `pourquoi` demande ce qui prouve la réponse.
+- **Corriger l'idée, pas seulement la réponse.** Chaque mauvais choix est une erreur que font vraiment les débutants. Le dessin applique cette idée jusqu'à l'endroit où elle casse, puis une phrase dit pourquoi. Une bonne réponse reçoit aussi son explication. L'énoncé ne donne pas la réponse.
+
+**« Je bloque »** donne une question qui aide à chercher, puis un indice précis, puis la réponse expliquée.
+
+## 5. Construire le programme devant le lecteur
+
+Expliquer ce que fait une ligne ne suffit pas : le lecteur veut savoir **comment on a eu l'idée de l'écrire**. Ne jamais montrer un bloc de code terminé avant de l'avoir construit.
+
+1. **Vérifier le prérequis** qui bloque le plus, par une question `siFaux`. Le rappel, court et dessiné, n'apparaît que si besoin.
+2. **Passer de l'objet à la mémoire.** Que faut-il retenir ? Quelles variables suffisent, et pourquoi celles-là ? Montrer l'objet et ses variables changer ensemble, avec les adresses ou les appels en attente quand la notion en dépend : ce qui est invisible dans le code doit se voir à l'écran.
+3. **Trouver les étapes en français**, par un exercice d'ordre. Le code sera leur traduction.
+4. **Écrire une instruction après l'autre.** Pour chacune : le besoin, sur l'exemple en cours ; le choix, parfois laissé au lecteur ; la ligne qui apparaît ; ce qui change aussitôt dans le dessin. Un symbole nouveau, comme `->` ou `&`, a son propre temps. Les lignes imposées par le langage sont données simplement, sans fausse question.
+5. **Faire casser.** Les erreurs classiques de la notion ont leur moment : que voit-on, pourquoi, comment réparer. Écrire d'abord le cas normal, puis le confronter au cas limite. La protection s'ajoute parce qu'on en a vu le besoin.
+6. **Exécuter en même temps que l'ordinateur** (`pas`). C'est le cœur du cours. La fonction entière, avec d'autres valeurs annoncées. La page ne bouge pas : **Entrée exécute la ligne marquée**, et tout change sur place. Pour chaque ligne, le lecteur voit ce qu'elle demande à l'ordinateur (`lit`), prévoit ce qui va changer, puis suit le calcul comme l'ordinateur le fait (`calcul` : `nb + 1`, puis `2 + 1`, puis `3`), avec la phrase qui dit pourquoi. **Accompagner chaque ligne**, même simple : quelle valeur est lue, où, ce qu'on en fait, où va le résultat, quelle ligne vient ensuite. Poser la question là où il faut raisonner, exécuter simplement les lignes évidentes. Six à douze instructions, dont le cas limite. Faire un deuxième `pas`, court, pour chaque autre fonction importante. Le déroulé est comparé à une vraie exécution, voir partie 7.
+7. **Le programme complet**, seulement à la fin : toutes ses lignes ont déjà une raison. Puis un `labo` : changer une ligne, prévoir, comparer.
+8. **Comparer.** La même tâche avec une solution plus simple ou plus connue : lecture, coût, mémoire. Dire quand la notion ne sert à rien. Avec plusieurs langages, dire ce qui change vraiment de l'un à l'autre.
+
+Au choix important de chaque fonction, c'est le lecteur qui décide. Une fonction qui ressemble à une autre va plus vite : montrer seulement ce qui change.
+
+Toutes les lignes ont une explication `dit`, sauf les lignes vides et les accolades fermantes, y compris dans les corrigés. Une erreur ne peut pas être confondue avec un résultat valable. En C, vérifier chaque `malloc` et libérer la mémoire.
+
+## 6. S'entraîner, puis réussir seul
+
+**S'entraîner**, avec appui, du plus simple au plus difficile :
+1. **Suivre** l'exécution d'un code court en remplissant un tableau des valeurs (`tableau`).
+2. **Réparer** un code proche, dont l'erreur est classique.
+3. **Compléter** une fonction dont il manque les lignes importantes.
+
+**Seul** :
+4. **Reconnaître** la notion dans des situations nouvelles, dont une où elle ne convient pas. Y ajouter le coût, en comptant les gestes avec peu puis beaucoup d'éléments, et à quelles conditions ce coût est vrai.
+5. **Écrire** une fonction pour un problème nouveau (`ecrire`). Le lecteur la lance vraiment, sur son ordinateur. Le corrigé raisonne avant de montrer le code.
+
+Chaque correction dit pourquoi la réponse est juste ou fausse. Puis le lecteur explique la notion avec ses mots.
+
+**Le bilan** est une fiche de révision : phrases à retenir, erreurs fréquentes, et `competences`. Chacune est un savoir-faire (« prévoir ce qu'affiche… ») relié aux exercices qui le prouvent. Avancer n'est pas maîtriser : le bilan sépare les deux et renvoie au bon passage.
+
+**Ne jamais faire passer une simulation pour une exécution.** La page n'exécute ni C, ni Python, ni Java. Dire « voici ce que fait le programme », jamais « ton programme a été exécuté ».
+
+## 7. Rester exact
+
+Les fautes les plus graves sont passées avec des programmes justes : c'est le dessin ou la phrase à côté qui mentait. Sept habitudes :
+
+- **Lancer avant d'affirmer.** « Ça tourne sans fin », « ça plante », « la valeur est écrasée » : écrire le programme fautif, le lancer, puis décrire ce qu'on a vu. Le mettre dans `tests` avec son `ecran`.
+- **Tirer les dessins de l'exécution.** Chaque écran `pas` est comparé état par état avec un programme qui affiche ses variables (`suit`).
+- **Accorder texte et dessin.** Le dessin montre le moment dont parle la phrase, avec la ligne surlignée qui vient de s'exécuter. Une valeur, un nombre ou un objet ne change jamais sans être annoncé. Un schéma simplifié dit ce qu'il simplifie.
+- **Rien avant l'heure.** Un objet n'apparaît en mémoire qu'au moment où le programme le crée. Décrire un type, une classe ou une structure ne crée rien : le dessin le montre comme un plan, pas comme une case qui existe.
+- **Tout au même moment.** Quand l'objet et la mémoire sont dessinés ensemble, ils montrent le même instant : ce qui est sorti de l'un est sorti de l'autre, et personne n'est mis en avant s'il n'a rien fait.
+- **Montrer le résultat.** Après un exercice réussi, le dessin montre ce que le code vient de produire, pas l'état du début.
+- **Dessiner le possible.** Ce qui tombe, s'ouvre ou casse finit dans une position réelle. Ce qui se compte se distingue du décor au premier regard : pas de motif de la même forme ou de la même taille à côté. Un seul état par objet : cassé partout ou nulle part, selon ce que dit la phrase.
+
+Avant de compter une réponse comme fausse, chercher le cas où elle serait juste, surtout au plus petit cas.
+
+## 8. Fabriquer le site
+
+1. Lire `references/modele.md`, qui décrit chaque type d'écran.
+2. Partir de `node scripts/nouveau.cjs <monde> site.html`, qui copie le modèle avec ce monde, puis remplacer seulement `style-cours` et `cours`. Sans Node, copier `assets/modele.html`. Ne pas réécrire le moteur, ne pas ajouter de menus, cadres ou boutons : chaque élément ajouté détourne de l'explication.
+3. Soigner le dessin. L'objet se reconnaît au premier regard, il est grand et donne envie d'être touché. Pendant une explication difficile, ne dessiner que ce dont on parle.
+
+Viser vingt-cinq à trente-cinq écrans par langage, avec une durée annoncée honnête. Au-delà, retirer ce qui ne sert pas la question du site : garder les explications et les exercices, enlever les répétitions. Écrire en français simple, en tutoyant, sans supposer le genre du lecteur.
+
+## 9. Vérifier avant de livrer
+
+1. **Le code et le site** : `node scripts/verifier.cjs site.html captures`, depuis le dossier du skill. Corriger jusqu'à zéro échec. S'il manque un compilateur ou un navigateur, le script le dit : le répéter à l'utilisateur.
+2. **Les images, une par une.** Le script ne sait pas si un dessin est possible. Ouvrir **toutes** les planches de `captures/planches`. Devant chaque image, sans relire le code : que voit-on ? est-ce possible en vrai ? est-ce ce que dit la phrase ? les nombres sont-ils ceux de l'image d'avant, sinon le changement est-il annoncé ? Corriger, relancer, regarder à nouveau celles qui ont changé.
+3. **L'affichage** : regarder la carte du monde, puis les captures sur téléphone, surtout le dessin et le code. Un monde inventé se regarde de jour et de nuit.
+4. **L'enseignement** : relire uniquement les textes, à la suite, comme un débutant. Peut-on dire pourquoi chaque ligne de code existe ? Un mot apparaît-il avant d'être expliqué ? Peut-on réussir un exercice sans avoir compris ? Un écran peut-il disparaître sans que rien ne manque ? Corriger.
+
+Livrer le fichier HTML avec un message court : univers et réglages choisis, **objet retenu et deux autres possibles** si l'utilisateur veut changer, sources consultées, contrôles réellement effectués, points non vérifiés. Ne jamais prétendre avoir fait un contrôle impossible ici. Dire en une phrase que la touche Entrée fait avancer. Conseiller de faire essayer le cours par quelqu'un qui n'a jamais étudié la notion : aucun contrôle automatique ne le remplace.
