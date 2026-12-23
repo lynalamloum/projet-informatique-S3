@@ -8,24 +8,24 @@ Projet informatique de L2. Ce skill pour Claude crée un cours interactif, dans 
 
 ### Contenu
 
-- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v6`.
+- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v7`.
 - `sites/` : les sites obtenus sans skill, puis avec chaque version.
 
 | Dossier | Sites |
 |---|---|
 | `sites/0-sans-skill` | piles |
 | `sites/v1` | piles |
-| `sites/v2` à `sites/v6` | piles, listes chaînées, récursivité |
+| `sites/v2` à `sites/v7` | piles, listes chaînées, récursivité |
 
 ### Utiliser le skill
 
-1. Mettre le dossier `skill/v6` dans un fichier zip.
+1. Mettre le dossier `skill/v7` dans un fichier zip.
 2. Importer ce zip dans les skills de claude.ai.
 3. Dans une nouvelle conversation, demander par exemple :
 
 > Crée un site web pédagogique sur les piles en donnant le choix entre plusieurs langages, dans un seul fichier HTML.
 
-Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles).
+Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles).
 
 Pour voir un site, télécharger son fichier HTML et l'ouvrir dans un navigateur.
 
@@ -55,20 +55,20 @@ Second-year university computer science project. This skill for Claude creates a
 
 ### Contents
 
-- `skill/`: every version of the skill. The latest one here is `skill/v6`.
+- `skill/`: every version of the skill. The latest one here is `skill/v7`.
 - `sites/`: the websites produced without the skill, then with each version.
 
 | Folder | Websites |
 |---|---|
 | `sites/0-sans-skill` (without the skill) | stacks |
 | `sites/v1` | stacks |
-| `sites/v2` to `sites/v6` | stacks, linked lists, recursion |
+| `sites/v2` to `sites/v7` | stacks, linked lists, recursion |
 
 File names: `piles` means stacks, `listes-chainees` means linked lists, and `recursivite` means recursion.
 
 ### Using the skill
 
-1. Put the `skill/v6` folder in a zip file.
+1. Put the `skill/v7` folder in a zip file.
 2. Import that zip into your skills on claude.ai.
 3. In a new conversation, ask for example:
 
@@ -76,7 +76,7 @@ File names: `piles` means stacks, `listes-chainees` means linked lists, and `rec
 
 In English: "Create an educational website about stacks, with a choice of several programming languages, in a single HTML file."
 
-The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks).
+The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks).
 
 To view a website, download its HTML file and open it in a browser.
 
