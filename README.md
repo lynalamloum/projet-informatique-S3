@@ -1,6 +1,8 @@
 # Site pédagogique : un skill pour apprendre une notion d'informatique
 
-[Français](#français) | [English](#english)
+[Français](#français) | [English](#english) | [Captures / Screenshots](#captures--screenshots)
+
+![Accueil du site sur les piles, version 8](captures/v8/piles-accueil.png)
 
 ## Français
 
@@ -8,24 +10,29 @@ Projet informatique de L2. Ce skill pour Claude crée un cours interactif, dans 
 
 ### Contenu
 
-- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v7`.
+- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v8`.
 - `sites/` : les sites obtenus sans skill, puis avec chaque version.
+- `captures/` : des images de ces sites, [à voir plus bas](#captures--screenshots).
 
 | Dossier | Sites |
 |---|---|
 | `sites/0-sans-skill` | piles |
 | `sites/v1` | piles |
-| `sites/v2` à `sites/v7` | piles, listes chaînées, récursivité |
+| `sites/v2` à `sites/v8` | piles, listes chaînées, récursivité |
+
+`sites/v8` contient aussi le cours en C de chaque site, en PDF.
 
 ### Utiliser le skill
 
-1. Mettre le dossier `skill/v7` dans un fichier zip.
+1. Mettre le dossier `skill/v8` dans un fichier zip.
 2. Importer ce zip dans les skills de claude.ai.
 3. Dans une nouvelle conversation, demander par exemple :
 
 > Crée un site web pédagogique sur les piles en donnant le choix entre plusieurs langages, dans un seul fichier HTML.
 
-Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles).
+Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles). Avec la v8 : une affiche qui se contient elle-même (récursivité), les pages d'un club reliées entre elles (listes chaînées) et une barque à charger sur une île (piles).
+
+Depuis la v8, on peut écrire du code C ou Python et le lancer dans la page, sans connexion. Le C passe par un petit moteur écrit pour ce skill, qui ne remplace pas gcc.
 
 Pour voir un site, télécharger son fichier HTML et l'ouvrir dans un navigateur.
 
@@ -43,6 +50,8 @@ Le skill a été conçu avec l'aide de Claude. Il reprend des idées des projets
 | Modèle d'interface joint au skill | rlfordon/teaching-explainer | MIT |
 | Réexpliquer avec ses mots | Bhala-Srinivash/agent-tutor-skill, Aisland-SJL/Aisland-teach | MIT |
 
+Le Python lancé dans la page utilise [MicroPython](https://micropython.org), de Damien P. George et ses contributeurs, sous licence MIT. Il est joint au skill depuis la v8.
+
 Les polices de titre viennent de Fontsource, sous licence SIL Open Font License 1.1.
 
 ---
@@ -55,20 +64,23 @@ Second-year university computer science project. This skill for Claude creates a
 
 ### Contents
 
-- `skill/`: every version of the skill. The latest one here is `skill/v7`.
+- `skill/`: every version of the skill. The latest one here is `skill/v8`.
 - `sites/`: the websites produced without the skill, then with each version.
+- `captures/`: pictures of these websites, [shown below](#captures--screenshots).
 
 | Folder | Websites |
 |---|---|
 | `sites/0-sans-skill` (without the skill) | stacks |
 | `sites/v1` | stacks |
-| `sites/v2` to `sites/v7` | stacks, linked lists, recursion |
+| `sites/v2` to `sites/v8` | stacks, linked lists, recursion |
+
+`sites/v8` also contains the C lesson of each website, as a PDF.
 
 File names: `piles` means stacks, `listes-chainees` means linked lists, and `recursivite` means recursion.
 
 ### Using the skill
 
-1. Put the `skill/v7` folder in a zip file.
+1. Put the `skill/v8` folder in a zip file.
 2. Import that zip into your skills on claude.ai.
 3. In a new conversation, ask for example:
 
@@ -76,7 +88,9 @@ File names: `piles` means stacks, `listes-chainees` means linked lists, and `rec
 
 In English: "Create an educational website about stacks, with a choice of several programming languages, in a single HTML file."
 
-The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks).
+The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks). With v8: a poster that contains itself (recursion), the linked pages of a club (linked lists) and a boat to load on an island (stacks).
+
+Since v8, you can write C or Python code and run it in the page, offline. C runs on a small engine written for this skill, which does not replace gcc.
 
 To view a website, download its HTML file and open it in a browser.
 
@@ -94,4 +108,174 @@ The skill was designed with the help of Claude. It builds on ideas from the foll
 | Interface template bundled with the skill | rlfordon/teaching-explainer | MIT |
 | Explaining again in your own words | Bhala-Srinivash/agent-tutor-skill, Aisland-SJL/Aisland-teach | MIT |
 
+Python code run in the page uses [MicroPython](https://micropython.org), by Damien P. George and contributors, under the MIT licence. It is bundled with the skill since v8.
+
 The title fonts come from Fontsource, under the SIL Open Font License 1.1.
+
+---
+
+## Captures / Screenshots
+
+De la plus récente à la plus ancienne. Cliquer sur une image pour l'agrandir.
+
+*From newest to oldest. Click an image to enlarge it.*
+
+### Version 8
+
+On écrit son code et on le lance dans la page, en C ou en Python. Univers demandés : Mediterranean summer, Y2K et art indie.
+
+*You write code and run it in the page, in C or Python. Requested worlds: Mediterranean summer, Y2K and indie art.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v8](captures/v8/piles-accueil.png) | ![Listes chaînées, accueil, v8](captures/v8/listes-chainees-accueil.png) | ![Récursivité, accueil, v8](captures/v8/recursivite-accueil.png) |
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v8](captures/v8/piles-code.png) | ![Listes chaînées, code, v8](captures/v8/listes-chainees-code.png) | ![Récursivité, code, v8](captures/v8/recursivite-code.png) |
+
+</details>
+
+<details>
+<summary>Voir le cours en PDF / See the PDF lesson</summary>
+
+![Deux pages du PDF sur les piles, v8](captures/v8/piles-pdf.png)
+
+</details>
+
+### Version 7
+
+L'histoire repose sur la notion : lanterne de pierre à démonter, enquête à Londres, jupe à étages.
+
+*The story is built on the concept: a stone lantern to dismantle, an investigation in London, a tiered skirt.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v7](captures/v7/piles-accueil.png) | ![Listes chaînées, accueil, v7](captures/v7/listes-chainees-accueil.png) | ![Récursivité, accueil, v7](captures/v7/recursivite-accueil.png) |
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v7](captures/v7/piles-code.png) | ![Listes chaînées, code, v7](captures/v7/listes-chainees-code.png) | ![Récursivité, code, v7](captures/v7/recursivite-code.png) |
+
+</details>
+
+### Version 6
+
+Tout le site prend l'univers demandé : dark academia, atelier de couture, jardin zen.
+
+*The whole website takes on the requested world: dark academia, a sewing workshop, a zen garden.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v6](captures/v6/piles-accueil.png) | ![Listes chaînées, accueil, v6](captures/v6/listes-chainees-accueil.png) | ![Récursivité, accueil, v6](captures/v6/recursivite-accueil.png) |
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v6](captures/v6/piles-code.png) | ![Listes chaînées, code, v6](captures/v6/listes-chainees-code.png) | ![Récursivité, code, v6](captures/v6/recursivite-code.png) |
+
+</details>
+
+### Version 5
+
+De nouveaux exemples (allée de voitures, jeu de piste, file de cinéma) et des lignes à exécuter soi-même.
+
+*New examples (a car lane, a treasure hunt, a cinema queue), and lines to execute yourself.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v5](captures/v5/piles-accueil.png) | ![Listes chaînées, accueil, v5](captures/v5/listes-chainees-accueil.png) | ![Récursivité, accueil, v5](captures/v5/recursivite-accueil.png) |
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v5](captures/v5/piles-code.png) | ![Listes chaînées, code, v5](captures/v5/listes-chainees-code.png) | ![Récursivité, code, v5](captures/v5/recursivite-code.png) |
+
+</details>
+
+### Version 4
+
+Première version avec un modèle d'interface commun. Le code avance à côté du dessin de la mémoire.
+
+*First version with a shared interface template. The code runs next to a drawing of the memory.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v4](captures/v4/piles-accueil.png) | ![Listes chaînées, accueil, v4](captures/v4/listes-chainees-accueil.png) | ![Récursivité, accueil, v4](captures/v4/recursivite-accueil.png) |
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v4](captures/v4/piles-code.png) | ![Listes chaînées, code, v4](captures/v4/listes-chainees-code.png) | ![Récursivité, code, v4](captures/v4/recursivite-code.png) |
+
+</details>
+
+### Version 3
+
+Chaque site part d'une question, et l'ambiance se choisit.
+
+*Each website starts from a question, and the look can be changed.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v3](captures/v3/piles-accueil.png) | ![Listes chaînées, accueil, v3](captures/v3/listes-chainees-accueil.png) | ![Récursivité, accueil, v3](captures/v3/recursivite-accueil.png) |
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v3](captures/v3/piles-code.png) | ![Listes chaînées, code, v3](captures/v3/listes-chainees-code.png) | ![Récursivité, code, v3](captures/v3/recursivite-code.png) |
+
+</details>
+
+### Version 2
+
+On manipule un objet du quotidien avant de voir le code : assiettes, train, poupées russes.
+
+*An everyday object comes before the code: plates, a train, nesting dolls.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v2](captures/v2/piles-accueil.png) | ![Listes chaînées, accueil, v2](captures/v2/listes-chainees-accueil.png) | ![Récursivité, accueil, v2](captures/v2/recursivite-accueil.png) |
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v2](captures/v2/piles-code.png) | ![Listes chaînées, code, v2](captures/v2/listes-chainees-code.png) | ![Récursivité, code, v2](captures/v2/recursivite-code.png) |
+
+</details>
+
+### Version 1
+
+Première version du skill, essayée sur les piles.
+
+*First version of the skill, tried on stacks.*
+
+| Le problème / The problem | Le code / The code |
+|---|---|
+| ![Le problème / The problem](captures/v1/piles-probleme.png) | ![Le code / The code](captures/v1/piles-code.png) |
+
+### Sans skill / Without the skill
+
+Le point de départ, pour comparer.
+
+*The starting point, for comparison.*
+
+| Accueil / Home | Le code / The code |
+|---|---|
+| ![Accueil / Home](captures/0-sans-skill/piles-accueil.png) | ![Le code / The code](captures/0-sans-skill/piles-code.png) |
