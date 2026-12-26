@@ -2,7 +2,7 @@
 
 [Français](#français) | [English](#english) | [Captures / Screenshots](#captures--screenshots)
 
-![Accueil du site sur les piles, version 14](captures/v14/piles-accueil.png)
+![Accueil du site sur les piles, version 16](captures/v16/piles-accueil.png)
 
 ## Français
 
@@ -10,7 +10,7 @@ Projet informatique de L2. Ce skill pour Claude crée un cours interactif, dans 
 
 ### Contenu
 
-- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v14`.
+- `skill/` : toutes les versions du skill. La plus récente ici est `skill/v16`.
 - `sites/` : les sites obtenus sans skill, puis avec chaque version.
 - `captures/` : des images de ces sites, [à voir plus bas](#captures--screenshots).
 
@@ -18,19 +18,19 @@ Projet informatique de L2. Ce skill pour Claude crée un cours interactif, dans 
 |---|---|
 | `sites/0-sans-skill` | piles |
 | `sites/v1` | piles |
-| `sites/v2` à `sites/v14` | piles, listes chaînées, récursivité |
+| `sites/v2` à `sites/v16` | piles, listes chaînées, récursivité |
 
 `sites/v8` contient aussi le cours en C de chaque site, en PDF. À partir de `sites/v9`, ce PDF devient une fiche de révision, plus courte. À partir de `sites/v12`, il y a aussi une fiche courte de 3 ou 4 pages.
 
 ### Utiliser le skill
 
-1. Mettre le dossier `skill/v14` dans un fichier zip.
+1. Mettre le dossier `skill/v16` dans un fichier zip.
 2. Importer ce zip dans les skills de claude.ai.
 3. Dans une nouvelle conversation, demander par exemple :
 
 > Crée un site web pédagogique sur les piles en donnant le choix entre plusieurs langages, dans un seul fichier HTML.
 
-Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles). Avec la v8 : une affiche qui se contient elle-même (récursivité), les pages d'un club reliées entre elles (listes chaînées) et une barque à charger sur une île (piles). Avec la v9 : des malles rangées dans des malles (récursivité), des billets cachés dans un jardin (listes chaînées) et une fiole de pierres chez une sorcière (piles). Avec la v10 : une guirlande de méduses (récursivité), l'ordre de passage d'un gala de danse (listes chaînées) et les cartes perforées d'une fusée postale (piles). Avec la v11 : les rameurs du navire Argo (récursivité), des ateliers de peintres à visiter (listes chaînées) et les disques interrompus d'un dôme (piles). Avec la v12 : un carnet de remèdes dont chaque page renvoie à la précédente (récursivité), des téléphones qui ne connaissent qu'un numéro (listes chaînées) et les bagues d'un baguier (piles). Avec la v13 : une file d'androïdes dans le noir (récursivité), des toits reliés par des câbles (listes chaînées) et les vêtements superposés d'un mannequin (piles). Avec la v14 : un cortège de lanternes dans la brume (récursivité), un film en morceaux sur des cassettes (listes chaînées) et des lectures interrompues dans une bibliothèque (piles).
+Le skill demande d'abord quel univers on préfère, puis crée tout le site dans cet univers. Ceux de `sites/v6` : jardin zen (récursivité), atelier de couture (listes chaînées) et vieille université (piles). Depuis la v7, l'histoire repose sur la notion elle-même : une jupe à étages à Paris (récursivité), une enquête à Londres (listes chaînées) et une lanterne de pierre dans un jardin zen (piles). Avec la v8 : une affiche qui se contient elle-même (récursivité), les pages d'un club reliées entre elles (listes chaînées) et une barque à charger sur une île (piles). Avec la v9 : des malles rangées dans des malles (récursivité), des billets cachés dans un jardin (listes chaînées) et une fiole de pierres chez une sorcière (piles). Avec la v10 : une guirlande de méduses (récursivité), l'ordre de passage d'un gala de danse (listes chaînées) et les cartes perforées d'une fusée postale (piles). Avec la v11 : les rameurs du navire Argo (récursivité), des ateliers de peintres à visiter (listes chaînées) et les disques interrompus d'un dôme (piles). Avec la v12 : un carnet de remèdes dont chaque page renvoie à la précédente (récursivité), des téléphones qui ne connaissent qu'un numéro (listes chaînées) et les bagues d'un baguier (piles). Avec la v13 : une file d'androïdes dans le noir (récursivité), des toits reliés par des câbles (listes chaînées) et les vêtements superposés d'un mannequin (piles). Avec la v14 : un cortège de lanternes dans la brume (récursivité), un film en morceaux sur des cassettes (listes chaînées) et des lectures interrompues dans une bibliothèque (piles). Avec la v15 : un secret répété et gonflé avant un bal à New York (récursivité), un roman qui circule de maison en maison en 1811 (listes chaînées) et des manteaux entassés à l'accueil d'un magazine de mode (piles). Avec la v16 : une file d'attente avant un concert à Séoul (récursivité), une recette rangée dans un mur de tiroirs à Paris (listes chaînées) et des lettres d'amour gardées dans une boîte à chapeau (piles).
 
 Depuis la v8, on peut écrire du code C ou Python et le lancer dans la page, sans connexion. Le C passe par un petit moteur écrit pour ce skill, qui ne remplace pas gcc.
 
@@ -45,6 +45,10 @@ La v12 peut lire tout le cours à voix haute, avec un bouton pour réécouter, e
 La v13 ajoute une partie « S'entraîner », avec des flashcards, un QCM, un TD et un entraînement type partiel. Elle demande aussi si l'on a un TD à fournir et en reprend alors les exercices : c'est le cas du site sur les listes chaînées. Les documents fournis sont cités dans les sources du site, mais ne sont pas dans ce dépôt.
 
 La v14 corrige la v13, sans nouvelle fonction. Elle reconnaît le rôle de chaque document fourni (cours, TD, corrigé ou fiche), reprend tous les exercices d'un TD dans le même ordre, vérifie que chaque explication est en face de la bonne ligne de code et améliore la mise en page des fiches. Le site sur les piles a été fait à partir d'un TD et d'une fiche fournis.
+
+La v15 compose une musique pour chaque univers, met la musique et la fiche PDF en avant sur l'accueil et ajoute une vraie fin : les personnages remercient, un badge se complète lieu par lieu, avec une carte souvenir et un épilogue secret. Les textes du skill sont aussi plus courts. `skill/v15` contient une petite correction faite après les essais : une fois le badge complet, l'accueil mène à la fin. Dans les sites de `sites/v15`, créés avant, il faut passer par le Plan, dernier lieu, « La fin de l'histoire ».
+
+La v16 demande des codes à écrire vraiment différents les uns des autres, simplifie l'accueil, transforme la fin en « Dernier chapitre » lu page par page, varie davantage les musiques et rend les fiches PDF plus rigoureuses : méthode, conditions de chaque fonction et « Pourquoi c'est vrai ».
 
 Pour voir un site, télécharger son fichier HTML et l'ouvrir dans un navigateur.
 
@@ -64,7 +68,9 @@ Le skill a été conçu avec l'aide de Claude. Il reprend des idées des projets
 
 Le Python lancé dans la page utilise [MicroPython](https://micropython.org), de Damien P. George et ses contributeurs, sous licence MIT. Il est joint au skill depuis la v8.
 
-Le bruit de pluie joint au skill depuis la v9, et aux sites depuis la v10, vient de [« rain ambience »](https://freesound.org/people/alex36917/sounds/524605/), enregistré par alex36917 sur Freesound, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Il a été modifié : extrait de 26 secondes, graves du vent retirés, aigus adoucis, volume égalisé, compressé en MP3 et mis en boucle. Le reste de la musique et des bruits est calculé par la page.
+Le bruit de pluie joint au skill depuis la v9, et aux sites depuis la v10, vient de [« rain ambience »](https://freesound.org/people/alex36917/sounds/524605/), enregistré par alex36917 sur Freesound, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Il a été modifié : extrait de 26 secondes, graves du vent retirés, aigus adoucis, volume égalisé, compressé en MP3 et mis en boucle. Jusqu'à la v14, le reste de la musique et des bruits est calculé par la page.
+
+Depuis la v15, la musique est composée pour chaque univers et jouée avec de vraies notes d'instruments, enregistrées par Versilian Studios : [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) et [Versilian Community Sample Library](https://github.com/sgossner/VCSL), sous licence CC0 1.0. Les notes ont été raccourcies, nettoyées, égalisées et compressées en MP3.
 
 Les polices de titre viennent de Fontsource, sous licence SIL Open Font License 1.1.
 
@@ -78,7 +84,7 @@ Second-year university computer science project. This skill for Claude creates a
 
 ### Contents
 
-- `skill/`: every version of the skill. The latest one here is `skill/v14`.
+- `skill/`: every version of the skill. The latest one here is `skill/v16`.
 - `sites/`: the websites produced without the skill, then with each version.
 - `captures/`: pictures of these websites, [shown below](#captures--screenshots).
 
@@ -86,7 +92,7 @@ Second-year university computer science project. This skill for Claude creates a
 |---|---|
 | `sites/0-sans-skill` (without the skill) | stacks |
 | `sites/v1` | stacks |
-| `sites/v2` to `sites/v14` | stacks, linked lists, recursion |
+| `sites/v2` to `sites/v16` | stacks, linked lists, recursion |
 
 `sites/v8` also contains the C lesson of each website, as a PDF. From `sites/v9` on, this PDF becomes a shorter revision sheet. From `sites/v12` on, there is also a short sheet of 3 or 4 pages.
 
@@ -94,7 +100,7 @@ File names: `piles` means stacks, `listes-chainees` means linked lists, and `rec
 
 ### Using the skill
 
-1. Put the `skill/v14` folder in a zip file.
+1. Put the `skill/v16` folder in a zip file.
 2. Import that zip into your skills on claude.ai.
 3. In a new conversation, ask for example:
 
@@ -102,7 +108,7 @@ File names: `piles` means stacks, `listes-chainees` means linked lists, and `rec
 
 In English: "Create an educational website about stacks, with a choice of several programming languages, in a single HTML file."
 
-The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks). With v8: a poster that contains itself (recursion), the linked pages of a club (linked lists) and a boat to load on an island (stacks). With v9: trunks packed inside trunks (recursion), notes hidden in a garden (linked lists) and a vial of stones at a witch's house (stacks). With v10: a string of jellyfish (recursion), the running order of a ballet gala (linked lists) and the punched cards of a mail rocket (stacks). With v11: the rowers of the ship Argo (recursion), painters' studios to visit (linked lists) and the interrupted discs of a dome (stacks). With v12: a remedy notebook where each page refers to the previous one (recursion), phones that each know a single number (linked lists) and rings on a ring holder (stacks). With v13: a line of androids in the dark (recursion), rooftops linked by cables (linked lists) and the layered clothes of a mannequin (stacks). With v14: a procession of lanterns in the mist (recursion), a film split across cassettes (linked lists) and interrupted readings in a library (stacks).
+The skill first asks which world you prefer, then builds the whole website in it. The ones in `sites/v6` are a zen garden (recursion), a sewing workshop (linked lists) and an old university (stacks). Since v7, the story is built on the concept itself: a tiered skirt in Paris (recursion), an investigation in London (linked lists) and a stone lantern in a zen garden (stacks). With v8: a poster that contains itself (recursion), the linked pages of a club (linked lists) and a boat to load on an island (stacks). With v9: trunks packed inside trunks (recursion), notes hidden in a garden (linked lists) and a vial of stones at a witch's house (stacks). With v10: a string of jellyfish (recursion), the running order of a ballet gala (linked lists) and the punched cards of a mail rocket (stacks). With v11: the rowers of the ship Argo (recursion), painters' studios to visit (linked lists) and the interrupted discs of a dome (stacks). With v12: a remedy notebook where each page refers to the previous one (recursion), phones that each know a single number (linked lists) and rings on a ring holder (stacks). With v13: a line of androids in the dark (recursion), rooftops linked by cables (linked lists) and the layered clothes of a mannequin (stacks). With v14: a procession of lanterns in the mist (recursion), a film split across cassettes (linked lists) and interrupted readings in a library (stacks). With v15: a secret repeated and inflated before a ball in New York (recursion), a novel passed from house to house in 1811 (linked lists) and coats piling up at the front desk of a fashion magazine (stacks). With v16: a queue before a concert in Seoul (recursion), a recipe kept in a wall of drawers in Paris (linked lists) and love letters kept in a hat box (stacks).
 
 Since v8, you can write C or Python code and run it in the page, offline. C runs on a small engine written for this skill, which does not replace gcc.
 
@@ -117,6 +123,10 @@ v12 can read the whole lesson aloud, with a button to listen again, and offers a
 v13 adds a practice section, with flashcards, a quiz, exercises and a mock exam. It also asks whether you have an exercise sheet to provide, and then uses its exercises: this is the case for the linked lists website. The documents provided are cited in the sources of the website, but are not in this repository.
 
 v14 fixes v13, with no new feature. It identifies the role of each document provided (lesson, exercise sheet, answer key or revision sheet), keeps every exercise of a sheet in the same order, checks that each explanation faces the right line of code and improves the layout of the revision sheets. The stacks website was made from an exercise sheet and a revision sheet provided by the user.
+
+v15 composes music for each world, makes the music and the PDF revision sheet more visible on the home page and adds a real ending: the characters say thank you, a badge is completed place by place, with a souvenir card and a secret epilogue. The texts of the skill are also shorter. `skill/v15` includes a small fix made after the tests: once the badge is complete, the home page leads to the ending. In the `sites/v15` websites, created before the fix, open the Plan, last place, "La fin de l'histoire".
+
+v16 asks for coding exercises that really differ from one another, simplifies the home page, turns the ending into a "last chapter" read page by page, makes the music more varied and the PDF revision sheets more rigorous: method, conditions of each function and "why it is true".
 
 To view a website, download its HTML file and open it in a browser.
 
@@ -136,7 +146,9 @@ The skill was designed with the help of Claude. It builds on ideas from the foll
 
 Python code run in the page uses [MicroPython](https://micropython.org), by Damien P. George and contributors, under the MIT licence. It is bundled with the skill since v8.
 
-The rain sound bundled with the skill since v9, and with the websites since v10, comes from ["rain ambience"](https://freesound.org/people/alex36917/sounds/524605/), recorded by alex36917 on Freesound, under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence. It was modified: 26-second excerpt, low wind frequencies removed, treble softened, volume evened out, compressed to MP3 and looped. All other music and sounds are computed by the page.
+The rain sound bundled with the skill since v9, and with the websites since v10, comes from ["rain ambience"](https://freesound.org/people/alex36917/sounds/524605/), recorded by alex36917 on Freesound, under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence. It was modified: 26-second excerpt, low wind frequencies removed, treble softened, volume evened out, compressed to MP3 and looped. Up to v14, all other music and sounds are computed by the page.
+
+Since v15, the music is composed for each world and played with real instrument notes recorded by Versilian Studios: [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and [Versilian Community Sample Library](https://github.com/sgossner/VCSL), under the CC0 1.0 licence. The notes were shortened, cleaned, evened out and compressed to MP3.
 
 The title fonts come from Fontsource, under the SIL Open Font License 1.1.
 
@@ -147,6 +159,121 @@ The title fonts come from Fontsource, under the SIL Open Font License 1.1.
 De la plus récente à la plus ancienne. Cliquer sur une image pour l'agrandir.
 
 *From newest to oldest. Click an image to enlarge it.*
+
+### Version 16
+
+Un accueil simplifié, un dernier chapitre lu page par page, des codes à écrire plus variés et des fiches plus rigoureuses. Univers demandés : to all the boys, ratatouille et new jeans.
+
+*A simpler home page, a last chapter read page by page, more varied coding exercises and more rigorous revision sheets. Requested worlds: to all the boys, ratatouille and new jeans.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v16](captures/v16/piles-accueil.png) | ![Listes chaînées, accueil, v16](captures/v16/listes-chainees-accueil.png) | ![Récursivité, accueil, v16](captures/v16/recursivite-accueil.png) |
+
+<details>
+<summary>Voir une situation / See a situation</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, situation, v16](captures/v16/piles-situation.png) | ![Listes chaînées, situation, v16](captures/v16/listes-chainees-situation.png) | ![Récursivité, situation, v16](captures/v16/recursivite-situation.png) |
+
+</details>
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v16](captures/v16/piles-code.png) | ![Listes chaînées, code, v16](captures/v16/listes-chainees-code.png) | ![Récursivité, code, v16](captures/v16/recursivite-code.png) |
+
+</details>
+
+<details>
+<summary>Voir le TD / See the exercises</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, TD, v16](captures/v16/piles-td.png) | ![Listes chaînées, TD, v16](captures/v16/listes-chainees-td.png) | ![Récursivité, TD, v16](captures/v16/recursivite-td.png) |
+
+</details>
+
+<details>
+<summary>Voir le dernier chapitre / See the last chapter</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, dernier chapitre, v16](captures/v16/piles-fin.png) | ![Listes chaînées, dernier chapitre, v16](captures/v16/listes-chainees-fin.png) | ![Récursivité, dernier chapitre, v16](captures/v16/recursivite-fin.png) |
+
+</details>
+
+<details>
+<summary>Voir la carte souvenir / See the souvenir card</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, carte souvenir, v16](captures/v16/piles-carte.png) | ![Listes chaînées, carte souvenir, v16](captures/v16/listes-chainees-carte.png) | ![Récursivité, carte souvenir, v16](captures/v16/recursivite-carte.png) |
+
+</details>
+
+<details>
+<summary>Voir la fiche en PDF / See the PDF revision sheet</summary>
+
+![Deux pages du PDF sur la récursivité, v16](captures/v16/recursivite-pdf.png)
+
+</details>
+
+### Version 15
+
+Une musique composée pour chaque univers et une vraie fin, avec un badge, une carte souvenir et un épilogue secret. Univers : magazine de mode à New York, village anglais de 1811 et bal dans l'Upper East Side.
+
+*Music composed for each world and a real ending, with a badge, a souvenir card and a secret epilogue. Worlds: fashion magazine in New York, English village in 1811 and ball on the Upper East Side.*
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, accueil, v15](captures/v15/piles-accueil.png) | ![Listes chaînées, accueil, v15](captures/v15/listes-chainees-accueil.png) | ![Récursivité, accueil, v15](captures/v15/recursivite-accueil.png) |
+
+<details>
+<summary>Voir une situation / See a situation</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, situation, v15](captures/v15/piles-situation.png) | ![Listes chaînées, situation, v15](captures/v15/listes-chainees-situation.png) | ![Récursivité, situation, v15](captures/v15/recursivite-situation.png) |
+
+</details>
+
+<details>
+<summary>Voir le code / See the code</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, code, v15](captures/v15/piles-code.png) | ![Listes chaînées, code, v15](captures/v15/listes-chainees-code.png) | ![Récursivité, code, v15](captures/v15/recursivite-code.png) |
+
+</details>
+
+<details>
+<summary>Voir le TD / See the exercises</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, TD, v15](captures/v15/piles-td.png) | ![Listes chaînées, TD, v15](captures/v15/listes-chainees-td.png) | ![Récursivité, TD, v15](captures/v15/recursivite-td.png) |
+
+</details>
+
+<details>
+<summary>Voir la fin / See the ending</summary>
+
+| Piles / stacks | Listes chaînées / linked lists | Récursivité / recursion |
+|---|---|---|
+| ![Piles, fin, v15](captures/v15/piles-fin.png) | ![Listes chaînées, fin, v15](captures/v15/listes-chainees-fin.png) | ![Récursivité, fin, v15](captures/v15/recursivite-fin.png) |
+
+</details>
+
+<details>
+<summary>Voir la fiche en PDF / See the PDF revision sheet</summary>
+
+![Deux pages du PDF sur la récursivité, v15](captures/v15/recursivite-pdf.png)
+
+</details>
 
 ### Version 14
 
